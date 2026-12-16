@@ -26,7 +26,7 @@
 ## Música aprobada, aún no implementada
 
 - Doce archivos MIDI: diez biomas, cuevas y presentación.
-- Banco General MIDI clásico, estilo PC de los años noventa, incluido localmente en el paquete.
+- Arquitectura confirmada para Fase C tras la evaluación en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF2 recortado (MIT)** con únicamente los presets usados por las 12 piezas, para evitar el bug SF3 de Chromium en `AudioWorklet` y mantener el XDC muy por debajo de ~20 MiB (relay chatmail). Aún **no implementado**.
 - Síntesis MIDI en tiempo real con recursos locales; no Web MIDI ni servicios externos.
 - Loop por contexto y fundido cruzado de tres segundos al cambiar de tema; seguir el carácter musical de los perfiles actuales.
 - Respaldo ante incompatibilidad del sintetizador: decidir sólo después de medir compatibilidad y rendimiento.

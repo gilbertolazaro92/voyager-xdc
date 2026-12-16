@@ -2,8 +2,11 @@
 """Reproduce los recursos de audio licenciados desde los ZIP originales.
 
 No inventa ni descarga fuentes; sólo procesa entradas fijadas en
-assets/audio/manifest.json. Efectos: transcodificación OGG -> WAV PCM16.
-Beds: crossfade circular local de 80 ms y transcodificación OGG Vorbis.
+assets/audio/manifest.json:
+- Efectos: recorte opcional de silencios/duración, fundidos cortos de borde,
+  normalización de RMS activo hacia targetRms con techo de pico y WAV PCM16.
+- Beds: fundido cruzado circular (loopCrossfadeMs), normalización opcional
+  con techo de pico (o soft-limit explícito) y codificación OGG Vorbis.
 """
 from __future__ import annotations
 
@@ -11,6 +14,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import zipfile
 from pathlib import Path
 
@@ -19,10 +23,58 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/audio/manifest.json"
+DEFAULT_PEAK_CEILING = 0.90
+MIN_GAIN = 0.15
+MAX_GAIN = 4.0
 
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def active_bounds(data: np.ndarray, threshold_ratio: float = 0.02) -> tuple[int, int]:
+    peak = float(np.max(np.abs(data)))
+    if peak <= 0.0:
+        return 0, len(data)
+    env = np.max(np.abs(data), axis=1)
+    nz = np.where(env > max(peak * threshold_ratio, 1e-4))[0]
+    if not len(nz):
+        return 0, len(data)
+    return int(nz[0]), int(nz[-1]) + 1
+
+
+def active_rms(data: np.ndarray, threshold_ratio: float = 0.02) -> float:
+    mono = data.mean(axis=1)
+    s, e = active_bounds(data, threshold_ratio)
+    act = mono[s:e] if e > s else mono
+    return float(np.sqrt(np.mean(act ** 2)))
+
+
+def apply_fades(data: np.ndarray, sample_rate: int, fade_in_ms: float, fade_out_ms: float) -> np.ndarray:
+    out = data.copy()
+    if fade_in_ms > 0:
+        n = min(len(out), max(1, round(sample_rate * fade_in_ms / 1000)))
+        t = (np.arange(n, dtype=np.float32) + 0.5) / n
+        out[:n] *= np.sin(t * np.pi / 2)[:, None]
+    if fade_out_ms > 0:
+        n = min(len(out), max(1, round(sample_rate * fade_out_ms / 1000)))
+        t = (np.arange(n, dtype=np.float32) + 0.5) / n
+        out[-n:] *= np.cos(t * np.pi / 2)[:, None]
+    return out
+
+
+def soft_limit(data: np.ndarray, ceiling: float) -> tuple[np.ndarray, float]:
+    knee = ceiling * 0.75
+    abs_x = np.abs(data)
+    over = abs_x > knee
+    pct = round(float(np.mean(over)) * 100.0, 3)
+    if not np.any(over):
+        return data, 0.0
+    out = data.copy()
+    span = ceiling - knee
+    excess = (abs_x[over] - knee) / span
+    out[over] = np.sign(data[over]) * (knee + span * np.tanh(excess))
+    return out, pct
 
 
 def crossfade_loop(data: np.ndarray, frames: int) -> np.ndarray:
@@ -45,18 +97,83 @@ def process(kind: str, key: str, record: dict) -> dict:
             raise SystemExit(f"{record['source']} no está en {record['archive']}")
         source_bytes = archive.read(record["source"])
     audio, sample_rate = sf.read(io.BytesIO(source_bytes), dtype="float32", always_2d=True)
-    output = ROOT / record["path"]
-    output.parent.mkdir(parents=True, exist_ok=True)
-    details = "transcodificación directa OGG a WAV PCM16; sin alterar tono, nivel o duración"
+    orig_len = len(audio)
+    notes: list[str] = []
+    trimmed_lead_ms = 0.0
+    trimmed_trail_ms = 0.0
+    soft_limited_pct = 0.0
+    applied_gain_db = 0.0
+    residual_db: float | None = None
+
     if kind == "effects":
-        sf.write(output, audio, sample_rate, format="WAV", subtype="PCM_16")
+        max_ms = record.get("maxMs")
+        if max_ms is not None:
+            cap = max(1, round(sample_rate * float(max_ms) / 1000))
+            if cap < len(audio):
+                trimmed_trail_ms += round((len(audio) - cap) * 1000 / sample_rate, 1)
+                audio = audio[:cap]
+                notes.append(f"duración limitada a {max_ms} ms")
+        if record.get("trim", False):
+            s, e = active_bounds(audio)
+            lead_pad = round(sample_rate * 2 / 1000)
+            trail_pad = round(sample_rate * 15 / 1000)
+            new_s = max(0, s - lead_pad)
+            new_e = min(len(audio), e + trail_pad)
+            if new_s > 0 or new_e < len(audio):
+                trimmed_lead_ms = round(new_s * 1000 / sample_rate, 1)
+                trimmed_trail_ms += round((len(audio) - new_e) * 1000 / sample_rate, 1)
+                audio = audio[new_s:new_e]
+                notes.append(f"recorte de silencios (-{trimmed_lead_ms:.1f} ms inicio, -{trimmed_trail_ms:.1f} ms final)")
+        fade_in_ms = float(record.get("fadeInMs", 2.0 if trimmed_lead_ms > 0 else 0.0))
+        fade_out_ms = float(record.get("fadeOutMs", 12.0 if trimmed_trail_ms > 0 or max_ms is not None else 4.0))
+        if fade_in_ms > 0 or fade_out_ms > 0:
+            audio = apply_fades(audio, sample_rate, fade_in_ms, fade_out_ms)
+            notes.append(f"fundidos {fade_in_ms:g}/{fade_out_ms:g} ms")
     elif kind == "beds":
-        fade_frames = max(1, round(sample_rate * record.get("loopCrossfadeMs", 80) / 1000))
+        loop_ms = record.get("loopCrossfadeMs", 80)
+        fade_frames = max(1, round(sample_rate * loop_ms / 1000))
         audio = crossfade_loop(audio, fade_frames)
-        sf.write(output, audio, sample_rate, format="OGG", subtype="VORBIS")
-        details = f"loop circular con fundido cruzado de {record.get('loopCrossfadeMs', 80)} ms; OGG Vorbis"
+        notes.append(f"loop circular con fundido cruzado de {loop_ms} ms")
     else:
         raise SystemExit(f"Tipo desconocido: {kind}")
+
+    target_rms = record.get("targetRms")
+    ceiling = float(record.get("peakCeiling", DEFAULT_PEAK_CEILING))
+    if target_rms is not None:
+        cur_rms = active_rms(audio) if kind == "effects" else float(np.sqrt(np.mean(audio.mean(axis=1) ** 2)))
+        peak = float(np.max(np.abs(audio)))
+        if cur_rms > 1e-6 and peak > 1e-6:
+            desired = max(MIN_GAIN, min(MAX_GAIN, float(target_rms) / cur_rms))
+            if record.get("softLimit", False):
+                # Aplicar soft-limit suave sobre la ganancia deseada (tope opcional maxGain)
+                desired = min(desired, float(record.get("maxGain", MAX_GAIN)))
+                audio = audio * desired
+                audio, soft_limited_pct = soft_limit(audio, ceiling)
+                notes.append(f"RMS→{target_rms} con soft-limit ({soft_limited_pct:.2f}% muestras)")
+            else:
+                gain = min(desired, ceiling / peak)
+                audio = audio * gain
+                desired = gain
+                notes.append(f"normalización RMS→{target_rms} (techo pico {ceiling:.2f})")
+            applied_gain_db = round(20.0 * math.log10(max(desired, 1e-6)), 2)
+
+    output = ROOT / record["path"]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if kind == "effects":
+        sf.write(output, audio, sample_rate, format="WAV", subtype="PCM_16")
+    else:
+        sf.write(output, audio, sample_rate, format="OGG", subtype="VORBIS")
+        notes.append("OGG Vorbis")
+    if kind == "effects":
+        notes.append("WAV PCM16")
+
+    # Medir sobre el archivo realmente escrito (incluye pérdida Vorbis / cuantización PCM16)
+    final_metrics = inspect_audio(output)
+    if target_rms is not None and final_metrics["active_rms"] > 1e-6:
+        measured = final_metrics["active_rms"] if kind == "effects" else final_metrics["rms"]
+        if measured > 1e-6:
+            residual_db = round(20.0 * math.log10(measured / float(target_rms)), 2)
+
     output_bytes = output.read_bytes()
     return {
         "id": key,
@@ -70,8 +187,17 @@ def process(kind: str, key: str, record: dict) -> dict:
         "output_sha256": sha256(output_bytes),
         "sample_rate": sample_rate,
         "channels": int(audio.shape[1]),
-        "duration_seconds": round(len(audio) / sample_rate, 4),
-        "processing": details,
+        "source_duration_seconds": round(orig_len / sample_rate, 4),
+        "duration_seconds": round(final_metrics["full_ms"] / 1000.0, 4),
+        "applied_gain_db": applied_gain_db,
+        "target_rms": target_rms,
+        "achieved_active_rms": final_metrics["active_rms"] if kind == "effects" else final_metrics["rms"],
+        "residual_db": residual_db,
+        "peak": final_metrics["peak"],
+        "trimmed_lead_ms": trimmed_lead_ms,
+        "trimmed_trail_ms": round(trimmed_trail_ms, 1),
+        "soft_limited_pct": soft_limited_pct,
+        "processing": "; ".join(notes),
         "source_page": record["page"],
     }
 
@@ -81,15 +207,15 @@ def inspect_audio(path: Path) -> dict:
     mono = data.mean(axis=1)
     peak = float(np.max(np.abs(data)))
     full_rms = float(np.sqrt(np.mean(mono ** 2)))
-    nz = np.where(np.abs(mono) > max(peak * 0.02, 1e-4))[0]
-    active = mono[nz[0]:nz[-1] + 1] if len(nz) else mono
+    s, e = active_bounds(data)
+    active = mono[s:e] if e > s else mono
     return {
         "sr": sr,
         "ch": int(data.shape[1]),
         "full_ms": round(len(mono) * 1000 / sr, 1),
         "active_ms": round(len(active) * 1000 / sr, 1),
-        "lead_ms": round(nz[0] * 1000 / sr, 1) if len(nz) else -1.0,
-        "trail_ms": round((len(mono) - 1 - nz[-1]) * 1000 / sr, 1) if len(nz) else -1.0,
+        "lead_ms": round(s * 1000 / sr, 1),
+        "trail_ms": round((len(mono) - e) * 1000 / sr, 1),
         "peak": round(peak, 3),
         "rms": round(full_rms, 3),
         "active_rms": round(float(np.sqrt(np.mean(active ** 2))), 3),
@@ -105,6 +231,7 @@ def verify(manifest: dict, provenance_path: Path) -> None:
     if len(prov_by_id) != len(prov_records):
         raise SystemExit("Hay IDs duplicados en provenance.json")
     expected_ids = set()
+    total_bytes = 0
     for kind in ("effects", "beds"):
         for key, record in manifest.get(kind, {}).items():
             if key in expected_ids:
@@ -121,19 +248,27 @@ def verify(manifest: dict, provenance_path: Path) -> None:
             out_path = ROOT / record["path"]
             if not out_path.is_file():
                 raise SystemExit(f"Falta archivo runtime para {key}: {out_path}")
-            if sha256(out_path.read_bytes()) != pr.get("output_sha256"):
+            out_bytes = out_path.read_bytes()
+            total_bytes += len(out_bytes)
+            if sha256(out_bytes) != pr.get("output_sha256"):
                 raise SystemExit(f"output_sha256 no coincide para {key}")
             m = inspect_audio(out_path)
+            target = record.get("targetRms")
+            res = ""
+            if target:
+                meas = m["active_rms"] if kind == "effects" else m["rms"]
+                if meas > 1e-6:
+                    res = f" diff={20.0 * math.log10(meas / float(target)):+5.1f}dB"
             print(
                 f"{kind[:3]} {key:14s} sr={m['sr']} ch={m['ch']} "
                 f"full={m['full_ms']:6.1f}ms act={m['active_ms']:6.1f}ms "
-                f"lead={m['lead_ms']:5.1f}ms trail={m['trail_ms']:5.1f}ms "
-                f"peak={m['peak']:.3f} rms={m['rms']:.3f} act_rms={m['active_rms']:.3f} clip={m['clip']}"
+                f"trail={m['trail_ms']:5.1f}ms peak={m['peak']:.3f} "
+                f"rms={m['rms']:.3f} act_rms={m['active_rms']:.3f}{res} clip={m['clip']}"
             )
     extra = sorted(set(prov_by_id) - expected_ids)
     if extra:
         raise SystemExit(f"Entradas huérfanas en provenance.json: {', '.join(extra)}")
-    print(f"Verificados {len(expected_ids)} recursos (source_sha256 y output_sha256 OK).")
+    print(f"Verificados {len(expected_ids)} recursos; {total_bytes:,} bytes (source_sha256 y output_sha256 OK).")
 
 
 def main() -> None:

@@ -19,18 +19,18 @@ La base 1.7.57 ya incluye mejoras de simulación, estabilidad, renderizado, cali
 | Exploración, generación y semillas | Implementado | Planetas, cuerpos, sectores, biomas y escenarios usan estado/semillas del juego. No debe mezclarse azar cosmético con generación o botín. |
 | Simulación, controles y persistencia | Implementado | Partidas individuales, visitas y guardados tienen modelos y pruebas de regresión. Las capacidades de la expedición compartida dependen del host Webxdc. |
 | Render y calidad | Implementado | Presets y controles de presentación existentes; el preset superior se llama «Original». Las optimizaciones deben conservar la salida visual y medirse. |
-| Sonido de efectos | Parcial | 17 de 100 cues nombrados tienen audio local individual; el resto conserva la síntesis actual. Los 51 sitios de tono simple aún no se han migrado. |
-| Ambientes continuos | Parcialmente migrado | Tres recursos CC0 están asignados a turbina, jet y habitación. Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y ajuste fino de mezcla. |
-| Música | Pendiente de sustitución | Continúa la música procedural Web Audio: diez biomas, cueva y presentación. No hay MIDI ni SoundFont integrados. |
-| Licencias/procedencia de audio | Parcial | Los 20 recursos integrados están declarados CC0 de Kenney. Cada recurso tiene URL, nombre fuente, hashes y método de conversión en manifiesto/procedencia. No hay CC-BY en el lote actual. |
-| GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. No se ha creado ni publicado un repositorio remoto. |
+| Sonido de efectos | Parcial | 45 de 100 cues nombrados tienen audio local individual (normalizado hacia `synthFoley` y recortado de silencios); los 55 restantes y los 51 sitios de tono simple aún no se han migrado. |
+| Ambientes continuos | Parcialmente migrado | Tres recursos CC0 están asignados a turbina, jet y habitación (normalizados con crossfade circular de 80 ms). Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y escucha comparativa. |
+| Música | Decisión tomada, pendiente | Continúa la música procedural Web Audio: diez biomas, cueva y presentación. Se eligió `spessasynth_lib` + sub-banco SF2 recortado (MIT) para Fase C, aún sin integrar. |
+| Licencias/procedencia de audio | Parcial | Los 48 recursos integrados están declarados CC0 de Kenney (26 de Impact Sounds, 22 de Sci-fi Sounds). Cada recurso tiene URL, nombre fuente, hashes, ganancia/recortes y método de conversión en manifiesto/procedencia. No hay CC-BY en el lote actual. |
+| GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. Existe rama de trabajo con PR #1 en GitHub. |
 
 ## Trabajo de audio actualmente en el árbol
 
-- `assets/audio/runtime/effects/`: 17 WAV PCM16, distintos entre sí, convertidos desde los paquetes Kenney Impact Sounds y Sci-fi Sounds.
-- `assets/audio/runtime/beds/`: 3 OGG Vorbis con fundido cruzado de 80 ms para evitar una costura brusca.
-- `assets/audio/manifest.json`: mapeo entre identificador interno, archivo, fuente, licencia y página del paquete.
-- `assets/audio/provenance.json`: hashes SHA-256, formatos, duración y transformación de cada recurso.
+- `assets/audio/runtime/effects/`: 45 WAV PCM16, distintos entre sí, convertidos desde los paquetes Kenney Impact Sounds y Sci-fi Sounds, con recorte de silencios al 2 % del pico y normalización de RMS activo hacia `synthFoley` (techo de pico lineal `0,90`).
+- `assets/audio/runtime/beds/`: 3 OGG Vorbis con fundido cruzado de 80 ms y normalización hacia `synthFoley` (`turbine` y `jet` con techo `0,83` previo a Vorbis y soft-limit suave).
+- `assets/audio/manifest.json`: mapeo entre identificador interno, archivo, fuente, licencia, página del paquete y parámetros de procesado (`trim`, `maxMs`, `targetRms`, `peakCeiling`, `softLimit`).
+- `assets/audio/provenance.json`: hashes SHA-256, formatos, duración, ganancia aplicada, RMS logrado y recortes de cada recurso.
 - `assets/audio/source/`: ZIP originales de Kenney con sus `License.txt`.
 - `src/core/audio.js`: carga local asíncrona; mientras una muestra no esté lista o si falla, sigue activa la síntesis actual como respaldo.
 - `make.py`: empaqueta las muestras seleccionadas y el documento de créditos dentro del XDC.
@@ -42,14 +42,15 @@ Este lote no ha sido aprobado mediante prueba auditiva de todos sus cues ni prue
 La última pasada automatizada en el entorno de desarrollo (Python 3.11 + `.venv`, Node 22) ejecutó correctamente:
 
 ```sh
+python3 scripts/prepare_audio.py
+python3 scripts/prepare_audio.py --verify
 python3 make.py
 npm run check
 npm test
-python3 scripts/prepare_audio.py --verify
 unzip -t voyager.xdc
 ```
 
-El XDC de trabajo incluyó 20 recursos de audio, manifiesto, procedencia y créditos; `make.py` y `test/sonido.js` verifican ahora la correspondencia de IDs, licencias y hashes SHA-256 reales de salida, `test/audio_loader.mjs` cubre la carga asíncrona, fallos, reemplazo de contexto y protección de `bed`/`driveJet`, y el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
+El XDC de trabajo (**2.175,8 KB**) incluyó 48 recursos de audio (`1.957.588` bytes sin comprimir), manifiesto, procedencia y créditos; `make.py` y `test/sonido.js` verifican la correspondencia de IDs, licencias, hashes SHA-256 reales de salida y tolerancia de `targetRms`/pico frente a `synthFoley`, `test/audio_loader.mjs` cubre la carga asíncrona, fallos, reemplazo de contexto y protección de `bed`/`driveJet`, y el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
 
 También se corrigieron rutas obsoletas a `docs/` (ahora `test/fixtures/`) en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`, y se actualizó `test/sonido_web.py` + `test/astillero_web.py` para extraer y servir los archivos `assets/audio/runtime/` dentro del origen virtual offline.
 

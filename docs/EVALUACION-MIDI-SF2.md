@@ -42,6 +42,17 @@ Medido directamente con `python3 scripts/prepare_audio.py --verify` sobre `asset
 
 ---
 
+## 1b. Resultado tras normalización y ampliación (Fase B, 48 archivos CC0)
+
+En la segunda ronda se amplió `assets/audio/manifest.json` de **20 a 48 recursos** distintos (45 de 100 cues nombrados + 3 camas continuas; 26 de `kenney-impact-sounds.zip` y 22 de `kenney-sci-fi-sounds.zip`), aplicando recorte de silencios al 2 %, límites explícitos de duración en cuatro clips largos (`ignition` 460 ms, `kitMotor` 520 ms, `pressure` 650 ms, `jetOn` 200 ms), fundidos cortos y normalización de RMS activo hacia `synthFoley(id)` (techo de pico lineal `0,90` en efectos y `0,83` previo a Vorbis con soft-limit suave en `turbine` y `jet`). Todos los parámetros y resultados quedaron registrados en `assets/audio/provenance.json`.
+
+- **Peso runtime total:** `1.957.588` bytes (~1,96 MB; `voyager.xdc` = **2.175,8 KB**, ~10,6 % del límite práctico de ~20 MiB en chatmail).
+- **Clipping y hashes:** `clip=0` y SHA-256 de origen/salida verificados en los **48/48** archivos.
+- **Equilibrio frente a `synthFoley`:** **43 de 48** recursos quedaron dentro de `±1,2 dB` de su objetivo (`room` bajó de `+11,2 dB` a `+0,1 dB`, `acRay` de `+13,7 dB` a `0,0 dB`, `shieldHit` de `+12,8 dB` a `0,0 dB`, `turbine` de `-3,5 dB` a `-0,2 dB` con `peak=0,945`). Quedan 5 recortados por techo de pico sin distorsionar transitorios: `skids` (`-6,2 dB`), `jet` (`-5,5 dB`, `peak=0,908`), `mineCrystal` (`-2,8 dB`), `mineIolite` (`-1,2 dB`) y `hatchOpen` (`-1,0 dB`).
+- **Pendientes en síntesis (55 cues):** las 18 señales de precipitación/clima fino, `windPass`, `wingsUp`/`wingsRest`, `jetOff`/`jetDry`, `gateWake` y los cues tonales de interfaz/comunicaciones, para no forzar impactos ni ruidos incompatibles.
+
+---
+
 ## 2. Restricción de distribución en Delta Chat / chatmail
 
 - El límite duro de envío/recepción de `.xdc` se eliminó en `chatmail/core` (PRs #5268 y #5058), pero los relays **chatmail** aplican por defecto un límite de mensaje de **30 MiB en base64 ≈ 20 MiB binarios** ([foro Delta Chat](https://support.delta.chat/t/webxdc-how-big-is-too-big-20mb/5545)).
@@ -77,14 +88,15 @@ Datos consultados en `registry.npmjs.org` y repositorios upstream (16 de diciemb
 
 ---
 
-## 5. Recomendación para Fase C (pendiente de aprobar y medir)
+## 5. Decisión confirmada para Fase C (pendiente de implementar y medir)
 
-1. **Primera prueba de banco (prototipo medible):**
-   - Evaluar **`spessasynth_lib` (Apache-2.0)** en modo **AudioWorklet** con un **sub-banco SF2 recortado (MIT)** — o con `TimGM6mb.sf2` únicamente para pruebas si se aprueba la licencia GPL-2.0 — frente a **`js-synthesizer` + `libfluidsynth-2.4.6-with-libsndfile.js` (BSD-3 + LGPL-2.1)** con `FluidR3Mono_GM.sf3` (MIT).
-   - No comprometer todavía un banco de >20 MiB ni implementar un fallback sin medir.
-2. **Métricas obligatorias antes de fijar motor y fallback:**
+**Arquitectura elegida:** **`spessasynth_lib` (Apache-2.0)** con un **sub-banco SF2 recortado (MIT)** derivado únicamente de los presets GM que usen las 12 piezas MIDI. Evita el bug SF3 de Chromium en `AudioWorklet`, mantiene la licencia MIT limpia en el banco y deja margen amplio respecto a ~20 MiB en relays chatmail. Todavía **no se ha integrado código ni archivos SF2/MIDI**.
+
+1. **Siguiente paso al abrir Fase C:**
+   - Seleccionar la fuente MIT base (`FluidR3_GM.sf2` o `MuseScore_General.sf2`), construir un script reproducible que recorte el SF2 a los presets necesarios y registrar `NOTICE`/licencia Apache-2.0 + MIT + hashes en `make.py`.
+2. **Métricas obligatorias antes de fijar fallback:**
    - Tiempo de arranque y decodificación en frío (Android WebView modesto, Desktop Chromium y WebKit).
    - Consumo de memoria RAM del banco cargado y cortes de audio al jugar y cambiar de bioma con fundido de 3 segundos.
    - Tamaño final de `voyager.xdc` frente al margen práctico de **~20 MiB** en chatmail.
 3. **Verificación de `make.py` / `NOTICE`:**
-   - Al elegir motor + banco, registrar su licencia y `NOTICE` exactos dentro del XDC y añadir validación de hashes en `make.py` igual que ya ocurre con `assets/audio/manifest.json` y `provenance.json`.
+   - Al integrar motor + banco, registrar su licencia y `NOTICE` exactos dentro del XDC y añadir validación de hashes en `make.py` igual que ya ocurre con `assets/audio/manifest.json` y `provenance.json`.

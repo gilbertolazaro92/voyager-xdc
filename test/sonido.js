@@ -37,6 +37,15 @@ module.exports = ({ m, check }) => {
       A.equal(prov.license, r.license);
       A.equal(prov.source_sha256.length, 64);
       A.equal(prov.output_sha256, hash);
+      if (r.targetRms !== undefined) {
+        const ref = bank.synthFoley(id);
+        let sum = 0;
+        for (let i = 0; i < ref.length; i++) sum += ref[i] * ref[i];
+        const refRms = Math.sqrt(sum / ref.length);
+        A.ok(Math.abs(r.targetRms - refRms) <= Math.max(0.002, refRms * 0.02), `targetRms desfasado para ${id}: ${r.targetRms} vs ${refRms.toFixed(4)}`);
+        A.equal(prov.target_rms, r.targetRms);
+        A.ok(prov.peak <= 0.96, `pico alto en ${id}: ${prov.peak}`);
+      }
     }
   });
   check("audio: carga asíncrona valida buffers, tolera fallos/reemplazo de contexto y protege bed/jet/dispose", () => {

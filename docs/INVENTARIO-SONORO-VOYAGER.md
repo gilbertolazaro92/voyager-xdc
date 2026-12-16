@@ -4,7 +4,7 @@
 
 Este inventario parte de la base de VOYAGER 1.7.57 y refleja el estado de trabajo del reemplazo sonoro. El juego no transmite audio ni depende de recursos de Internet: los archivos asignados se empaquetan con el Webxdc.
 
-El banco del código define **100 efectos breves con nombre**. Diecisiete ya tienen clips locales CC0 asignados en `assets/audio/runtime/effects/`; los demás siguen con la síntesis Web Audio original hasta que haya fuentes adecuadas. El código conserva síntesis y caché como respaldo al cargar una muestra.
+El banco del código define **100 efectos breves con nombre**. Cuarenta y cinco ya tienen clips locales CC0 asignados en `assets/audio/runtime/effects/` (normalizados hacia el RMS activo de `synthFoley` y recortados de silencios); los 55 restantes (precipitación/clima fino, viento puntual, alas y señales tonales de interfaz) siguen con la síntesis Web Audio original hasta que haya fuentes adecuadas. El código conserva síntesis y caché como respaldo al cargar una muestra.
 
 Hay **3 fuentes continuas (beds)** —turbina, jetpack y habitación/cabina— con loops locales CC0 asignados en `assets/audio/runtime/beds/` y respuesta/fundidos controlados por el audio actual.
 
