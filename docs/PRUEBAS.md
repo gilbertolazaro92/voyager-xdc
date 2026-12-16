@@ -40,7 +40,7 @@ Consulta `npm run` para la lista exacta vigente. Algunas pruebas crean capturas 
 
 ## Estado comprobado de la migración de audio
 
-En la verificación actual se ejecutaron con éxito `scripts/prepare_audio.py`, `scripts/prepare_audio.py --verify` (48 recursos, `clip=0`), `make.py` (`voyager.xdc` = `2.175,8 KB`), `npm run check`, `npm test` (incluye `test/sonido.js` y `test/audio_loader.mjs`) y `unzip -t voyager.xdc`. El empaquetador y las pruebas comprueban que todos los recursos del manifiesto existen, son válidos, están declarados en `CUES`/`BEDS`, tienen procedencia y créditos, coinciden con sus hashes SHA-256 y mantienen su `targetRms` alineado con `synthFoley` (y pico acotado en `provenance.json`).
+En la verificación actual se ejecutaron con éxito `scripts/prepare_audio.py --verify` (48 recursos SFX/beds, `clip=0`), `make.py` (valida también `assets/audio/music-manifest.json`, 12 MIDI, `voyager-gm.sf2`, `spessasynth` y SHA-256), `npm run check`, `npm test` (incluye `test/sonido.js`, `test/audio_loader.mjs` y `test/midi_music.mjs`) y `unzip -t voyager.xdc` (`~10,2 MB / 9,94 MiB`). También se verificó el render offline de las 12 piezas con `SpessaSynthProcessor` en Node.js (`72 s` de audio en `2,4 s`, sin errores ni clipping).
 
 `test/sonido_web.py` ahora extrae todos los archivos del XDC (no solo `index.html`) y añade una comprobación (`--suite assets`) sobre un origen virtual offline (`stable_origin=True` en `test/astillero_web.py`) para verificar que `fetch` local y `decodeAudioData` decodifican sin fallos; también se actualizaron las rutas a `test/fixtures/` en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`.
 

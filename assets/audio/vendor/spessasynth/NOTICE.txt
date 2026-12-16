@@ -1,0 +1,26 @@
+VOYAGER — Third-party audio synthesis notice
+
+This directory redistributes a trimmed browser bundle of spessasynth_lib
+for offline MIDI/SF2 synthesis inside the Webxdc package.
+
+- spessasynth_lib 4.4.13 (Apache-2.0)
+  Copyright (c) Spessasus
+  https://github.com/spessasus/spessasynth_lib
+  Full license text: LICENSE
+
+- spessasynth_core 4.4.16 (Apache-2.0)
+  Copyright (c) Spessasus
+  https://github.com/spessasus/spessasynth_core
+  Bundled inside spessasynth_client.min.js and spessasynth_processor.min.js.
+
+- fflate 0.8.3 (MIT)
+  Copyright (c) 2026 Arjun Barrett
+  Dependency of spessasynth_core (MIT license permits redistribution with this notice).
+
+- stb-vorbis 0.0.8 (Apache-2.0)
+  Copyright (c) Spessasus
+  Dependency of spessasynth_core.
+
+Bundle files:
+- spessasynth_client.min.js: esbuild ESM bundle exporting { WorkletSynthesizer, Sequencer }.
+- spessasynth_processor.min.js: upstream dist/spessasynth_processor.min.js verbatim.

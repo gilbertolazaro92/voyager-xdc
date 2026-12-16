@@ -1,5 +1,6 @@
 /** «Espacio profundo»: ocho compases de 4/4, negra = 60. Notas MIDI y velocidades,
  * interpretadas localmente en Web Audio. No se abre Web MIDI ni se descarga un sonido. */
+import { getMidiMusicEngine } from "./midi_music.js";
 export const FILM_SECONDS = 32;
 export const BEACON_BEAT = 21;
 // [pulso, nota MIDI, duración en pulsos, velocidad, instrumento, panorama]
@@ -179,6 +180,7 @@ export class IntroMusic {
   constructor(audio) {
     this.audio = audio;
     this.track = null;
+    this.midi = getMidiMusicEngine(audio);
   }
   unlock() {
     try {
@@ -191,9 +193,13 @@ export class IntroMusic {
       this.stop();
       return Math.min(32, t + dt);
     }
+    if (this.midi) {
+      this.midi.ensureReady(ctx);
+      if (this.midi.isReadyFor(ctx)) this.midi.loadMidi("INTRO");
+    }
     if (!this.track && t < 31.97) {
       try {
-        this.track = performIntro(ctx, t, this.audio.channel("music"));
+        this.track = this.midi?.startIntro(t) || performIntro(ctx, t, this.audio.channel("music"));
       } catch {
         this.stop();
       }

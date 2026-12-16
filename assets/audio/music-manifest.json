@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "soundfont": {
+    "path": "assets/audio/runtime/music/voyager-gm.sf2",
+    "licensePath": "assets/audio/runtime/music/FLUIDR3-LICENSE.txt",
+    "license": "MIT",
+    "creator": "Frank Wen (FluidR3 GM 3.1-6)",
+    "sourceRepo": "https://github.com/mineevgleb/data",
+    "sourceFile": "FluidR3_GM.sf3",
+    "sourceSha256": "9ab144686de1ac2e731fe3a385cdcf22f81d910862188168c51cc082d087e542",
+    "outputSha256": "d352e6f18ea63216629ee13597c7c600e7e010e96d61bd983c2828ab740d293b",
+    "bytes": 8340746,
+    "sampleCount": 65,
+    "presets": [
+      {
+        "bank": 0,
+        "program": 9,
+        "name": "Glockenspiel"
+      },
+      {
+        "bank": 0,
+        "program": 12,
+        "name": "Marimba"
+      },
+      {
+        "bank": 0,
+        "program": 43,
+        "name": "Contrabass"
+      },
+      {
+        "bank": 0,
+        "program": 48,
+        "name": "Strings"
+      },
+      {
+        "bank": 0,
+        "program": 73,
+        "name": "Flute"
+      },
+      {
+        "bank": 0,
+        "program": 89,
+        "name": "Warm Pad"
+      },
+      {
+        "bank": 0,
+        "program": 92,
+        "name": "Bowed Glass"
+      },
+      {
+        "bank": 0,
+        "program": 98,
+        "name": "Crystal"
+      },
+      {
+        "bank": 0,
+        "program": 115,
+        "name": "Woodblock"
+      },
+      {
+        "bank": 0,
+        "program": 116,
+        "name": "Taiko Drum"
+      }
+    ],
+    "processing": "Recortado a los 10 presets y teclas usadas por los 12 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano y empaquetadas como SF2 sin compresión."
+  },
+  "engine": {
+    "name": "spessasynth_lib",
+    "version": "4.4.13",
+    "coreVersion": "4.4.16",
+    "license": "Apache-2.0",
+    "licensePath": "assets/audio/vendor/spessasynth/LICENSE",
+    "noticePath": "assets/audio/vendor/spessasynth/NOTICE.txt",
+    "clientPath": "assets/audio/vendor/spessasynth/spessasynth_client.min.js",
+    "clientSha256": "0bb54a58b08369747acb10c779619bb65c1be12eb3559a84a5219c243ebbcd32",
+    "clientBytes": 552107,
+    "processorPath": "assets/audio/vendor/spessasynth/spessasynth_processor.min.js",
+    "processorSha256": "756740905886bf994faa2232fd22715899f63ddae619e2ac7bf42bd31d232655",
+    "processorBytes": 815279
+  },
+  "roles": {
+    "glass": {
+      "bank": 0,
+      "program": 9,
+      "name": "Glockenspiel"
+    },
+    "marimba": {
+      "bank": 0,
+      "program": 12,
+      "name": "Marimba"
+    },
+    "keel": {
+      "bank": 0,
+      "program": 43,
+      "name": "Contrabass"
+    },
+    "strings": {
+      "bank": 0,
+      "program": 48,
+      "name": "String Ensemble 1"
+    },
+    "flute": {
+      "bank": 0,
+      "program": 73,
+      "name": "Flute"
+    },
+    "pad": {
+      "bank": 0,
+      "program": 89,
+      "name": "Warm Pad"
+    },
+    "veil": {
+      "bank": 0,
+      "program": 92,
+      "name": "Bowed Pad"
+    },
+    "crystal": {
+      "bank": 0,
+      "program": 98,
+      "name": "Crystal (FX 3)"
+    },
+    "drip": {
+      "bank": 0,
+      "program": 115,
+      "name": "Woodblock"
+    },
+    "percussion": {
+      "bank": 0,
+      "program": 116,
+      "name": "Taiko Drum"
+    }
+  },
+  "tracks": {
+    "PRAIRIE": {
+      "path": "assets/audio/runtime/music/prairie.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 51,
+      "bytes": 727,
+      "sha256": "38ad2ab0517cbfc378c44da140fe9032bf8e7362ea58a6a255c0edddf60a5261",
+      "roles": [
+        "strings",
+        "flute",
+        "marimba"
+      ],
+      "programs": [
+        48,
+        73,
+        12
+      ]
+    },
+    "HOT_WASTE": {
+      "path": "assets/audio/runtime/music/hot_waste.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 45,
+      "bytes": 617,
+      "sha256": "c1e86ea28c221b357ec78c7697f884f25602fa70b6019c063490eb7b1c00bf5d",
+      "roles": [
+        "strings",
+        "percussion"
+      ],
+      "programs": [
+        48,
+        116
+      ]
+    },
+    "ICE_WASTE": {
+      "path": "assets/audio/runtime/music/ice_waste.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 44,
+      "bytes": 595,
+      "sha256": "4f3a2ed07c3fcc1e8c97b46bebd179786cd9628c6c9e74c40c06f92927d031e5",
+      "roles": [
+        "pad",
+        "crystal"
+      ],
+      "programs": [
+        89,
+        98
+      ]
+    },
+    "REGOLITH": {
+      "path": "assets/audio/runtime/music/regolith.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 30,
+      "bytes": 471,
+      "sha256": "6ae909dee7618274a0269c2f5b696b72a10114acfe4091808f03b9b81d43ca2b",
+      "roles": [
+        "strings",
+        "percussion"
+      ],
+      "programs": [
+        48,
+        116
+      ]
+    },
+    "TEMPLATE": {
+      "path": "assets/audio/runtime/music/template.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 52,
+      "bytes": 744,
+      "sha256": "741acbcd6d3a49a2ffc0fff75874acc77e472ddd40e72555ac93c4b695a5141b",
+      "roles": [
+        "marimba",
+        "flute",
+        "strings"
+      ],
+      "programs": [
+        12,
+        73,
+        48
+      ]
+    },
+    "DESERT": {
+      "path": "assets/audio/runtime/music/desert.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 44,
+      "bytes": 596,
+      "sha256": "2ee7ce8cd88db49c0f042fd180f8566f00e0baf70f146908af8bdf6688f43f0c",
+      "roles": [
+        "pad",
+        "crystal"
+      ],
+      "programs": [
+        89,
+        98
+      ]
+    },
+    "TUNDRA": {
+      "path": "assets/audio/runtime/music/tundra.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 36,
+      "bytes": 519,
+      "sha256": "4b7e78cb20481ca6c40255df5768c569fcf5471663e61ed03873fb3c789fcccc",
+      "roles": [
+        "pad",
+        "crystal"
+      ],
+      "programs": [
+        89,
+        98
+      ]
+    },
+    "VOLCANIC": {
+      "path": "assets/audio/runtime/music/volcanic.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 42,
+      "bytes": 586,
+      "sha256": "4973c68cb521d125b5a5fab8bd04abee30b125d9866af1ceb79cd0c9351c45d4",
+      "roles": [
+        "strings",
+        "percussion"
+      ],
+      "programs": [
+        48,
+        116
+      ]
+    },
+    "CRYSTAL": {
+      "path": "assets/audio/runtime/music/crystal.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 52,
+      "bytes": 668,
+      "sha256": "3a96116bc2418db494894c81cdf90a7392b264b0cf5d1e532704388b9f5004ad",
+      "roles": [
+        "crystal",
+        "pad"
+      ],
+      "programs": [
+        98,
+        89
+      ]
+    },
+    "BARREN": {
+      "path": "assets/audio/runtime/music/barren.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 26,
+      "bytes": 418,
+      "sha256": "a2d1dae08318f7e54373ec8186ccb8af70c911423ea85a5a9f3ed0b5edf0ec3e",
+      "roles": [
+        "pad",
+        "crystal"
+      ],
+      "programs": [
+        89,
+        98
+      ]
+    },
+    "CAVE": {
+      "path": "assets/audio/runtime/music/cave.mid",
+      "loop": true,
+      "durationSeconds": 34.56,
+      "noteCount": 23,
+      "bytes": 441,
+      "sha256": "566edcbb4485e15da0560cfef7f33d9560564cbd264efc35916433a7e91e1bb7",
+      "roles": [
+        "pad",
+        "crystal",
+        "drip"
+      ],
+      "programs": [
+        89,
+        98,
+        115
+      ]
+    },
+    "INTRO": {
+      "path": "assets/audio/runtime/music/intro.mid",
+      "loop": false,
+      "durationSeconds": 32,
+      "noteCount": 41,
+      "bytes": 775,
+      "sha256": "e7c49f14cf5afaabdd4efaf56823ab7ca79cabf63745dc52a1cf56f872075327",
+      "roles": [
+        "keel",
+        "veil",
+        "glass"
+      ],
+      "programs": [
+        43,
+        92,
+        9
+      ]
+    }
+  }
+}

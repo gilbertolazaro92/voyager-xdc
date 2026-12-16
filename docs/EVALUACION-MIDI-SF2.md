@@ -90,13 +90,18 @@ Datos consultados en `registry.npmjs.org` y repositorios upstream (16 de diciemb
 
 ## 5. Decisión confirmada para Fase C (pendiente de implementar y medir)
 
-**Arquitectura elegida:** **`spessasynth_lib` (Apache-2.0)** con un **sub-banco SF2 recortado (MIT)** derivado únicamente de los presets GM que usen las 12 piezas MIDI. Evita el bug SF3 de Chromium en `AudioWorklet`, mantiene la licencia MIT limpia en el banco y deja margen amplio respecto a ~20 MiB en relays chatmail. Todavía **no se ha integrado código ni archivos SF2/MIDI**.
+- **Arquitectura elegida e implementada como prototipo medible (Fase C):** **`spessasynth_lib` (Apache-2.0)** con un **sub-banco SF2 recortado (MIT)** derivado únicamente de los presets GM que usen las 12 piezas MIDI, conservando la música procedural Web Audio como respaldo automático.
 
-1. **Siguiente paso al abrir Fase C:**
-   - Seleccionar la fuente MIT base (`FluidR3_GM.sf2` o `MuseScore_General.sf2`), construir un script reproducible que recorte el SF2 a los presets necesarios y registrar `NOTICE`/licencia Apache-2.0 + MIT + hashes en `make.py`.
-2. **Métricas obligatorias antes de fijar fallback:**
-   - Tiempo de arranque y decodificación en frío (Android WebView modesto, Desktop Chromium y WebKit).
-   - Consumo de memoria RAM del banco cargado y cortes de audio al jugar y cambiar de bioma con fundido de 3 segundos.
-   - Tamaño final de `voyager.xdc` frente al margen práctico de **~20 MiB** en chatmail.
-3. **Verificación de `make.py` / `NOTICE`:**
-   - Al integrar motor + banco, registrar su licencia y `NOTICE` exactos dentro del XDC y añadir validación de hashes en `make.py` igual que ya ocurre con `assets/audio/manifest.json` y `provenance.json`.
+## 6. Prototipo Fase C implementado (mediciones locales offline)
+
+- **12 archivos MIDI (`scripts/generate_midis.mjs`):** `assets/audio/runtime/music/*.mid` = **`7.157` bytes** en total (10 biomas + `cave.mid` de `34,56 s` en loop + `intro.mid` de `32,00 s` exactos).
+- **Sub-banco SF2 recortado (`scripts/trim_soundfont.mjs`):** `assets/audio/runtime/music/voyager-gm.sf2` = **`8.340.746` bytes (`7,95 MiB`)**, **10 presets / 65 muestras PCM16** (delta máx. `0` frames tras decodificar `FluidR3_GM.sf3` MIT SHA-256 `9ab14468...`). Cero muestras comprimidas, cero muestras silenciosas.
+- **Motor vendoreado sin deps runtime en npm:** `assets/audio/vendor/spessasynth/spessasynth_client.min.js` (`539,2 KB`, ESM tree-shaken `{ WorkletSynthesizer, Sequencer }`) + `spessasynth_processor.min.js` (`797 KB`) + `LICENSE` (Apache-2.0) + `NOTICE.txt`.
+- **Integración con respaldo automático (`src/game/midi_music.js`):** un solo `WorkletSynthesizer` compartido por `AudioBus` (~8 MB SF2 en RAM); hooks opcionales en `BiomeMusic` (`fade-out 1,5 s → cambio → fade-in 1,5 s` = `3 s`) e `IntroMusic`. Sin `AudioWorklet`, ante fallo de `addModule`/SF2 o si falla un `.mid`, cae de forma transparente a la síntesis procedural existente.
+- **Tamaño total de `voyager.xdc`:** **`10.183,4 KB` (`9,94 MiB`)** — menos del **50 %** del límite práctico de ~20 MiB de relays chatmail (incluyendo juego, 48 SFX/beds, 12 MIDI, SF2, `spessasynth` y licencias).
+- **Prueba de render offline en Node.js (`SpessaSynthProcessor`, 44,1 kHz, efectos activos):** las 12 piezas (6 s c/u = 72 s de audio) se sintetizaron en `2,4 s` (~30× tiempo real) con RMS `0,0138–0,0231` en biomas, `0,0081` en `CAVE` y `0,0458` (`peak=0,1978`) en `INTRO`, sin errores ni clipping.
+
+**Pendiente antes de dar por cerrada la Fase C:**
+1. Probar en navegador real / Delta Chat móvil la carga de `import(clientPath)`, `audioWorklet.addModule(processorPath)`, RAM real, posibles cortes al cambiar de bioma y escucha comparativa de niveles (`BIOME_MIDI_GAIN = 0.72`, `INTRO_MIDI_GAIN = 0.82`).
+2. Vigilar en Chromium el posible desfase de reloj de `WorkletSynthesizer` documentado en `spessasynth_lib` #39 durante la reproducción de `intro.mid` (el manejador lee `seq.currentHighResolutionTime`).
+3. Confirmar si se mantiene indefinidamente el respaldo procedural o se define una alternativa ligera tras medir dispositivos objetivo.

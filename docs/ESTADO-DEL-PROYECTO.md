@@ -21,19 +21,20 @@ La base 1.7.57 ya incluye mejoras de simulación, estabilidad, renderizado, cali
 | Render y calidad | Implementado | Presets y controles de presentación existentes; el preset superior se llama «Original». Las optimizaciones deben conservar la salida visual y medirse. |
 | Sonido de efectos | Parcial | 45 de 100 cues nombrados tienen audio local individual (normalizado hacia `synthFoley` y recortado de silencios); los 55 restantes y los 51 sitios de tono simple aún no se han migrado. |
 | Ambientes continuos | Parcialmente migrado | Tres recursos CC0 están asignados a turbina, jet y habitación (normalizados con crossfade circular de 80 ms). Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y escucha comparativa. |
-| Música | Decisión tomada, pendiente | Continúa la música procedural Web Audio: diez biomas, cueva y presentación. Se eligió `spessasynth_lib` + sub-banco SF2 recortado (MIT) para Fase C, aún sin integrar. |
-| Licencias/procedencia de audio | Parcial | Los 48 recursos integrados están declarados CC0 de Kenney (26 de Impact Sounds, 22 de Sci-fi Sounds). Cada recurso tiene URL, nombre fuente, hashes, ganancia/recortes y método de conversión en manifiesto/procedencia. No hay CC-BY en el lote actual. |
+| Música | Prototipo Fase C integrado | 12 archivos MIDI (`7.157 B`), sub-banco `voyager-gm.sf2` (`7,95 MiB`, MIT, 10 presets/65 muestras PCM16) y `spessasynth_lib` (`Apache-2.0`) integrados con carga perezosa offline (`src/game/midi_music.js`) y respaldo automático a síntesis procedural. Pendientes pruebas de `AudioWorklet` en Delta Chat real y ajuste auditivo de ganancia. |
+| Licencias/procedencia de audio | Documentado y verificado por hash | Los 48 SFX/beds CC0 (Kenney) y los recursos de música (`FluidR3 GM` MIT + `spessasynth_lib` Apache-2.0 + `fflate` MIT + `stb-vorbis` Apache-2.0) incluyen URL/origen, textos de licencia/`NOTICE` y SHA-256 verificados por `make.py` y tests. |
 | GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. Existe rama de trabajo con PR #1 en GitHub. |
 
 ## Trabajo de audio actualmente en el árbol
 
 - `assets/audio/runtime/effects/`: 45 WAV PCM16, distintos entre sí, convertidos desde los paquetes Kenney Impact Sounds y Sci-fi Sounds, con recorte de silencios al 2 % del pico y normalización de RMS activo hacia `synthFoley` (techo de pico lineal `0,90`).
 - `assets/audio/runtime/beds/`: 3 OGG Vorbis con fundido cruzado de 80 ms y normalización hacia `synthFoley` (`turbine` y `jet` con techo `0,83` previo a Vorbis y soft-limit suave).
-- `assets/audio/manifest.json`: mapeo entre identificador interno, archivo, fuente, licencia, página del paquete y parámetros de procesado (`trim`, `maxMs`, `targetRms`, `peakCeiling`, `softLimit`).
-- `assets/audio/provenance.json`: hashes SHA-256, formatos, duración, ganancia aplicada, RMS logrado y recortes de cada recurso.
+- `assets/audio/runtime/music/`: 12 `.mid` deterministas (`scripts/generate_midis.mjs`, `7.157 B`), `voyager-gm.sf2` recortado (`scripts/trim_soundfont.mjs`, `8.340.746 B`, 10 presets PCM16, MIT) y `FLUIDR3-LICENSE.txt`.
+- `assets/audio/vendor/spessasynth/`: bundle ESM `spessasynth_client.min.js`, worklet `spessasynth_processor.min.js`, `LICENSE` (Apache-2.0) y `NOTICE.txt`.
+- `assets/audio/manifest.json`, `assets/audio/provenance.json` y `assets/audio/music-manifest.json`: mapeos, parámetros de procesado, licencias y hashes SHA-256.
 - `assets/audio/source/`: ZIP originales de Kenney con sus `License.txt`.
-- `src/core/audio.js`: carga local asíncrona; mientras una muestra no esté lista o si falla, sigue activa la síntesis actual como respaldo.
-- `make.py`: empaqueta las muestras seleccionadas y el documento de créditos dentro del XDC.
+- `src/core/audio.js` y `src/game/midi_music.js`: carga local asíncrona con respaldo procedural automático para SFX, beds y música.
+- `make.py`: valida y empaqueta SFX/beds, 12 MIDI, SF2, `spessasynth` y documentos de licencia/`NOTICE` dentro de `voyager.xdc`.
 
 Este lote no ha sido aprobado mediante prueba auditiva de todos sus cues ni prueba completa en un móvil. No se deben describir como migrados los demás sonidos.
 
@@ -42,7 +43,7 @@ Este lote no ha sido aprobado mediante prueba auditiva de todos sus cues ni prue
 La última pasada automatizada en el entorno de desarrollo (Python 3.11 + `.venv`, Node 22) ejecutó correctamente:
 
 ```sh
-python3 scripts/prepare_audio.py
+node scripts/generate_midis.mjs
 python3 scripts/prepare_audio.py --verify
 python3 make.py
 npm run check
@@ -50,7 +51,7 @@ npm test
 unzip -t voyager.xdc
 ```
 
-El XDC de trabajo (**2.175,8 KB**) incluyó 48 recursos de audio (`1.957.588` bytes sin comprimir), manifiesto, procedencia y créditos; `make.py` y `test/sonido.js` verifican la correspondencia de IDs, licencias, hashes SHA-256 reales de salida y tolerancia de `targetRms`/pico frente a `synthFoley`, `test/audio_loader.mjs` cubre la carga asíncrona, fallos, reemplazo de contexto y protección de `bed`/`driveJet`, y el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
+El XDC de trabajo (**~10,2 MB / 9,94 MiB**) incluyó 48 recursos SFX/beds (`1.957.588` bytes), 12 MIDI (`7.157` bytes), `voyager-gm.sf2` (`8.340.746` bytes), `spessasynth_lib` (`~1,34 MB`), manifiestos, procedencia y licencias/`NOTICE`; `make.py`, `test/sonido.js`, `test/audio_loader.mjs` y `test/midi_music.mjs` verifican IDs, licencias, hashes SHA-256 reales de salida, tolerancia de `targetRms`/pico y rutas de respaldo. También se verificó offline el render de las 12 piezas mediante `SpessaSynthProcessor` en Node.js (`72 s` de audio en `2,4 s`, sin errores ni clipping). Esto **no** sustituye pruebas de `AudioWorklet` en navegador/Delta Chat ni escucha en altavoces físicos.
 
 También se corrigieron rutas obsoletas a `docs/` (ahora `test/fixtures/`) en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`, y se actualizó `test/sonido_web.py` + `test/astillero_web.py` para extraer y servir los archivos `assets/audio/runtime/` dentro del origen virtual offline.
 

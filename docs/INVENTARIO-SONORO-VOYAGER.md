@@ -8,7 +8,7 @@ El banco del código define **100 efectos breves con nombre**. Cuarenta y cinco 
 
 Hay **3 fuentes continuas (beds)** —turbina, jetpack y habitación/cabina— con loops locales CC0 asignados en `assets/audio/runtime/beds/` y respuesta/fundidos controlados por el audio actual.
 
-La música aún es procedural: diez perfiles de bioma y uno de cueva, descritos en `src/game/biome_music.js`. La presentación conserva una pieza de 32 segundos, *Espacio profundo*, compuesta con eventos de notas MIDI y reproducida con osciladores Web Audio en `src/game/intro_score.js`; todavía no usa archivos MIDI ni un sintetizador General MIDI.
+La música ya dispone de un prototipo offline de Fase C: 12 archivos MIDI (`assets/audio/runtime/music/*.mid`: diez biomas, cueva y *Espacio profundo*) generados por `scripts/generate_midis.mjs`, un sub-banco SF2 PCM16 recortado de `FluidR3 GM` (MIT, 10 presets/65 muestras, `7,95 MiB`) y el motor `spessasynth_lib` (`Apache-2.0`) integrados en `src/game/midi_music.js`. Cuando no hay `AudioWorklet` o falla la carga local, `src/game/biome_music.js` y `src/game/intro_score.js` conservan automáticamente la síntesis Web Audio procedural original como respaldo.
 - **51 puntos de llamada a tonos simples** (`audio.tone(...)`) en 12 módulos: pitidos y notas cortas de interfaz, herramienta, combate, navegación y objetos. Son osciladores de formas de onda `sine`, `triangle`, `square` o `sawtooth`, no archivos de audio.
 
 El código también define una preescucha de viento en los ajustes. La mezcla actual separa master, viento, clima, nave, jet, vida, campo, interfaz y música; conviene preservar esos buses y controles al sustituir fuentes.

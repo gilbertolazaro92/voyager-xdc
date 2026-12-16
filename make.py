@@ -245,6 +245,7 @@ SOURCES = [
     "src/game/selene.js",
     "src/game/selene_art.js",
     "src/game/field_layout.js",
+    "src/game/midi_music.js",
     "src/game/biome_music.js",
     "src/game/soundscape.js",
     "src/game/scene_game.js",
@@ -264,6 +265,7 @@ ENTRY = "src/main.js"
 AUDIO_MANIFEST_PATH = "assets/audio/manifest.json"
 AUDIO_PROVENANCE_PATH = "assets/audio/provenance.json"
 AUDIO_CREDITS_PATH = "docs/AUDIO-CREDITS.md"
+MUSIC_MANIFEST_PATH = "assets/audio/music-manifest.json"
 
 IMPORT_RE = re.compile(r'^\s*import\s+(?P<clause>\{[^}]+\})\s+from\s+["\'](?P<spec>[^"\']+)["\'];?\s*$', re.M)
 EXPORT_RE = re.compile(r"^\s*export\s+(?=(?:async\s+)?(?:const|let|var|function|class)\b)", re.M)
@@ -434,6 +436,69 @@ def load_audio_manifest():
     return manifest, runtime
 
 
+def _sha256_file(rel):
+    full = os.path.join(HERE, rel)
+    if not os.path.isfile(full) or os.path.getsize(full) == 0:
+        raise SystemExit("falta o está vacío el recurso de música: " + rel)
+    with open(full, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def load_music_manifest():
+    """Valida los 12 MIDI, el sub-banco SF2 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
+    path = os.path.join(HERE, MUSIC_MANIFEST_PATH)
+    if not os.path.isfile(path):
+        raise SystemExit("falta el manifiesto de música: " + MUSIC_MANIFEST_PATH)
+    with io.open(path, encoding="utf-8") as f:
+        manifest = json.load(f)
+    sf = manifest.get("soundfont") or {}
+    eng = manifest.get("engine") or {}
+    tracks = manifest.get("tracks") or {}
+    if sf.get("license") not in ("MIT", "CC0-1.0", "CC-BY-4.0"):
+        raise SystemExit(f"licencia de soundfont no permitida: {sf.get('license')}")
+    if eng.get("license") not in ("Apache-2.0", "MIT", "BSD-3-Clause"):
+        raise SystemExit(f"licencia de motor MIDI no permitida: {eng.get('license')}")
+    if len(tracks) != 12:
+        raise SystemExit(f"se esperaban 12 pistas MIDI, encontradas {len(tracks)}")
+    def check_rel(rel):
+        if not isinstance(rel, str) or not rel.startswith("assets/audio/") or ".." in rel.split("/"):
+            raise SystemExit(f"ruta de música fuera de assets/audio/: {rel}")
+        return rel
+    bundle_files = []
+    sf_path = check_rel(sf.get("path", ""))
+    if _sha256_file(sf_path) != sf.get("outputSha256"):
+        raise SystemExit("hash SHA-256 inválido para soundfont: " + sf_path)
+    sf_lic = check_rel(sf.get("licensePath", ""))
+    _sha256_file(sf_lic)
+    bundle_files.extend([sf_path, sf_lic])
+
+    client_path = check_rel(eng.get("clientPath", ""))
+    proc_path = check_rel(eng.get("processorPath", ""))
+    eng_lic = check_rel(eng.get("licensePath", ""))
+    eng_notice = check_rel(eng.get("noticePath", ""))
+    if _sha256_file(client_path) != eng.get("clientSha256"):
+        raise SystemExit("hash SHA-256 inválido para cliente MIDI: " + client_path)
+    if _sha256_file(proc_path) != eng.get("processorSha256"):
+        raise SystemExit("hash SHA-256 inválido para worklet MIDI: " + proc_path)
+    _sha256_file(eng_lic)
+    _sha256_file(eng_notice)
+    bundle_files.extend([client_path, proc_path, eng_lic, eng_notice])
+
+    runtime_tracks = {}
+    for ident, info in sorted(tracks.items()):
+        t_path = check_rel(info.get("path", ""))
+        if _sha256_file(t_path) != info.get("sha256"):
+            raise SystemExit(f"hash SHA-256 inválido para MIDI {ident}: {t_path}")
+        bundle_files.append(t_path)
+        runtime_tracks[ident] = {"path": t_path, "loop": bool(info.get("loop", True))}
+    runtime = {
+        "engine": {"clientPath": client_path, "processorPath": proc_path},
+        "soundfont": {"path": sf_path},
+        "tracks": runtime_tracks,
+    }
+    return manifest, runtime, sorted(set(bundle_files))
+
+
 def build_html():
     global VERSION
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
@@ -442,8 +507,11 @@ def build_html():
     assets_json = json.dumps(assets, separators=(",", ":"), ensure_ascii=False)
     _, audio_runtime = load_audio_manifest()
     audio_json = json.dumps(audio_runtime, separators=(",", ":"), ensure_ascii=False)
+    _, music_runtime, _ = load_music_manifest()
+    music_json = json.dumps(music_runtime, separators=(",", ":"), ensure_ascii=False)
     js = ('globalThis.VOYAGER_VERSION = "%s";\n' % VERSION
           + 'globalThis.VOYAGER_AUDIO_ASSETS = ' + audio_json + ';\n'
+          + 'globalThis.VOYAGER_MUSIC_ASSETS = ' + music_json + ';\n'
           + bundle_js())
     ok, msg = check_js(js)
     if not ok:
@@ -475,10 +543,12 @@ def build_icon():
 def build_xdc():
     out = os.path.join(HERE, "voyager.xdc")
     _, audio_runtime = load_audio_manifest()
+    _, _, music_files = load_music_manifest()
     files = [
         "index.html", "icon.png", "manifest.toml", AUDIO_MANIFEST_PATH,
-        AUDIO_PROVENANCE_PATH, AUDIO_CREDITS_PATH,
+        AUDIO_PROVENANCE_PATH, AUDIO_CREDITS_PATH, MUSIC_MANIFEST_PATH,
         *sorted(set(audio_runtime.values())),
+        *music_files,
     ]
     # Fechas y permisos constantes: dos builds con las mismas herramientas son comparables byte a byte.
     with zipfile.ZipFile(out, "w") as z:

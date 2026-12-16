@@ -23,13 +23,13 @@
 - Mantener disparadores, sincronía, distancia, paneo, variación, buses, niveles, pausa y transiciones. Cambiar la fuente, no la mecánica.
 - Si no se encuentra un recurso con licencia adecuada que encaje, dejar el cue sintetizado temporalmente.
 
-## Música aprobada, aún no implementada
+## Música (Fase C en prototipo medible)
 
-- Doce archivos MIDI: diez biomas, cuevas y presentación.
-- Arquitectura confirmada para Fase C tras la evaluación en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF2 recortado (MIT)** con únicamente los presets usados por las 12 piezas, para evitar el bug SF3 de Chromium en `AudioWorklet` y mantener el XDC muy por debajo de ~20 MiB (relay chatmail). Aún **no implementado**.
+- Doce archivos MIDI generados de forma determinista: diez biomas, cuevas y presentación.
+- Arquitectura confirmada e integrada como prototipo offline en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF2 recortado (MIT)** (`voyager-gm.sf2`, 10 presets / 65 muestras PCM16, `7,95 MiB`), evitando el bug SF3 de Chromium en `AudioWorklet` y manteniendo `voyager.xdc` en **`~9,94 MiB`** (<50 % de ~20 MiB en relays chatmail).
 - Síntesis MIDI en tiempo real con recursos locales; no Web MIDI ni servicios externos.
-- Loop por contexto y fundido cruzado de tres segundos al cambiar de tema; seguir el carácter musical de los perfiles actuales.
-- Respaldo ante incompatibilidad del sintetizador: decidir sólo después de medir compatibilidad y rendimiento.
+- Loop por contexto y transición de tres segundos al cambiar de tema (`fade-out 1,5 s → swap → fade-in 1,5 s` sobre un único `WorkletSynthesizer`).
+- Respaldo procedural automático activo mientras `AudioWorklet`/SF2 no estén disponibles o fallen; su permanencia definitiva se decidirá tras medir compatibilidad y rendimiento en dispositivos físicos.
 
 ## Formatos y licencias de audio
 
