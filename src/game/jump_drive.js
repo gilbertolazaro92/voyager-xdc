@@ -124,7 +124,7 @@ export function engageDrive(s, id) {
     s.mapaAbierto = false;
     s.galView = null;
     s.game.touch.setActive(false);
-    s.game.audio.tone(180, 0.32, "sine", 0.18, "ui", "ship");
+    s.game.audio.tone(180, 0.32, "sine", 0.18, "ui", "ship", "jumpCharge");
     return true;
   }
   const rec = arrivalRecord(s, star, q);
@@ -145,8 +145,7 @@ export function engageDrive(s, id) {
     tint: s.sistema.star.tint,
   };
   s.game.touch.setActive(false);
-  s.game.audio.tone(180, 0.32, "sine", 0.18, "ui", "ship");
-  s.game.audio.tone(540, 0.46, "triangle", 0.11, "ui", "ship");
+  s.game.audio.tone(540, 0.46, "triangle", 0.14, "ui", "ship", "jumpLaunch");
   return true;
 }
 

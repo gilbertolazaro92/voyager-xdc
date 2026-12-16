@@ -117,7 +117,8 @@ def process(kind: str, key: str, record: dict) -> dict:
     applied_gain_db = 0.0
     residual_db: float | None = None
 
-    if kind == "effects":
+    is_effect = kind in ("effects", "tones")
+    if is_effect:
         if record.get("mono", True) and audio.shape[1] > 1:
             audio = audio.mean(axis=1, keepdims=True).astype(np.float32)
             notes.append("mezcla a mono")
@@ -165,7 +166,7 @@ def process(kind: str, key: str, record: dict) -> dict:
     target_rms = record.get("targetRms")
     ceiling = float(record.get("peakCeiling", DEFAULT_PEAK_CEILING))
     if target_rms is not None:
-        cur_rms = active_rms(audio) if kind == "effects" else float(np.sqrt(np.mean(audio.mean(axis=1) ** 2)))
+        cur_rms = active_rms(audio) if is_effect else float(np.sqrt(np.mean(audio.mean(axis=1) ** 2)))
         peak = float(np.max(np.abs(audio)))
         if cur_rms > 1e-6 and peak > 1e-6:
             desired = max(MIN_GAIN, min(MAX_GAIN, float(target_rms) / cur_rms))
@@ -184,18 +185,18 @@ def process(kind: str, key: str, record: dict) -> dict:
 
     output = ROOT / record["path"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    if kind == "effects":
+    if is_effect:
         sf.write(output, audio, sample_rate, format="WAV", subtype="PCM_16")
     else:
         sf.write(output, audio, sample_rate, format="OGG", subtype="VORBIS")
         notes.append("OGG Vorbis")
-    if kind == "effects":
+    if is_effect:
         notes.append("WAV PCM16")
 
     # Medir sobre el archivo realmente escrito (incluye pérdida Vorbis / cuantización PCM16)
     final_metrics = inspect_audio(output)
     if target_rms is not None and final_metrics["active_rms"] > 1e-6:
-        measured = final_metrics["active_rms"] if kind == "effects" else final_metrics["rms"]
+        measured = final_metrics["active_rms"] if is_effect else final_metrics["rms"]
         if measured > 1e-6:
             residual_db = round(20.0 * math.log10(measured / float(target_rms)), 2)
 
@@ -216,7 +217,7 @@ def process(kind: str, key: str, record: dict) -> dict:
         "duration_seconds": round(final_metrics["full_ms"] / 1000.0, 4),
         "applied_gain_db": applied_gain_db,
         "target_rms": target_rms,
-        "achieved_active_rms": final_metrics["active_rms"] if kind == "effects" else final_metrics["rms"],
+        "achieved_active_rms": final_metrics["active_rms"] if is_effect else final_metrics["rms"],
         "residual_db": residual_db,
         "peak": final_metrics["peak"],
         "trimmed_lead_ms": round(trimmed_lead_ms, 1),
@@ -257,7 +258,7 @@ def verify(manifest: dict, provenance_path: Path) -> None:
         raise SystemExit("Hay IDs duplicados en provenance.json")
     expected_ids = set()
     total_bytes = 0
-    for kind in ("effects", "beds"):
+    for kind in ("effects", "beds", "tones"):
         for key, record in manifest.get(kind, {}).items():
             if key in expected_ids:
                 raise SystemExit(f"ID duplicado en manifiesto: {key}")
@@ -281,7 +282,7 @@ def verify(manifest: dict, provenance_path: Path) -> None:
             target = record.get("targetRms")
             res = ""
             if target:
-                meas = m["active_rms"] if kind == "effects" else m["rms"]
+                meas = m["active_rms"] if kind in ("effects", "tones") else m["rms"]
                 if meas > 1e-6:
                     res = f" diff={20.0 * math.log10(meas / float(target)):+5.1f}dB"
             print(
@@ -309,7 +310,7 @@ def main() -> None:
     seen_paths = set()
     seen_sources = set()
     seen_ids = set()
-    for kind in ("effects", "beds"):
+    for kind in ("effects", "beds", "tones"):
         for key, record in manifest.get(kind, {}).items():
             if key in seen_ids:
                 raise SystemExit(f"ID duplicado en manifiesto: {key}")

@@ -183,7 +183,7 @@ export function stepSupply(s, dt, c) {
     const k=hit||(c.confirmPressed()?(d.command||'fit'):null);
     if(k==='section'){d.page=env?'suit':'env';d.branch=0;d.notice=null;d.command='fit';return;}
     if(k==='back'){close(s);return;}
-    if(k==='fit'){const why=(env?fitLiner:fitUpgrade)(s,items[d.branch]);d.notice=why||'evaInstalled';if(!why)s.game.audio.tone(752,.13,'triangle',.16);else s.game.audio.play('deny');}
+    if(k==='fit'){const why=(env?fitLiner:fitUpgrade)(s,items[d.branch]);d.notice=why||'evaInstalled';if(!why)s.game.audio.tone(752,.13,'triangle',.16,'ui','ui','uiConfirm');else s.game.audio.play('deny');}
     return;
   }
   if (d.kind==='orbeMetals') {
@@ -224,7 +224,7 @@ export function stepSupply(s, dt, c) {
     previewX(s, dt * 102 * axis + (hit === "left" ? -16 : hit === "right" ? 16 : 0));
     if (hit === "build" || c.confirmPressed()) {
       if (found(s)) {
-        s.game.audio.tone(445, 0.16, "triangle", 0.2);
+        s.game.audio.tone(445, 0.16, "triangle", 0.2, "ui", "ui", "bayCraft");
         close(s);
       } else s.game.audio.play('deny');
     }
@@ -264,7 +264,7 @@ export function stepSupply(s, dt, c) {
       const name = plaqueName(d.text);
       if (name) {
         if(s.game.crew?.active){if(!s.game.crew.fleet.rename(s,name))return;}else s.hab.name = name;
-        s.game.audio.tone(590, 0.09, "triangle", 0.16);
+        s.game.audio.tone(590, 0.09, "triangle", 0.16, "ui", "ui", "uiConfirm");
         close(s);
       }
       return;

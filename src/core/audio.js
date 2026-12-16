@@ -331,8 +331,24 @@ export class AudioBus {
       return false;
     }
   }
-  tone(frequency, seconds = 0.08, waveform = "square", volume = 0.3, group = "ui", family = group === "ui" ? "ui" : "field") {
+  tone(frequency, seconds = 0.08, waveform = "square", volume = 0.3, group = "ui", family = group === "ui" ? "ui" : "field", cue = null) {
     if (!this.usable(group) || !this.hasLevel(family) || !this.seat(1)) return;
+    if (cue) {
+      this.syncAssetContext();
+      const buf = this.assetBuffers.get(cue);
+      if (buf) {
+        try {
+          const src = this.context.createBufferSource();
+          src.buffer = buf;
+          const v = this.graph(src, bound((this.master * volume) / 0.28, 0, 1.2), 0, group, 1, family);
+          this.voices.add(v);
+          src.start();
+          return;
+        } catch {}
+      } else {
+        this.loadAsset(cue);
+      }
+    }
     try {
       const c = this.context,
         t = c.currentTime,

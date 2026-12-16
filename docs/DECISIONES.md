@@ -27,7 +27,8 @@
 
 - Doce archivos MIDI generados de forma determinista: diez biomas, cuevas y presentación.
 - Arquitectura confirmada e integrada como prototipo offline en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF2 recortado (MIT)** (`voyager-gm.sf2`, 10 presets / 65 muestras PCM16, `7,95 MiB`), evitando el bug SF3 de Chromium en `AudioWorklet` y manteniendo `voyager.xdc` en **`~10,53 MiB`** (~53 % de ~20 MiB en relays chatmail).
-- Efectos puntuales en **mono** WAV PCM16 (`100/100` cues + `3/3` beds = `2.311.670` bytes en runtime), conservando paneo estéreo mediante `StereoPannerNode`; `102` CC0-1.0 y `1` CC-BY-4.0 (`windPass`, atribución en `docs/AUDIO-CREDITS.md`).
+- Efectos puntuales y tonos directos en **mono** WAV PCM16 (`100/100` cues + `3/3` beds + `21/21` tones = `2.658.168` bytes en runtime), conservando paneo estéreo mediante `StereoPannerNode`; `123` CC0-1.0 y `1` CC-BY-4.0 (`windPass`, atribución en `docs/AUDIO-CREDITS.md`).
+- Tonos directos (`AudioBus.tone(..., cue)`): los 53 renglones / 54 llamadas originales en **13 módulos** (se consolidaron 4 capas osciladoras redundantes) quedan cubiertos al **100 %** (**50/50 llamadas activas** mapeadas a **21 clips CC0-1.0** reutilizando los ZIP ya presentes). El 7.º parámetro `cue` es opcional y conserva el respaldo automático al oscilador cuando falta o el buffer aún no ha cargado, manteniendo intacto `test/ajustes_web.py`.
 - Síntesis MIDI en tiempo real con recursos locales (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`); no Web MIDI ni servicios externos.
 - Loop por contexto y transición de tres segundos al cambiar de tema (`fade-out 1,5 s → swap → fade-in 1,5 s` sobre un único `WorkletSynthesizer`).
 - Respaldo procedural automático activo mientras `AudioWorklet`/SF2 no estén disponibles o fallen; su permanencia definitiva se decidirá tras medir compatibilidad y rendimiento en dispositivos físicos.

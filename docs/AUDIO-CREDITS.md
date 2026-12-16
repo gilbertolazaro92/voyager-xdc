@@ -2,7 +2,7 @@
 
 ## Estado
 
-Cuarto lote de la Fase B integrado en la rama de trabajo (**103 recursos**: **100 de 100 cues nombrados** y **3 de 3 camas continuas**). **102** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`100/100`) se exportan en **mono** WAV PCM16 (el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
+Quinto lote de la Fase B integrado en la rama de trabajo (**124 recursos**: **100 de 100 cues nombrados**, **3 de 3 camas continuas** y **21 clips de tono directo**). **123** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`100/100`) y clips de tono (`21/21`) se exportan en **mono** WAV PCM16 (el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
 
 ## Kenney — Impact Sounds
 
@@ -69,4 +69,13 @@ Cuarto lote de la Fase B integrado en la rama de trabajo (**103 recursos**: **10
 
 ## Nota de licencia
 
-CC0 no exige atribución; se conservan estos créditos y los ZIP originales para auditoría y trazabilidad. Para **`windPass`** (**CC-BY 4.0**), este archivo incluye la atribución obligatoria (autor, título, enlace, licencia y modificaciones) y viaja empaquetado dentro de `voyager.xdc`. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` también se incluyen en `voyager.xdc`. Con este lote quedan cubiertos los **100 de 100 cues nombrados** y las **3 de 3 camas continuas**; solo restan los 51 puntos de tono directo (`audio.tone(...)`) pendientes de decisión/asignación.
+CC0 no exige atribución; se conservan estos créditos y los ZIP originales para auditoría y trazabilidad. Para **`windPass`** (**CC-BY 4.0**), este archivo incluye la atribución obligatoria (autor, título, enlace, licencia y modificaciones) y viaja empaquetado dentro de `voyager.xdc`. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` también se incluyen en `voyager.xdc`. Con la sexta ronda quedan cubiertos los **100 de 100 cues nombrados**, las **3 de 3 camas continuas** y las **50/50 llamadas `.tone(..., cue)` activas en 13 módulos** (mediante **21 clips CC0 1.0** en `assets/audio/runtime/tones/`, con respaldo al oscilador original si un buffer aún no ha cargado o se invoca sin `cue`).
+
+### Lote 5 — Clips de tono directo (`tones`, 21 recursos CC0 1.0)
+
+Reutiliza cinco ZIP CC0 ya incluidos en `assets/audio/source/` (sin descargas ni licencias nuevas):
+
+- `kenney-interface-sounds.zip` (`click_003.ogg`, `open_002.ogg`, `confirmation_002.ogg`, `back_003.ogg`, `scratch_001.ogg`, `switch_001.ogg`, `error_001.ogg`) → `uiTick`, `uiOpen`, `uiConfirm`, `uiCancel`, `drillTick`, `toolSwitch`, `toolLock` (Kenney, **CC0 1.0**, <https://kenney.nl/assets/interface-sounds>).
+- `kenney-digital-audio.zip` (`laser1.ogg`, `powerUp1.ogg`, `powerUp3.ogg`, `zap1.ogg`, `pepSound1.ogg`, `laser4.ogg`, `zap2.ogg`, `phaserUp2.ogg`, `phaserUp4.ogg`, `threeTone1.ogg`) → `toolShot`, `pickupItem`, `pickupHeart`, `beaconPing`, `robotAlert`, `robotShot`, `hazardBurn`, `jumpCharge`, `jumpLaunch`, `bayCraft` (Kenney, **CC0 1.0**, <https://kenney.nl/assets/digital-audio>).
+- `kenney-sci-fi-sounds.zip` (`laserRetro_001.ogg`, `spaceEngineLow_000.ogg`) → `robotBeam`, `reentryRumble` (Kenney, **CC0 1.0**, <https://kenney.nl/assets/sci-fi-sounds>).
+- `kenney-impact-sounds.zip` (`impactWood_heavy_000.ogg`, `impactSoft_heavy_001.ogg`) → `treeChop`, `fallHit` (Kenney, **CC0 1.0**, <https://kenney.nl/assets/impact-sounds>).

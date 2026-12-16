@@ -198,7 +198,7 @@ export function eraseDialog(scene,c){
   if(c.mapPadStep() || ['arrowleft','arrowright'].some(k=>c.input.wasPressed(k)))q.yes=!q.yes;
   const clickYes=q.rects&&c.clicked(q.rects.yes);
   if(clickYes||c.confirmPressed()){
-    if(clickYes||q.yes){scene.game.saves.clear(q.index);scene.game.audio.tone(220,.08,'square',.2);}
+    if(clickYes||q.yes){scene.game.saves.clear(q.index);scene.game.audio.tone(220,.08,'square',.2,'ui','ui','uiCancel');}
     scene.erase=null;
   }return true;
 }

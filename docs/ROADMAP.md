@@ -18,17 +18,17 @@ Mantener el juego jugable offline en Webxdc, conservar generación, controles, p
 
 ## Fase B · Reemplazo de efectos y camas
 
-**Estado:** efectos y camas empaquetados (103/103); faltan los 51 tonos directos y pruebas en navegador/móvil.
+**Estado:** efectos, camas y tonos empaquetados (**124/124**); pendientes pruebas en navegador/móvil y escucha real.
 
-### Hecho en los lotes B1–B4
+### Hecho en los lotes B1–B5
 - Cargador offline y empaquetado de recursos con fallback a síntesis (`src/core/audio.js`, `make.py`).
-- **100 de 100 cues nombrados** y **3 de 3 camas continuas** tienen muestra única licenciada en mono (`102` CC0 1.0 + `1` CC-BY 4.0 `windPass`, `2.311.670` bytes en runtime, `clip=0`).
+- **100 de 100 cues nombrados**, **3 de 3 camas continuas** y **21 clips de tono directo** (cubriendo las **50/50 llamadas `.tone(..., cue)` activas en 13 módulos** tras consolidar 4 capas osciladoras redundantes de los 53 renglones / 54 llamadas originales) tienen muestra licenciada en mono (`123` CC0 1.0 + `1` CC-BY 4.0 `windPass`, `2.658.168` bytes en runtime, `clip=0`).
 - Manifiesto, hashes SHA-256, fuentes ZIP y procedimiento reproducible (`scripts/prepare_audio.py`) documentados en `docs/AUDIO-CREDITS.md`.
 
 ### Pendiente
-1. Resolver los 51 puntos de tono directo (`audio.tone(...)`) por función/contexto; pueden compartir clip cuando los eventos sean equivalentes, con clips específicos para herramientas, combate y navegación.
-2. Escucha física en altavoces/móviles para afinar niveles, duraciones y transiciones de los nuevos clips de clima, viento, alas e interfaz sin alterar disparadores.
-3. Probar el audio local dentro de Webxdc real, incluida carga en frío, offline, pausa, silencio, pérdida de foco y error de decodificación.
+1. Escucha física en altavoces/móviles para afinar niveles, duraciones y transiciones de los nuevos clips (incluidos los 17 de R5, los 21 de R6 y el balance `BIOME_MIDI_GAIN=1.05` / `INTRO_MIDI_GAIN=1.55`) sin alterar disparadores.
+2. Probar el audio local dentro de Webxdc real, incluida carga en frío, offline, pausa, silencio, pérdida de foco, error de decodificación y desfase de reloj `spessasynth_lib` #39 en Chromium 154/155.
+3. Ejecutar `npm run sonido` en un entorno con Playwright/Chromium.
 
 **Criterio de salida:** cada asset empaquetado tiene origen/autor/licencia, hash y transformación; IDs cubiertos están listados; build y pruebas pasan; validación web y en dispositivos objetivo se documenta sin exagerar resultados.
 

@@ -294,7 +294,7 @@ class ProbePost {
           yy = this.aimY - eyeY,
           n = Math.hypot(xx, yy) || 1;
         field.add(eyeX, eyeY, (xx / n) * HOSTILE_BOLT_SPEED, (yy / n) * HOSTILE_BOLT_SPEED, true, HOSTILE_BOLT_LIFETIME);
-        sc.game.audio.tone(278, 0.1, "sine", 0.13,'world');
+        sc.game.audio.tone(278, 0.1, "sine", 0.13,'world','field','robotShot');
         this.state = "patrulla";
         this.delay = 1.4;
       }
@@ -306,7 +306,7 @@ class ProbePost {
       this.wind = 0.83;
       this.aimX = e.x;
       this.aimY = e.y - e.h * 0.53;
-      sc.game.audio.tone(768, 0.15, "triangle", 0.13,'world');
+      sc.game.audio.tone(768, 0.15, "triangle", 0.13,'world','field','robotAlert');
     }
   }
 }
@@ -402,7 +402,7 @@ export class FieldCombat {
             this.bursts.push({x:target.x,y:target.y,t:0});if(this.bursts.length>24)this.bursts.shift();nearSound(s,'robotBurst',target.x,target.y,.85,410);
             dropParts(this,target);
             s.hud.toast(s.game.i18n.t(target.id?"patrolOff":"probeOff"), "#bdd4be", 2);
-          } else {if(!(target.hunt>0))nearSound(s,'pursuitServo',target.x,target.y,.56,370);wakeRobot(target);s.game.audio.tone(530,0.07,'triangle',.12,'world');}
+          } else {if(!(target.hunt>0))nearSound(s,'pursuitServo',target.x,target.y,.56,370);wakeRobot(target);s.game.audio.tone(530,0.07,'triangle',.12,'world','field','robotAlert');}
         } else nearSound(s,'wall',b.x+dx*t,b.y+dy*t,.88,285);
         this.bolts.splice(i, 1);
         continue;

@@ -9,7 +9,7 @@ El banco del código define **100 efectos breves con nombre**. Los **100 de 100*
 Hay **3 fuentes continuas (beds)** —turbina, jetpack y habitación/cabina— con loops locales CC0 en mono asignados en `assets/audio/runtime/beds/` y respuesta/fundidos controlados por el audio actual.
 
 La música ya dispone de un prototipo offline de Fase C: 12 archivos MIDI (`assets/audio/runtime/music/*.mid`: diez biomas, cueva y *Espacio profundo*) generados por `scripts/generate_midis.mjs`, un sub-banco SF2 PCM16 recortado de `FluidR3 GM` (MIT, 10 presets/65 muestras, `7,95 MiB`) y el motor `spessasynth_lib` (`Apache-2.0`) integrados en `src/game/midi_music.js`. Cuando no hay `AudioWorklet` o falla la carga local, `src/game/biome_music.js` y `src/game/intro_score.js` conservan automáticamente la síntesis Web Audio procedural original como respaldo.
-- **51 puntos de llamada a tonos simples** (`audio.tone(...)`) en 12 módulos: pitidos y notas cortas de interfaz, herramienta, combate, navegación y objetos. Son osciladores de formas de onda `sine`, `triangle`, `square` o `sawtooth`, no archivos de audio.
+- **50 llamadas activas a tonos simples** (`audio.tone(..., cue)`) en **13 módulos** (originalmente 53 líneas / 54 llamadas en 13 módulos, consolidadas 4 capas redundantes): en la sexta ronda quedaron respaldadas por **21 clips mono WAV PCM16 CC0-1.0** (`assets/audio/runtime/tones/`), manteniendo el oscilador original como respaldo en frío o cuando se llama sin `cue`.
 
 El código también define una preescucha de viento en los ajustes. La mezcla actual separa master, viento, clima, nave, jet, vida, campo, interfaz y música; conviene preservar esos buses y controles al sustituir fuentes.
 
@@ -170,19 +170,19 @@ La música de superficie se activa en la visita exterior según el bioma dominan
 
 **Presentación: `Espacio profundo`.** Una partitura fija de 32 s (ocho compases, 4/4, negra = 60), con una secuencia de notas MIDI ejecutada por tres patches sintéticos internos: bajo `keel`, capas `veil` y tonos `glass`. Es una composición de notas en código, no un archivo MIDI ni un banco de sonido General MIDI.
 
-## 4. Tonos simples no incluidos en el banco de 100
+## 4. Tonos simples cubiertos por la sección `tones` (21 clips CC0 1.0)
 
-Hay **51 sitios de llamada** a `AudioBus.tone()` distribuidos en 12 módulos. Usan osciladores cortos y parámetros de frecuencia/onda/volumen definidos en el código. No son 51 archivos ni necesariamente 51 sonidos únicos: algunas rutinas vuelven a utilizar tonos según contexto.
+El inventario real previo a la sexta ronda sumaba **53 líneas / 54 llamadas** a `AudioBus.tone()` distribuidas en **13 módulos** (se añade `main.js` respecto al conteo histórico de 51/12). Tras consolidar 4 capas osciladoras redundantes (`scene_game.js:890,1032,1597` y `jump_drive.js:148`), las **50/50 llamadas activas** pasan el 7.º parámetro opcional `cue` respaldado por **21 clips mono WAV PCM16 CC0-1.0** de los ZIP Kenney locales:
 
-| Módulos | Familias de eventos que cubren |
+| Módulos | Familias de eventos y clips asignados |
 |---|---|
-| `scene_title.js`, `slots_ui.js` | Interruptores del banco de pruebas, navegación, confirmación/borrado de ranuras. |
-| `scene_game.js`, `headlamp.js` | Herramientas, minería, movimiento, recogidas, viajes/mapas, señales, aterrizaje y linterna. |
-| `salvage.js`, `supply_ui.js`, `ice_beacon.js` | Recolección/reciclaje, compras e instalaciones, reparación/activación de baliza. |
-| `field_combat.js`, `patrol.js`, `fort_watch.js`, `watch_room.js` | Disparos, impactos, alertas y acciones de robots/vigías. |
-| `jump_drive.js` | Activación y salida de salto/propulsión de viaje. |
+| `scene_title.js`, `slots_ui.js`, `main.js` | `uiTick`, `uiCancel`, `uiConfirm` (banco de pruebas, borrado, guardado, idioma, órbita). |
+| `scene_game.js`, `headlamp.js` | `uiTick`, `uiOpen`, `uiConfirm`, `uiCancel`, `toolSwitch`, `toolShot`, `toolLock`, `drillTick`, `treeChop`, `fallHit`, `hazardBurn`, `reentryRumble`, `pickupItem`, `beaconPing`, `robotAlert`, `jumpLaunch`. |
+| `salvage.js`, `supply_ui.js`, `ice_beacon.js` | `pickupItem`, `pickupHeart`, `uiConfirm`, `bayCraft`, `beaconPing`. |
+| `field_combat.js`, `patrol.js`, `fort_watch.js`, `watch_room.js` | `robotAlert`, `robotShot`, `robotBeam`, `toolShot`, `toolLock`, `pickupItem`. |
+| `jump_drive.js` | `jumpCharge`, `jumpLaunch`. |
 
-Decisión vigente: agrupar los tonos por contexto/función; compartir archivos cuando las señales sean equivalentes y conservar muestras específicas para herramientas, combate y navegación. Los tonos aún no se han migrado.
+Cuando `cue` se omite o el buffer aún no ha terminado de decodificarse, `AudioBus.tone()` conserva el oscilador original como respaldo inmediato.
 
 ## 5. Fuentes de código y sustitución
 

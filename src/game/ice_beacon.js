@@ -250,7 +250,7 @@ export function useBeacon(s, at) {
   else if (at === "bFit") q.stage = "online";
   const k = { bLift: "bLifted", bFit: "bOnline", bMast: "bFollow", bRead: "bListening" }[at];
   s.hud.toast(s.game.i18n.t(k), "#98e0ed", 3.4);
-  s.game.audio.tone(at === "bFit" ? 760 : 490, 0.1, "triangle", 0.16, "world");
+  s.game.audio.tone(at === "bFit" ? 760 : 490, 0.1, "triangle", 0.16, "world", "field", "beaconPing");
   return true;
 }
 export function logBearing(s) {

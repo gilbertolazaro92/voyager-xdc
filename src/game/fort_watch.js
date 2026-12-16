@@ -143,7 +143,7 @@ function stepFortLoot(s,y,dt) {
     q.n-=got;changed=true;
     const meta=ITEMS[q.kind],name=meta?.[s.game.i18n.language==="en"?"en":"es"]||q.kind;
     s.hud?.toast?.("+"+got+" "+name,meta?.color||"#e7c28d",1.8);
-    s.game.audio.tone(535,0.08,"triangle",0.13,"world");
+    s.game.audio.tone(535,0.08,"triangle",0.13,"world","field","pickupItem");
     if(!q.n)list.splice(i,1);
   }
   if(changed)persistFortLoot(s,y);
@@ -195,14 +195,14 @@ function stepGuardAttack(s,y,z,dt) {
   if(range>RANGE){z.left=0;z.mode="scan";return false;}
   if(z.mode==="scan"){
     z.mode="wind";z.left=WIND;z.mark=x;
-    s.game.audio.tone(483,0.095,"triangle",0.12,"world");
+    s.game.audio.tone(483,0.095,"triangle",0.12,"world","field","robotAlert");
   }else if(z.mode==="wind"&&(z.left-=dt)<=0){
     const fromX=z.x+Math.sign(dx)*12,fromY=-22,toX=z.mark,toY=-32,
       ddx=toX-fromX,ddy=toY-fromY,n=Math.hypot(ddx,ddy)||1;
     z.pulse={x:fromX,y:fromY,vx:(ddx/n)*HOSTILE_BOLT_SPEED,
       vy:(ddy/n)*HOSTILE_BOLT_SPEED,life:HOSTILE_BOLT_LIFETIME};
     z.mode="rest";z.left=REST;
-    s.game.audio.tone(281,0.082,"triangle",0.16,"world");
+    s.game.audio.tone(281,0.082,"triangle",0.16,"world","field","robotShot");
   }
   return false;
 }
@@ -321,8 +321,8 @@ export function stepFort(s, y, dt, held) {
       grip=SpriteEVA.grip(y.eva.x,y.eva.y||0,pose),tip=puntaHerramienta(grip,facing,0,u),angle=u.angle||0;
     if(squad.bolts.length<24)squad.bolts.push({x:tip.x,y:tip.y,
       vx:SUIT_BOLT_SPEED*Math.cos(angle)*facing,vy:SUIT_BOLT_SPEED*Math.sin(angle),life:SUIT_BOLT_LIFETIME});
-    s.game.audio.tone(315,0.047,"triangle",0.16,"world");
-    if(u.lock)s.game.audio.tone(157,0.12,"square",0.065,"world");
+    s.game.audio.tone(315,0.047,"triangle",0.16,"world","field","toolShot");
+    if(u.lock)s.game.audio.tone(157,0.12,"square",0.065,"world","field","toolLock");
   }
   return changed;
 }

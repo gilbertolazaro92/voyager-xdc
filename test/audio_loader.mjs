@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/manifest.json"), "utf8"));
 const assetsMap = {};
-for (const kind of ["effects", "beds"]) {
+for (const kind of ["effects", "beds", "tones"]) {
   for (const [id, rec] of Object.entries(manifest[kind] || {})) assetsMap[id] = rec.path;
 }
 globalThis.VOYAGER_AUDIO_ASSETS = assetsMap;
@@ -18,6 +18,7 @@ const makeGain = () => ({
     value: 0,
     setValueAtTime(v) { this.value = v; },
     linearRampToValueAtTime(v) { this.value = v; },
+    exponentialRampToValueAtTime(v) { this.value = v; },
     cancelScheduledValues() {},
     cancelAndHoldAtTime() {},
     setTargetAtTime(v) { this.value = v; },
@@ -28,13 +29,19 @@ const makeGain = () => ({
 
 const makeCtx = (decodeImpl) => {
   const started = [];
+  const oscs = [];
   return {
     state: "running",
     currentTime: 1,
     destination: {},
     started,
+    oscs,
     addEventListener() {},
     createGain: makeGain,
+    createOscillator() {
+      const osc = { type: "sine", frequency: { value: 0 }, connect() {}, disconnect() {}, start() { oscs.push(osc); }, stop() {} };
+      return osc;
+    },
     createStereoPanner: () => ({
       pan: { value: 0, setTargetAtTime(v) { this.value = v; } },
       connect() {},
@@ -159,7 +166,41 @@ try {
   assert.equal(await bus.loadAsset("mineOre"), goodBuf);
   assert.equal(bus.assetBuffers.get("mineOre"), goodBuf);
 
-  console.log("AudioLoader: carga, respaldo, errores, camas cortas y cambio de contexto. OK.");
+  // 6. tone(..., cue): respaldo a oscilador en frío, BufferSource al cargar, y oscilador intacto sin cue
+  assert.ok(assetsMap.robotBeam);
+  const toneBus = new AudioBus();
+  const toneCtx = makeCtx(() => Promise.resolve(goodBuf));
+  toneBus.context = toneCtx;
+  toneBus.setWorld(true);
+  toneBus.tone(394, 0.12, "triangle", 0.16, "world", "field", "robotBeam");
+  assert.equal(toneCtx.oscs.length, 1);
+  assert.equal(toneCtx.oscs[0].frequency.value, 394);
+  const toneBuf = await toneBus.loadAsset("robotBeam");
+  assert.equal(toneBuf, goodBuf);
+  const beforeStarted = toneCtx.started.length;
+  toneBus.tone(394, 0.12, "triangle", 0.16, "world", "field", "robotBeam");
+  assert.equal(toneCtx.oscs.length, 1);
+  assert.equal(toneCtx.started.length, beforeStarted + 1);
+  assert.equal(toneCtx.started.at(-1).buffer, goodBuf);
+  toneBus.tone(407, 0.24, "sine", 0.09, "ui", "ui");
+  assert.equal(toneCtx.oscs.length, 2);
+  assert.equal(toneCtx.oscs[1].frequency.value, 407);
+
+  // 6b. master scaling on buffered tone matches oscillator mute/gain control
+  const prevMaster = toneBus.master;
+  toneBus.master = 0.5;
+  let capturedGain = null;
+  const origGraph = toneBus.graph.bind(toneBus);
+  toneBus.graph = (src, amp, pan, group, rank, family) => {
+    capturedGain = amp;
+    return origGraph(src, amp, pan, group, rank, family);
+  };
+  toneBus.tone(394, 0.12, "triangle", 0.14, "world", "field", "robotBeam");
+  assert.ok(Math.abs(capturedGain - (0.5 * 0.14) / 0.28) < 1e-6);
+  toneBus.graph = origGraph;
+  toneBus.master = prevMaster;
+
+  console.log("AudioLoader: carga, respaldo, errores, camas cortas, tonos y cambio de contexto. OK.");
 } finally {
   globalThis.fetch = prevFetch;
 }

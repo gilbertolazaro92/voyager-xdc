@@ -356,21 +356,21 @@ class Game {
   newSeed() {
     this.state.seed = (Math.random() * 1e9) | 0;
     saveState(this.state);
-    this.audio.tone(660, 0.06, "square", 0.25);
+    this.audio.tone(660, 0.06, "square", 0.25, "ui", "ui", "uiConfirm");
   }
 
   editionTitle(){document.title='Voyager: '+this.i18n.t('editionName');if(document.documentElement)document.documentElement.lang=this.i18n.language;}
 
   setLanguage(lang) {
     this.i18n.setLanguage(lang);this.editionTitle();
-    this.audio.tone(520, 0.05, "square", 0.2);
+    this.audio.tone(520, 0.05, "square", 0.2, "ui", "ui", "uiTick");
   }
 
   toggleControlsPanel() { this.showControls = !this.showControls; }
   hideControlsPanel() { this.showControls = false; }
 
   onOrbitReached(planet) {
-    this.audio.tone(880, 0.18, "triangle", 0.3);
+    this.audio.tone(880, 0.18, "triangle", 0.3, "ui", "ui", "uiConfirm");
     this.state.visited = Array.from(new Set([...this.state.visited, planet.name])).slice(-64);
     if(this.crew?.active) return; // La visita del piloto no es un anuncio de Individual.
     saveState(this.state);

@@ -398,7 +398,7 @@ def load_audio_manifest():
     runtime = {}
     seen_sources = set()
     seen_paths = set()
-    for family in ("effects", "beds"):
+    for family in ("effects", "beds", "tones"):
         for ident, record in manifest.get(family, {}).items():
             if not ident or ident in runtime:
                 raise SystemExit(f"id de audio inválido o duplicado: {family}.{ident}")
