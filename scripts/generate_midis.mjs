@@ -211,6 +211,121 @@ function generateBiomeMidi(themeKey, profile) {
   };
 }
 
+function generateCombatMidi() {
+  // Tema de combate Alcaudón: 150 BPM, 16 compases × 4 tiempos = 64 tiempos (25.6 s loop),
+  // Frigio / Menor Armónica de Re (D, Eb, F, G, A, Bb, C#), reutilizando sólo los GM ya en voyager-gm.sf2.
+  const roles = ["percussion", "keel", "strings", "pad", "veil", "crystal", "glass"];
+  const chByRole = new Map();
+  const tracksByRole = new Map();
+  roles.forEach((role, idx) => {
+    const ch = idx >= 9 ? idx + 1 : idx;
+    chByRole.set(role, ch);
+    tracksByRole.set(role, initChannel(role, ch, `COMBAT:${role}`));
+  });
+  const beatSec = 0.40; // 150 BPM
+  const totalBeats = 64; // 16 bars × 4 beats
+  const totalTicks = totalBeats * PPQ;
+  let noteCount = 0;
+
+  const add = (role, startBeat, durBeats, midiKey, vel) => {
+    const sTick = startBeat * PPQ;
+    const eTick = Math.min(totalTicks - 8, (startBeat + durBeats) * PPQ);
+    if (eTick <= sTick + 12) return;
+    pushNote(tracksByRole.get(role), chByRole.get(role), sTick, eTick, midiKey, vel);
+    noteCount++;
+  };
+
+  // Progresión armónica por compás (16 compases): Dm Dm Eb Dm | Gm Gm Eb A | Bb Bb C Dm | Gm Eb A A
+  const barRoots = [38, 38, 39, 38, 43, 43, 39, 45, 46, 46, 48, 50, 43, 39, 45, 45];
+  const barThird = [ 3,  3,  4,  3,  3,  3,  4,  4,  4,  4,  4,  3,  3,  4,  4,  4]; // m / M
+  // Melodía heroica en cuerdas (compases 5–16, relativa a D4=62)
+  const leadPhrase = [
+    // bars 5-8
+    [16, 62, 1.5, 96], [17.5, 65, 0.5, 88], [18, 69, 2.0, 102],
+    [20, 67, 1.0, 94], [21, 65, 1.0, 92], [22, 63, 1.5, 98], [23.5, 62, 0.5, 84],
+    [24, 63, 1.5, 98], [25.5, 62, 0.5, 88], [26, 67, 1.5, 100], [27.5, 65, 0.5, 90],
+    [28, 69, 1.5, 106], [29.5, 70, 0.5, 94], [30, 61, 1.8, 104],
+    // bars 9-12
+    [32, 70, 1.5, 106], [33.5, 69, 0.5, 96], [34, 67, 1.0, 98], [35, 65, 1.0, 96],
+    [36, 70, 1.0, 104], [37, 72, 1.0, 108], [38, 69, 1.8, 104],
+    [40, 72, 1.5, 110], [41.5, 70, 0.5, 96], [42, 69, 1.0, 102], [43, 67, 1.0, 98],
+    [44, 74, 2.0, 114], [46, 72, 1.0, 102], [47, 69, 0.9, 100],
+    // bars 13-16 (clímax en octava)
+    [48, 74, 1.0, 114], [49, 75, 0.5, 104], [49.5, 74, 0.5, 100], [50, 79, 2.0, 116],
+    [52, 75, 1.5, 112], [53.5, 74, 0.5, 100], [54, 70, 1.5, 106], [55.5, 69, 0.5, 96],
+    [56, 73, 1.5, 112], [57.5, 74, 0.5, 104], [58, 76, 1.5, 114], [59.5, 73, 0.5, 100],
+    [60, 69, 1.5, 110], [61.5, 67, 0.5, 96], [62, 65, 0.75, 98], [62.75, 61, 1.1, 108],
+  ];
+
+  for (let bar = 0; bar < 16; bar++) {
+    const b0 = bar * 4;
+    const root = barRoots[bar];
+    const third = root + barThird[bar];
+    const fifth = root + 7;
+    const intense = bar >= 8;
+    const climax = bar >= 12;
+
+    // Colchón oscuro (pad / veil)
+    add("pad", b0, 3.85, root + 12, intense ? 84 : 68);
+    add("pad", b0, 3.85, fifth + 12, intense ? 74 : 58);
+    if (bar >= 4) add("veil", b0, 3.85, third + 12, climax ? 78 : 60);
+
+    // Contrabajo motorizado en corcheas
+    for (let e = 0; e < 8; e++) {
+      const k = e === 3 ? root + 1 : e === 6 ? fifth : e === 7 ? third : root;
+      const v = e % 2 === 0 ? (intense ? 114 : 102) : (intense ? 92 : 80);
+      add("keel", b0 + e * 0.5, 0.44, k, v);
+    }
+
+    // Ostinato rítmico de cuerdas
+    const osti = [0, 0.5, 1.5, 2, 2.5, 3.5];
+    for (const off of osti) {
+      add("strings", b0 + off, 0.36, root + 12, intense ? 92 : 78);
+      if (climax || off === 0 || off === 2) add("strings", b0 + off, 0.36, fifth + 12, intense ? 86 : 70);
+    }
+
+    // Taiko: patrón de guerra con redobles cada 4 compases
+    add("percussion", b0 + 0, 0.5, 38, climax ? 122 : 112);
+    add("percussion", b0 + 1.5, 0.35, 45, 96);
+    add("percussion", b0 + 2, 0.5, 38, 108);
+    add("percussion", b0 + 3, 0.4, 43, 98);
+    if (intense) add("percussion", b0 + 0.75, 0.25, 45, 76);
+    if (bar % 4 === 3) {
+      add("percussion", b0 + 2.5, 0.22, 43, 92);
+      add("percussion", b0 + 3.0, 0.22, 45, 104);
+      add("percussion", b0 + 3.25, 0.22, 45, 108);
+      add("percussion", b0 + 3.5, 0.22, 48, 114);
+      add("percussion", b0 + 3.75, 0.22, 50, 120);
+    }
+
+    // Acentos metálicos de cristal y glockenspiel en compases 9–16
+    if (intense) {
+      const arp = [root + 24, fifth + 24, third + 24, root + 36];
+      for (let i = 0; i < 4; i++) {
+        add("crystal", b0 + i + 0.5, 0.36, arp[i], climax ? 90 : 72);
+      }
+    }
+    if (climax) {
+      add("glass", b0 + 0, 0.45, root + 36, 92);
+      add("glass", b0 + 2, 0.45, fifth + 36, 86);
+    }
+  }
+
+  for (const [at, key, dur, vel] of leadPhrase) {
+    add("strings", at, dur, key, vel);
+    if (at >= 48) add("strings", at, dur, key - 12, Math.round(vel * 0.8));
+  }
+
+  const mpqn = Math.round(beatSec * 1_000_000);
+  const bytes = buildSmf({ name: "VOYAGER COMBAT", mpqn, totalTicks, tracks: [...tracksByRole.values()] });
+  return {
+    bytes,
+    durationSeconds: Number((totalBeats * beatSec).toFixed(4)),
+    roles,
+    noteCount,
+  };
+}
+
 function generateIntroMidi() {
   const roles = ["keel", "veil", "glass"];
   const tracksByRole = new Map();
@@ -260,6 +375,12 @@ function main() {
       file: "cave.mid",
       loop: true,
       gen: () => generateBiomeMidi("CAVE", CAVE_MUSIC),
+    },
+    {
+      id: "COMBAT",
+      file: "combat.mid",
+      loop: true,
+      gen: generateCombatMidi,
     },
     {
       id: "INTRO",

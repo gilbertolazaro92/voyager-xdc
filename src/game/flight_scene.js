@@ -1,4 +1,4 @@
-import { boardingBeat,sortieSounds } from './encounter_score.js';
+import { boardingBeat, morphBeat, sortieSounds } from './encounter_score.js';
 /** Un mismo piloto para M-02 y los contactos: sólo el simulador recibe una ficha de préstamo. */
 import { TRACK, newSortie, changePhase, flyTick, stepSparks } from "./flight_model.js";
 import { RIG_TIME } from "./flight_rig.js";
@@ -31,6 +31,8 @@ export function startSim(s) {
   return true;
 }
 function stopSim(s) {
+  s.game.audio?.stopMorph?.();
+  s.game.audio?.play?.("morphFold", 0.76, 0, 0.90);
   bindFlight(s, false);
   s.air = null;
   s.supplyModal = { kind: "armory", rects: [], focus: 0 };
@@ -177,13 +179,22 @@ export function stepFlight(s, dt, c) {
   }
   const cmd = commands(c, f);
   if (f.phase === "morph") {
+    const prev = f.age;
     f.age += dt;
     const skip =
       s.rigSeen &&
       f.age > 0.25 &&
       (c.confirmPressed() ||
         (f.rects || []).some((r) => r.key === "skip" && c.clicked(r)));
-    if (f.age >= RIG_TIME || skip) {
+    if (skip) {
+      s.game.audio?.stopMorph?.();
+      s.game.audio?.play?.("morphLock", 0.72);
+      s.rigSeen = true;
+      deliverControls(s);
+      return;
+    }
+    morphBeat(s.game.audio, prev, f.age, RIG_TIME);
+    if (f.age >= RIG_TIME) {
       s.rigSeen = true;
       deliverControls(s);
     }
@@ -246,7 +257,10 @@ export function stepFlight(s, dt, c) {
     if (!f.sim && f.stock.hull <= 0) {
       f.result = "lost";
       changePhase(f, "result");
-    } else changePhase(f, "morph");
+    } else {
+      changePhase(f, "morph");
+      s.game.audio?.play?.("morphSeal", 0.85, 0);
+    }
     bindFlight(s, false);
     syncFlight(s);
     return;
@@ -273,6 +287,8 @@ export function stepFlight(s, dt, c) {
       const outcome = choose === "withdraw" ? "won" : choose === "retire" ? "retired" : f.result;
       const continueSiege = choose === "finish" && f.siege && f.result === "won";
       if (settleLeg(s, outcome, continueSiege)) {
+        s.game.audio?.stopMorph?.();
+        s.game.audio?.play?.("morphFold", 0.76, 0, 0.90);
         bindFlight(s, false);
         s.consoleHeld = true;
       }

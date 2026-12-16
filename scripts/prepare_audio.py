@@ -156,6 +156,9 @@ def process(kind: str, key: str, record: dict) -> dict:
             audio = apply_fades(audio, sample_rate, fade_in_ms, fade_out_ms)
             notes.append(f"fundidos {fade_in_ms:g}/{fade_out_ms:g} ms")
     elif kind == "beds":
+        if record.get("mono", False) and audio.shape[1] > 1:
+            audio = audio.mean(axis=1, keepdims=True).astype(np.float32)
+            notes.append("mezcla a mono")
         loop_ms = record.get("loopCrossfadeMs", 80)
         fade_frames = max(1, round(sample_rate * loop_ms / 1000))
         audio = crossfade_loop(audio, fade_frames)
@@ -164,15 +167,17 @@ def process(kind: str, key: str, record: dict) -> dict:
         raise SystemExit(f"Tipo desconocido: {kind}")
 
     target_rms = record.get("targetRms")
-    ceiling = float(record.get("peakCeiling", DEFAULT_PEAK_CEILING))
+    output = ROOT / record["path"]
+    is_mp3 = output.suffix.lower() == ".mp3"
+    ceiling = float(record.get("peakCeiling", 0.82 if is_mp3 else DEFAULT_PEAK_CEILING))
     if target_rms is not None:
         cur_rms = active_rms(audio) if is_effect else float(np.sqrt(np.mean(audio.mean(axis=1) ** 2)))
         peak = float(np.max(np.abs(audio)))
         if cur_rms > 1e-6 and peak > 1e-6:
-            desired = max(MIN_GAIN, min(MAX_GAIN, float(target_rms) / cur_rms))
+            max_gain = float(record.get("maxGain", MAX_GAIN))
+            desired = max(MIN_GAIN, min(max_gain, float(target_rms) / cur_rms))
             if record.get("softLimit", False):
                 # Aplicar soft-limit suave sobre la ganancia deseada (tope opcional maxGain)
-                desired = min(desired, float(record.get("maxGain", MAX_GAIN)))
                 audio = audio * desired
                 audio, soft_limited_pct = soft_limit(audio, ceiling)
                 notes.append(f"RMS→{target_rms} con soft-limit ({soft_limited_pct:.2f}% muestras)")
@@ -183,17 +188,26 @@ def process(kind: str, key: str, record: dict) -> dict:
                 notes.append(f"normalización RMS→{target_rms} (techo pico {ceiling:.2f})")
             applied_gain_db = round(20.0 * math.log10(max(desired, 1e-6)), 2)
 
-    output = ROOT / record["path"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    if is_effect:
+    if is_mp3:
+        q = float(record.get("mp3Quality", 0.5))
+        sf.write(output, audio, sample_rate, format="MP3", subtype="MPEG_LAYER_III", compression_level=q)
+        final_metrics = inspect_audio(output)
+        if final_metrics["peak"] > 0.94 or final_metrics["clip"] > 0:
+            trim_gain = 0.88 / max(final_metrics["peak"], 0.95)
+            audio = audio * trim_gain
+            applied_gain_db = round(applied_gain_db + 20.0 * math.log10(trim_gain), 2)
+            sf.write(output, audio, sample_rate, format="MP3", subtype="MPEG_LAYER_III", compression_level=q)
+            notes.append(f"atenuación pico MP3 ({trim_gain:.2f}x)")
+        notes.append(f"MP3 (q={q:g})")
+    elif is_effect:
         sf.write(output, audio, sample_rate, format="WAV", subtype="PCM_16")
+        notes.append("WAV PCM16")
     else:
         sf.write(output, audio, sample_rate, format="OGG", subtype="VORBIS")
         notes.append("OGG Vorbis")
-    if is_effect:
-        notes.append("WAV PCM16")
 
-    # Medir sobre el archivo realmente escrito (incluye pérdida Vorbis / cuantización PCM16)
+    # Medir sobre el archivo realmente escrito (incluye pérdida Vorbis/MP3 o cuantización PCM16)
     final_metrics = inspect_audio(output)
     if target_rms is not None and final_metrics["active_rms"] > 1e-6:
         measured = final_metrics["active_rms"] if is_effect else final_metrics["rms"]

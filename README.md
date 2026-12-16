@@ -2,7 +2,7 @@
 
 **Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art, distribuido como **Webxdc** para jugar dentro de Delta Chat y en otros hosts compatibles. El proyecto mantiene generación determinista, partidas locales y modos de expedición compartida; el paquete jugable se construye offline y contiene sus recursos.
 
-> **Estado del repositorio:** versión **1.8.0** (`Voyager: 1.8`). Incluye **124 recursos de audio licenciados en mono** (100/100 efectos nombrados, 3/3 camas continuas y 21 clips para las 50 llamadas activas de `audio.tone()` en 13 módulos; 123 CC0 1.0 + 1 CC-BY 4.0 `windPass` con atribución en `docs/AUDIO-CREDITS.md`) y música MIDI/SF2 offline (`spessasynth_lib` + `voyager-gm.sf2` MIT) con respaldo procedural. La validación en navegador real / Delta Chat móvil y escucha en altavoces físicos sigue pendiente; consulta [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
+> **Estado del repositorio:** versión **1.8.1** (`Voyager: 1.8`). Incluye **146 recursos de audio licenciados en mono** (`120` efectos, `5` camas continuas y `21` clips de tono; 145 CC0 1.0/dominio público + 1 CC-BY 4.0 `windPass` con atribución en `docs/AUDIO-CREDITS.md`), **13 partituras MIDI** (incluida `COMBAT`) y música MIDI/SF3 offline (`spessasynth_lib` + `voyager-gm.sf3` MIT) con respaldo procedural. Comprimido con compatibilidad universal iOS/Android/escritorio (`voyager.xdc` ≈ **`2,76 MiB`**). La validación en navegador real / Delta Chat móvil y escucha en altavoces físicos sigue pendiente; consulta [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
 
 ## Qué ofrece
 
@@ -11,7 +11,7 @@
 - Interiores, colonias, estaciones, comercio, fortificaciones y combate orbital/terrestre.
 - Partidas individuales guardables e importables/exportables; funciones de expedición compartida que intercambian actualizaciones mediante el host Webxdc.
 - Controles de teclado, puntero/tacto y mando según la escena. El arte conserva pixel art nítido y escalado propio del juego.
-- Audio integrado offline: **124 recursos licenciados en mono** (100 efectos, 3 camas, 21 clips de tono; 123 CC0 1.0 + 1 CC-BY 4.0 `windPass`) y **12 piezas MIDI** con `voyager-gm.sf2` (MIT) y `spessasynth_lib` (Apache-2.0), manteniendo síntesis procedural como respaldo.
+- Audio integrado offline: **146 recursos licenciados en mono** (`120` efectos, `5` camas continuas, `21` clips de tono en MP3 mono —conservando `uiTick.wav` y `jetOff.wav` por tamaño—; 145 CC0 1.0/dominio público + 1 CC-BY 4.0 `windPass`) y **13 piezas MIDI** con `voyager-gm.sf3` (MIT, `1,18 MiB`) y `spessasynth_lib` (Apache-2.0), manteniendo síntesis procedural como respaldo.
 
 ## Requisitos
 
@@ -39,7 +39,7 @@ Para generar un único ZIP versionado de fuentes listo para cargar a GitHub:
 python3 scripts/release.py /ruta/de/salida
 ```
 
-La ruta de salida debe estar fuera del repositorio. El script valida un build local y crea `voyager-1.8.0-github.zip`; excluye `index.html`, `voyager.xdc`, `icon.png` y `build/`, que son artefactos generados, no fuentes editables.
+La ruta de salida debe estar fuera del repositorio. El script valida un build local y crea `voyager-1.8.1-github.zip`; excluye `index.html`, `voyager.xdc`, `icon.png` y `build/`, que son artefactos generados, no fuentes editables. El paquete jugable `.xdc` y su `.sha256` se publican desde **GitHub Releases** mediante `.github/workflows/release.yml`.
 
 ## Documentación vigente
 

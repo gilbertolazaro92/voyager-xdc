@@ -5,10 +5,13 @@ import {
   GRASS,
   ASH,
   SAND,
+  SANDSTONE,
   SNOW,
   ICE,
   CRYSTAL,
   IOLITE,
+  THERMOXITE,
+  VESPERITE,
   ORE_COPPER,
   ORE_IRON,
   ORE_GOLD,
@@ -26,17 +29,20 @@ export function bootCue(tile) {
 }
 export function mineralCue(q) {
   const t = q.tile;
-  return t === IOLITE || q.item === "iolite"
-    ? "mineIolite"
-    : t === CRYSTAL || q.item === "crystal" || q.item === "termoxita" || q.item === "vesperita"
-      ? "mineCrystal"
-      : t === SNOW || t === ICE
-        ? "mineIce"
-        : [ORE_COPPER, ORE_IRON, ORE_GOLD].includes(t)
-          ? "mineOre"
-          : q.item === "dirt"
-            ? "mineSoil"
-            : "mineStone";
+  if (t === IOLITE || q.item === "iolite") return "mineIolite";
+  if (t === THERMOXITE || q.item === "termoxita") return "mineThermoxite";
+  if (t === VESPERITE || q.item === "vesperita") return "mineVesperite";
+  if (t === CRYSTAL || q.item === "crystal") return "mineCrystal";
+  if (t === ORE_COPPER) return "mineCopper";
+  if (t === ORE_IRON) return "mineIron";
+  if (t === ORE_GOLD) return "mineGold";
+  if (t === SNOW) return "mineSnow";
+  if (t === ICE) return "mineIce";
+  if (t === SAND) return "mineSand";
+  if (t === ASH) return "mineAsh";
+  if (t === SANDSTONE) return "mineSandstone";
+  if (t === GRASS || t === DIRT || q.item === "dirt") return "mineSoil";
+  return "mineStone";
 }
 export function nearSound(s, id, x, y, level = 1, reach = 220, pitch = 1) {
   const a = s.game?.audio,

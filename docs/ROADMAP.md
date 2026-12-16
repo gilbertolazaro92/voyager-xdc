@@ -1,6 +1,6 @@
 # Roadmap VOYAGER
 
-Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.0** (`Voyager: 1.8`).
+Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.1** (`Voyager: 1.8`).
 
 ## Objetivo vigente
 
@@ -46,7 +46,7 @@ Mantener el juego jugable offline en Webxdc, conservar generación, controles, p
 
 ## Fase D · Integración y release
 
-**Estado:** `1.8.0` publicada en GitHub Releases (`v1.8.0`, con `voyager-1.8.0.xdc` y `.sha256` generados por `.github/workflows/release.yml`); pendientes las pruebas en navegador/móvil y escucha real.
+**Estado:** `1.8.0` publicada en GitHub Releases (`v1.8.0`, con `voyager-1.8.0.xdc` y `.sha256`). **`1.8.1`** preparada en PR #2 para publicarse vía GitHub Releases (`v1.8.1`, con `voyager-1.8.1.xdc` y `.sha256` generados automáticamente por `.github/workflows/release.yml`, que ahora verifica que el tag coincida con `package.json` y admite `workflow_dispatch`); pendientes las pruebas en navegador/móvil y escucha real.
 
 1. Versionado `1.8.0` (`Voyager: 1.8`) consolidado en `package.json`, `make.py`, `src/game/changelog.js`, `test/smoke.js`, `README.md` y docs.
 2. `build`, sintaxis, suite headless, `test/sonido.js`, `unzip -t` y CI `build-and-test` / `release-xdc` ejecutados en verde; falta correr `npm run sonido` (Playwright/Chromium) y pruebas manuales en Delta Chat / móvil.

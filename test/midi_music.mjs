@@ -41,7 +41,7 @@ function makeCtx({ worklet = true, addModuleImpl = () => Promise.resolve() } = {
 async function run() {
   // 1. Manifiesto, 12 MIDI, SF2 MIT y vendor Apache-2.0 verificados por SHA-256
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/music-manifest.json"), "utf8"));
-  const expectedIds = [...Object.keys(BIOME_MUSIC), "CAVE", "INTRO"].sort();
+  const expectedIds = [...Object.keys(BIOME_MUSIC), "CAVE", "COMBAT", "INTRO"].sort();
   A.deepEqual(Object.keys(manifest.tracks).sort(), expectedIds);
   const declaredProgs = new Set(Object.values(manifest.roles).map(r => r.program));
   for (const [id, info] of Object.entries(manifest.tracks)) {
@@ -56,6 +56,9 @@ async function run() {
   const sfBuf = fs.readFileSync(path.join(ROOT, manifest.soundfont.path));
   A.equal(sfBuf.subarray(0, 4).toString("ascii"), "RIFF");
   A.equal(sfBuf.subarray(8, 12).toString("ascii"), "sfbk");
+  const ifilPos = sfBuf.indexOf("ifil");
+  A.ok(ifilPos > 0);
+  A.equal(sfBuf.readUInt16LE(ifilPos + 8), 3, "se esperaba SF3 (ifil major=3)");
   A.equal(sha256(sfBuf), manifest.soundfont.outputSha256);
   A.equal(manifest.soundfont.license, "MIT");
   A.equal(manifest.soundfont.presets.length, 10);
@@ -132,7 +135,7 @@ async function run() {
     assets: musicAssets,
     importer: async () => ({ WorkletSynthesizer: MockSynth, Sequencer: MockSeq }),
     fetcher: async (url) => {
-      if (url.includes("voyager-gm.sf2")) return { ok: true, arrayBuffer: async () => sfBuf.buffer.slice(sfBuf.byteOffset, sfBuf.byteOffset + sfBuf.byteLength) };
+      if (url.includes("voyager-gm.sf3") || url.includes("voyager-gm.sf2")) return { ok: true, arrayBuffer: async () => sfBuf.buffer.slice(sfBuf.byteOffset, sfBuf.byteOffset + sfBuf.byteLength) };
       if (url.includes("prairie.mid")) return { ok: true, arrayBuffer: async () => fakeMidi.buffer.slice(fakeMidi.byteOffset, fakeMidi.byteOffset + fakeMidi.byteLength) };
       if (url.includes("intro.mid")) return { ok: true, arrayBuffer: async () => introMidi.buffer.slice(introMidi.byteOffset, introMidi.byteOffset + introMidi.byteLength) };
       return { ok: false, arrayBuffer: async () => new ArrayBuffer(0) };
@@ -170,7 +173,7 @@ async function run() {
   A.equal(eng.hasTrack("DESERT"), true);
   A.equal(synthLog.destroyed, 1);
 
-  console.log("MidiMusic: 12 MIDI, SF2 MIT, spessasynth Apache-2.0 y respaldo OK.");
+  console.log("MidiMusic: 13 MIDI (incl. COMBAT), SF3 MIT, spessasynth Apache-2.0 y respaldo OK.");
 }
 
 run().catch(err => {

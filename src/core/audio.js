@@ -16,6 +16,13 @@ const ui = new Set([
   "partial",
   "deny",
   "switchOn",
+  "warpArrive",
+  "morphSeal",
+  "morphWings",
+  "morphDrum",
+  "morphRail",
+  "morphLock",
+  "morphFold",
 ]);
 const alarm = new Set(["acImpact","passAccept","passReject","relayReady","manifestSeal","dry", "reserve", "radarRisk", "shieldBreak", "suitHit", "toolReady"]);
 const bound = (x, min, max) => Math.max(min, Math.min(x, max));
@@ -300,6 +307,9 @@ export class AudioBus {
     // Un cambio de bioma o de cobertura no corta el viento, un aviso ni el propulsor.
     for (const v of this.voices) if (v.family === "weather") this.dispose(v, true, true);
   }
+  stopMorph() {
+    for (const v of [...this.voices]) if (v.id?.startsWith("morph")) this.dispose(v, true, true);
+  }
   play(id, level = 1, pan = 0, pitch = 1, overlay = false) {
     const family = soundFamily(id), particle = family === "weather";
     if (!CUES[id] || !this.hasLevel(family) || level <= 0.007) return false;
@@ -319,6 +329,7 @@ export class AudioBus {
       const variation = particle || rank === 3 || group === "ui" ? 1 : 1 + (((this.serial * 7) % 13) - 6) * 0.004;
       src.playbackRate.value = bound(pitch * variation, 0.6, 1.65);
       const v = this.graph(src, bound(level, 0, 1.3), pan, group, rank, family);
+      v.id = id;
       if (id === "jetOn" && this.jetRun) { // liberar también el arranque, no sólo el ruido sostenido
         v.burn = this.jetRun;
         v.burn.parts.add(v);
@@ -450,10 +461,10 @@ export class AudioBus {
       this.dispose(v);
     }
   }
-  bed(slot, id, level = 0, rate = 1, pan = 0) {
+  bed(slot, id, level = 0, rate = 1, pan = 0, group = "world") {
     let v = this.loops.get(slot);
     if (id === "jet") return; // driveJet es la única ruta al chorro del traje; nunca crear un loop para él
-    if (!this.usable("world") || !BEDS[id] || !this.hasLevel(soundFamily(id)) || level < 0.002) {
+    if (!this.usable(group) || !BEDS[id] || !this.hasLevel(soundFamily(id)) || level < 0.002) {
       if (v) this.release(slot);
       return;
     }
@@ -468,7 +479,7 @@ export class AudioBus {
         const src = c.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-        v = this.graph(src, 0, pan, "world", 0, soundFamily(id));
+        v = this.graph(src, 0, pan, group, 0, soundFamily(id));
         Object.assign(v, { id, slot, externalAsset: externalReady });
         this.loops.set(slot, v);
         src.playbackRate.value = rate;

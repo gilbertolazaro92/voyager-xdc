@@ -126,7 +126,7 @@ export class MidiMusicEngine {
         await expectedCtx.audioWorklet.addModule(procUrl);
         if (this.context !== expectedCtx) return false;
         const sfRes = await this.fetcher(sfUrl);
-        if (!sfRes?.ok) throw new Error("no se pudo leer voyager-gm.sf2");
+        if (!sfRes?.ok) throw new Error("no se pudo leer el banco SF3/SF2");
         const sfBuf = await sfRes.arrayBuffer();
         if (!isRiffSf2(sfBuf)) throw new Error("cabecera SF2 inválida");
         if (this.context !== expectedCtx) return false;
@@ -197,7 +197,7 @@ export class MidiMusicEngine {
     return !!this.assets?.tracks?.[trackId] && !this.failedTracks.has(trackId);
   }
 
-  playBiome(key, trackId, seconds = 3) {
+  playBiome(key, trackId, seconds = 3, gainLevel = BIOME_MIDI_GAIN) {
     const ctx = this.context;
     if (!this.isReadyFor(ctx) || !this.hasTrack(trackId)) return false;
     if (this.activeOwner === "biome" && this.activeKey === key) return true;
@@ -228,7 +228,7 @@ export class MidiMusicEngine {
         this.seq.play();
         const t = ctx.currentTime;
         this.gain.gain.setValueAtTime(0, t);
-        ramp(this.gain.gain, BIOME_MIDI_GAIN, t, wasPlaying ? halfSec : seconds);
+        ramp(this.gain.gain, gainLevel, t, wasPlaying ? halfSec : seconds);
       } catch {
         this.stop("biome", 0.1);
       }

@@ -5,6 +5,23 @@
 
 export const CHANGELOG = [
   {
+    version: "1.8.1",
+    name: { es: "Audio de jugabilidad, transformación y compresión universal", en: "Gameplay Audio, Morph Sequence & Universal Compression" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "146 recursos de audio licenciados (145 CC0 1.0/dominio público y 1 CC-BY 4.0 windPass): añade rayo continuo SIA (drillBeam), minado diferenciado por material, salpicaduras/daño térmico de agua y lava, salto warp y secuencia mecánica de 6 cues para la transformación Alondra ↔ Alcaudón.",
+        "13 partituras MIDI originales con la nueva pista de combate orbital combat.mid (150 BPM, 25,60 s en loop) y respaldo procedural.",
+        "Compresión universal para iOS, Android y escritorio: voyager-gm.sf3 (Ogg Vorbis decodificado con stb_vorbis WASM en spessasynth_processor), effects/tones/beds en MP3 mono (conservando uiTick.wav y jetOff.wav por ser más pequeños) y voyager.xdc reducido de 11,46 MiB a 2,76 MiB (−76 %).",
+      ],
+      en: [
+        "146 licensed audio assets (145 CC0 1.0/public domain and 1 CC-BY 4.0 windPass): adds continuous SIA beam (drillBeam), per-material mining, water/lava splashes and burn, warp travel/arrival, and a 6-cue mechanical sequence for the Alondra ↔ Alcaudón transformation.",
+        "13 original MIDI scores adding orbital combat track combat.mid (150 BPM, 25.60 s loop) with procedural fallback.",
+        "Universal compression for iOS, Android, and desktop: voyager-gm.sf3 (Ogg Vorbis decoded via embedded stb_vorbis WASM inside spessasynth_processor), mono MP3 effects/tones/beds (keeping uiTick.wav and jetOff.wav where smaller), shrinking voyager.xdc from 11.46 MiB to 2.76 MiB (−76%).",
+      ],
+    },
+  },
+  {
     version: "1.8.0",
     name: { es: "Audio y música offline", en: "Offline Audio & Music" },
     date: "16 Dec 2026",

@@ -25,7 +25,7 @@ UPDATE_NAME = "1.8"
 APP_NAME = f"Voyager: {UPDATE_NAME}"
 
 MANIFEST = f'''name = "{APP_NAME}"
-description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF2 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF2 music."
+description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF3 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF3 music."
 version = "{VERSION}"
 '''
 
@@ -445,7 +445,7 @@ def _sha256_file(rel):
 
 
 def load_music_manifest():
-    """Valida los 12 MIDI, el sub-banco SF2 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
+    """Valida los 13 MIDI, el sub-banco SF3 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
     path = os.path.join(HERE, MUSIC_MANIFEST_PATH)
     if not os.path.isfile(path):
         raise SystemExit("falta el manifiesto de música: " + MUSIC_MANIFEST_PATH)
@@ -458,8 +458,8 @@ def load_music_manifest():
         raise SystemExit(f"licencia de soundfont no permitida: {sf.get('license')}")
     if eng.get("license") not in ("Apache-2.0", "MIT", "BSD-3-Clause"):
         raise SystemExit(f"licencia de motor MIDI no permitida: {eng.get('license')}")
-    if len(tracks) != 12:
-        raise SystemExit(f"se esperaban 12 pistas MIDI, encontradas {len(tracks)}")
+    if len(tracks) != 13:
+        raise SystemExit(f"se esperaban 13 pistas MIDI, encontradas {len(tracks)}")
     def check_rel(rel):
         if not isinstance(rel, str) or not rel.startswith("assets/audio/") or ".." in rel.split("/"):
             raise SystemExit(f"ruta de música fuera de assets/audio/: {rel}")

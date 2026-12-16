@@ -7,7 +7,8 @@ module.exports = ({ m, check }) => {
     ROOT = path.join(__dirname, "..");
   const bank = m["src/core/foley_bank.js"],
     { AudioBus, SOUND_PREF } = m["src/core/audio.js"],
-    e = m["src/game/sound_events.js"];
+    e = m["src/game/sound_events.js"],
+    score = m["src/game/encounter_score.js"];
   check("audio: los clips locales empaquetados son únicos, válidos, trazables y con licencia/hash verificados", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/manifest.json"), "utf8"));
     const effects = Object.entries(manifest.effects || {});
@@ -230,13 +231,34 @@ module.exports = ({ m, check }) => {
       for (const tile of tiles) A.equal(e.bootCue(tile), id);
     for (const [tile, item, id] of [
       [1, "dirt", "mineSoil"],
+      [2, "dirt", "mineSoil"],
       [3, "stone", "mineStone"],
+      [4, "sand", "mineSand"],
+      [5, "stone", "mineSandstone"],
+      [6, "snow", "mineSnow"],
       [7, "stone", "mineIce"],
-      [10, "stone", "mineOre"],
+      [8, "ash", "mineAsh"],
+      [10, "copper", "mineCopper"],
+      [11, "iron", "mineIron"],
+      [12, "gold", "mineGold"],
       [13, "crystal", "mineCrystal"],
       [14, "iolite", "mineIolite"],
+      [15, "termoxita", "mineThermoxite"],
+      [16, "vesperita", "mineVesperite"],
     ])
       A.equal(e.mineralCue({ tile, item }), id);
+    for (const id of ["minePlant", "waterSplash", "lavaSplash", "lavaBurn", "warpArrive", "morphSeal", "morphWings", "morphDrum", "morphRail", "morphLock", "morphFold"])
+      A.ok(bank.CUES[id], `falta cue ${id}`);
+    for (const id of ["drillBeam", "warpTravel"])
+      A.ok(bank.BEDS[id], `falta bed ${id}`);
+    // Secuencia de transformación Alondra -> Alcaudón sincronizada a los 4 actos de RIG_TIME.
+    const morphPlayed = [];
+    const fakeBus = { play: (id) => morphPlayed.push(id) };
+    score.morphBeat(fakeBus, 0, 0.91, 3.6);
+    score.morphBeat(fakeBus, 0.91, 1.81, 3.6);
+    score.morphBeat(fakeBus, 1.81, 2.71, 3.6);
+    score.morphBeat(fakeBus, 2.71, 3.25, 3.6);
+    A.deepEqual(morphPlayed, ["morphWings", "morphDrum", "morphRail", "morphLock"]);
   });
   check("sonido: radar por cambio estable, no por lectura; no avisa de toma segura al encender", () => {
     const c = new e.RiskChime(),

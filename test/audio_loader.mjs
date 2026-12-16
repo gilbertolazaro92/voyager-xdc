@@ -200,7 +200,36 @@ try {
   toneBus.graph = origGraph;
   toneBus.master = prevMaster;
 
-  console.log("AudioLoader: carga, respaldo, errores, camas cortas, tonos y cambio de contexto. OK.");
+  // 7. UI-group bed ("warpTravel") survives clear("world") and stops on full clear(),
+  //    and "warpArrive" plays cleanly while world audio is paused.
+  const warpBus = new AudioBus(null);
+  const warpCtx = makeCtx(() => Promise.resolve(goodBuf));
+  warpBus.context = warpCtx;
+  warpBus.visible = true;
+  warpBus.setWorld(false);
+  warpBus.bed("warp", "warpTravel", 0.36, 0.85, 0, "ui");
+  assert.ok(warpBus.loops.has("warp"));
+  assert.equal(warpBus.loops.get("warp").group, "ui");
+  warpBus.clear("world");
+  assert.ok(warpBus.loops.has("warp"));
+  assert.equal(warpBus.play("warpArrive", 0.78), true);
+  warpBus.clear();
+  assert.equal(warpBus.loops.has("warp"), false);
+
+  // 8. stopMorph() only stops active morph* voices and leaves other UI cues alive.
+  const morphBus = new AudioBus(null);
+  morphBus.context = makeCtx(() => Promise.resolve(goodBuf));
+  morphBus.visible = true;
+  morphBus.setWorld(false);
+  assert.equal(morphBus.play("morphSeal", 0.8), true);
+  assert.equal(morphBus.play("warpArrive", 0.7), true);
+  assert.equal(morphBus.voices.size, 2);
+  morphBus.stopMorph();
+  assert.equal(morphBus.voices.size, 1);
+  assert.equal([...morphBus.voices][0].id, "warpArrive");
+  morphBus.clear();
+
+  console.log("AudioLoader: carga, respaldo, errores, camas cortas, tonos, viaje ui, morph y cambio de contexto. OK.");
 } finally {
   globalThis.fetch = prevFetch;
 }
