@@ -40,9 +40,11 @@ Consulta `npm run` para la lista exacta vigente. Algunas pruebas crean capturas 
 
 ## Estado comprobado de la migración de audio
 
-En el lote inicial se ejecutaron con éxito `npm run build`, `npm run check`, `npm test`, `unzip -t voyager.xdc` y una revisión de que los 20 recursos del manifiesto aparecen dentro del XDC. Esto verifica estructura, sintaxis, suite headless y empaquetado.
+En la sexta ronda se ejecutaron con éxito `scripts/prepare_audio.py --verify` (**124 recursos SFX/beds/tones** en mono, `2.658.168` bytes, `clip=0`, `0` llamadas `.tone(` sin `cue` de 50 activas), `make.py` (valida también `assets/audio/music-manifest.json`, 12 MIDI, `voyager-gm.sf2`, `spessasynth` y SHA-256), `npm run check`, `npm test`, `test/sonido.js` (`12 ok, 0 fail`), `test/audio_loader.mjs` (incluye respaldo/carga/`master` de `tone(..., cue)`), `test/midi_music.mjs` y `unzip -t voyager.xdc` (`~10,82 MiB` / `11.084,6 KB` en `v1.8.0`). También se actualizó `test/sonido_bordes.py` para aceptar el clip `robotBeam` además del oscilador `394 Hz`. Pendiente fuera del sandbox: `npm run sonido` (sin Playwright/Chromium), `AudioWorklet` en navegador/Delta Chat móvil y escucha en altavoces físicos.
 
-La ejecución de `npm run sonido` en ese entorno no arrancó: faltaba el módulo Python `playwright`. Por tanto están pendientes la verificación de `fetch` local/`decodeAudioData` en Webxdc, la escucha comparativa, los niveles, la pausa/retorno a primer plano y las mediciones en dispositivos móviles modestos. Ninguna de esas pruebas se considera aprobada por la prueba ZIP.
+`test/sonido_web.py` ahora extrae todos los archivos del XDC (no solo `index.html`) y añade una comprobación (`--suite assets`) sobre un origen virtual offline (`stable_origin=True` en `test/astillero_web.py`) para verificar que `fetch` local y `decodeAudioData` decodifican sin fallos; también se actualizaron las rutas a `test/fixtures/` en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`.
+
+La ejecución de `npm run sonido` continúa **pendiente** en este entorno porque no está instalado el módulo Python `playwright`. Por tanto siguen pendientes la verificación en navegador real/Webxdc, la escucha comparativa, el ajuste de niveles y las mediciones en dispositivos móviles modestos. Ninguna de esas pruebas se considera aprobada por las pruebas headless ni por el ZIP.
 
 ## Criterios de aceptación antes de una release
 

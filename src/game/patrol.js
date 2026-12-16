@@ -102,14 +102,14 @@ export class Flyer {
     }
     if(this.delay<=1e-7&&firstWall(p,this.x,this.y,dx,dy)===Infinity){
       this.state='aviso';this.wind=WARN_TIME;this.aimX=e.x;this.aimY=e.y-e.h*.49;
-      s.game.audio.tone(690,.09,'triangle',.1,'world');
+      s.game.audio.tone(690,.09,'triangle',.1,'world','field','robotAlert');
     }
   }
   // Se pierde la cuenta del aviso, nunca la pausa ganada por un disparo real.
   // dt sólo llega si FieldCombat omite update por cabina/refugio.
   calm(dt=0){if(this.hp){this.state='patrulla';this.wind=0;this.delay=Math.max(0,this.delay-dt);}}
   fire(s,f){const dx=wrapDelta(this.x,this.aimX,this.p.width),dy=this.aimY-this.y,n=Math.hypot(dx,dy)||1;
-    f.add(this.x,this.y,dx/n*116,dy/n*116,true,1.8,this);s.game.audio.tone(266,.09,'sine',.12,'world');}
+    f.add(this.x,this.y,dx/n*116,dy/n*116,true,1.8,this);s.game.audio.tone(266,.09,'sine',.12,'world','field','robotShot');}
   draw(c,x,y){if(!this.hp)return;c.save();c.translate(x,y);c.scale(-this.facing,1);c.drawImage(probeSprite(this.state),-18,-17);c.restore();
     if(this.state==='aviso'){R(c,x-3,y-27,7,10,'#1b2732');R(c,x,y-26,2,5,'#ffaf60');R(c,x,y-19,2,1,'#ffeeae');}
     if(this.blink){R(c,x-8,y-19,16,2,'#1b2732');R(c,x-8,y-19,Math.ceil(16*this.hp/this.maxHP),1,'#ffe3a9');}}
@@ -135,7 +135,7 @@ export class Monocycle extends Flyer {
     const hit=bodyHit(this.p,ox,oy,this.ux*228,this.uy*228,e.x,e.y-e.h*.5,e.w*.52,e.h*.5);
     if(hit<wall&&hit<=1&&!shelter(s,e.x,e.y)){this.line=228*hit;strikeSuit(s,18);}
     else if(wall<=1)nearSound(s,'wall',ox+this.ux*this.line,oy+this.uy*this.line,.70,285);
-    this.beam=.16;f.spark(ox+this.ux*this.line,oy+this.uy*this.line,true);s.game.audio.tone(394,.12,'triangle',.16,'world');}
+    this.beam=.16;f.spark(ox+this.ux*this.line,oy+this.uy*this.line,true);s.game.audio.tone(394,.12,'triangle',.16,'world','field','robotBeam');}
   draw(c,x,y){if(!this.hp)return;const warn=this.state==='aviso';if(warn)this.updateAim();
     const signed=warn||this.beam>0,ux=signed?this.ux:this.facing,uy=signed?this.uy:0,ox=x+WHEEL_EYE_X*this.facing,oy=y+WHEEL_EYE_Y;
     if(warn){

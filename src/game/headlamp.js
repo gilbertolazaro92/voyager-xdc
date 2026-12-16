@@ -33,7 +33,7 @@ export function lampStep(s, c, freeB) {
   const direct = c.lampPressed();
   if (!direct && !(c.lampAction() && (typeof freeB === "function" ? freeB() : freeB))) return false;
   s.lampOn = !s.lampOn;
-  s.game.audio.tone(s.lampOn ? 650 : 405, 0.035, "triangle", 0.11, "ui");
+  s.game.audio.tone(s.lampOn ? 650 : 405, 0.035, "triangle", 0.11, "ui", "ui", "uiTick");
   s.hud.toast(s.game.i18n.t(s.lampOn ? "lampOn" : "lampOff"), s.lampOn ? "#f3c986" : "#acbbb5", 1.35);
   return true;
 }

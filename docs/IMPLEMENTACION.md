@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Documento funcional de la base de código 1.7.57. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
+Documento funcional de VOYAGER **1.8.0**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
 
 ## Exploración
 

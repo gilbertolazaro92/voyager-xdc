@@ -5,6 +5,23 @@
 
 export const CHANGELOG = [
   {
+    version: "1.8.0",
+    name: { es: "Audio y música offline", en: "Offline Audio & Music" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "124 recursos de audio licenciados en mono: 100/100 efectos nombrados, 3/3 camas continuas y 21 clips para las 50 llamadas activas de audio.tone() en 13 módulos (123 CC0 1.0 y 1 CC-BY 4.0 windPass con créditos incluidos).",
+        "Música MIDI/GM offline con 12 partituras propias, SoundFont recortado FluidR3 GM (MIT, PCM16) y spessasynth_lib (Apache-2.0), con respaldo automático al sintetizador procedural.",
+        "Cargador offline endurecido con validación SHA-256 de salida, comprobación de licencias y degradación segura sin red ni errores en frío.",
+      ],
+      en: [
+        "124 licensed mono audio assets: 100/100 named effects, 3/3 continuous beds, and 21 clips covering all 50 active audio.tone() calls across 13 modules (123 CC0 1.0 and 1 CC-BY 4.0 windPass with bundled credits).",
+        "Offline MIDI/GM music with 12 original scores, trimmed FluidR3 GM SoundFont (MIT, PCM16), and spessasynth_lib (Apache-2.0), with automatic fallback to procedural synthesis.",
+        "Hardened offline loader with output SHA-256 verification, license checks, and safe fallback on cold start or decode errors.",
+      ],
+    },
+  },
+  {
     version: "1.7.57",
     name: { es: "Lema de la portada", en: "Title-Screen Tagline" },
     date: "18 Nov 2026",

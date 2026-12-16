@@ -4,6 +4,7 @@
 El empaquetado sigue el contrato del Terminator 2D Engine: un unico HTML con
 el arte inyectado como JSON y el codigo empaquetado, mas manifest.toml e icon.
 """
+import hashlib
 import io
 import json
 import os
@@ -20,11 +21,11 @@ with open(os.path.join(HERE, "package.json"), encoding="utf-8") as _pkg:
     _semver = json.load(_pkg)["version"]
 _pre = re.fullmatch(r"1\.0\.0-pre\.(0|[1-9]\d{0,5})", _semver)
 VERSION = ("pre-1.0" + ("." + _pre[1] if _pre[1] != "0" else "")) if _pre else _semver
-UPDATE_NAME = "1.7"
+UPDATE_NAME = "1.8"
 APP_NAME = f"Voyager: {UPDATE_NAME}"
 
 MANIFEST = f'''name = "{APP_NAME}"
-description = "Cielos astronómicos y nubes pixel-art individuales por capas de parallax. / Astronomical skies and individual pixel-art clouds across parallax layers."
+description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF2 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF2 music."
 version = "{VERSION}"
 '''
 
@@ -244,6 +245,7 @@ SOURCES = [
     "src/game/selene.js",
     "src/game/selene_art.js",
     "src/game/field_layout.js",
+    "src/game/midi_music.js",
     "src/game/biome_music.js",
     "src/game/soundscape.js",
     "src/game/scene_game.js",
@@ -261,7 +263,9 @@ SOURCES = [
 # El modulo de arranque se ejecuta al final, no se registra.
 ENTRY = "src/main.js"
 AUDIO_MANIFEST_PATH = "assets/audio/manifest.json"
+AUDIO_PROVENANCE_PATH = "assets/audio/provenance.json"
 AUDIO_CREDITS_PATH = "docs/AUDIO-CREDITS.md"
+MUSIC_MANIFEST_PATH = "assets/audio/music-manifest.json"
 
 IMPORT_RE = re.compile(r'^\s*import\s+(?P<clause>\{[^}]+\})\s+from\s+["\'](?P<spec>[^"\']+)["\'];?\s*$', re.M)
 EXPORT_RE = re.compile(r"^\s*export\s+(?=(?:async\s+)?(?:const|let|var|function|class)\b)", re.M)
@@ -371,24 +375,128 @@ def check_js(code):
 
 
 def load_audio_manifest():
-    """Valida el manifiesto de audio y devuelve los recursos destinados al runtime."""
+    """Valida el manifiesto, procedencia, hashes y créditos de los recursos de audio."""
     path = os.path.join(HERE, AUDIO_MANIFEST_PATH)
     if not os.path.isfile(path):
         raise SystemExit("falta el manifiesto de audio: " + AUDIO_MANIFEST_PATH)
     with io.open(path, encoding="utf-8") as f:
         manifest = json.load(f)
+    prov_path = os.path.join(HERE, AUDIO_PROVENANCE_PATH)
+    if not os.path.isfile(prov_path):
+        raise SystemExit("falta la procedencia de audio: " + AUDIO_PROVENANCE_PATH)
+    with io.open(prov_path, encoding="utf-8") as f:
+        provenance_list = json.load(f)
+    provenance = {}
+    for entry in provenance_list:
+        ident = entry.get("id")
+        if not ident or ident in provenance:
+            raise SystemExit(f"entrada de procedencia inválida o duplicada: {ident}")
+        provenance[ident] = entry
+    credits_path = os.path.join(HERE, AUDIO_CREDITS_PATH)
+    if not os.path.isfile(credits_path) or os.path.getsize(credits_path) == 0:
+        raise SystemExit("falta o está vacío el archivo de créditos: " + AUDIO_CREDITS_PATH)
     runtime = {}
-    for family in ("effects", "beds"):
+    seen_sources = set()
+    seen_paths = set()
+    for family in ("effects", "beds", "tones"):
         for ident, record in manifest.get(family, {}).items():
+            if not ident or ident in runtime:
+                raise SystemExit(f"id de audio inválido o duplicado: {family}.{ident}")
             rel = record.get("path", "")
             if not rel.startswith("assets/audio/runtime/") or ".." in rel.split("/"):
                 raise SystemExit(f"ruta de audio fuera del runtime: {ident}: {rel}")
-            if rel in runtime.values():
+            if rel in seen_paths:
                 raise SystemExit("ruta de audio duplicada: " + rel)
             if record.get("license") not in ("CC0-1.0", "CC-BY-4.0"):
                 raise SystemExit(f"licencia no permitida: {ident}: {record.get('license')}")
+            source_id = (record.get("archive"), record.get("source"))
+            if not all(source_id) or source_id in seen_sources:
+                raise SystemExit(f"origen de audio inválido o duplicado: {ident}: {source_id}")
+            full = os.path.join(HERE, rel)
+            if not os.path.isfile(full) or os.path.getsize(full) == 0:
+                raise SystemExit(f"falta o está vacío el recurso de audio: {ident}: {rel}")
+            prov = provenance.get(ident)
+            if not prov:
+                raise SystemExit(f"falta procedencia para el recurso de audio: {ident}")
+            if (prov.get("kind") != family or prov.get("path") != rel
+                    or prov.get("license") != record.get("license")
+                    or prov.get("source_archive") != record.get("archive")
+                    or prov.get("source_file") != record.get("source")):
+                raise SystemExit(f"procedencia desfasada para {ident}; regenera provenance.json")
+            with open(full, "rb") as af:
+                digest = hashlib.sha256(af.read()).hexdigest()
+            if prov.get("output_sha256") != digest:
+                raise SystemExit(f"hash SHA-256 inválido para {ident} ({rel})")
+            seen_paths.add(rel)
+            seen_sources.add(source_id)
             runtime[ident] = rel
+    extra = sorted(set(provenance) - set(runtime))
+    if extra:
+        raise SystemExit("procedencia con entradas huérfanas: " + ", ".join(extra))
     return manifest, runtime
+
+
+def _sha256_file(rel):
+    full = os.path.join(HERE, rel)
+    if not os.path.isfile(full) or os.path.getsize(full) == 0:
+        raise SystemExit("falta o está vacío el recurso de música: " + rel)
+    with open(full, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def load_music_manifest():
+    """Valida los 12 MIDI, el sub-banco SF2 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
+    path = os.path.join(HERE, MUSIC_MANIFEST_PATH)
+    if not os.path.isfile(path):
+        raise SystemExit("falta el manifiesto de música: " + MUSIC_MANIFEST_PATH)
+    with io.open(path, encoding="utf-8") as f:
+        manifest = json.load(f)
+    sf = manifest.get("soundfont") or {}
+    eng = manifest.get("engine") or {}
+    tracks = manifest.get("tracks") or {}
+    if sf.get("license") not in ("MIT", "CC0-1.0", "CC-BY-4.0"):
+        raise SystemExit(f"licencia de soundfont no permitida: {sf.get('license')}")
+    if eng.get("license") not in ("Apache-2.0", "MIT", "BSD-3-Clause"):
+        raise SystemExit(f"licencia de motor MIDI no permitida: {eng.get('license')}")
+    if len(tracks) != 12:
+        raise SystemExit(f"se esperaban 12 pistas MIDI, encontradas {len(tracks)}")
+    def check_rel(rel):
+        if not isinstance(rel, str) or not rel.startswith("assets/audio/") or ".." in rel.split("/"):
+            raise SystemExit(f"ruta de música fuera de assets/audio/: {rel}")
+        return rel
+    bundle_files = []
+    sf_path = check_rel(sf.get("path", ""))
+    if _sha256_file(sf_path) != sf.get("outputSha256"):
+        raise SystemExit("hash SHA-256 inválido para soundfont: " + sf_path)
+    sf_lic = check_rel(sf.get("licensePath", ""))
+    _sha256_file(sf_lic)
+    bundle_files.extend([sf_path, sf_lic])
+
+    client_path = check_rel(eng.get("clientPath", ""))
+    proc_path = check_rel(eng.get("processorPath", ""))
+    eng_lic = check_rel(eng.get("licensePath", ""))
+    eng_notice = check_rel(eng.get("noticePath", ""))
+    if _sha256_file(client_path) != eng.get("clientSha256"):
+        raise SystemExit("hash SHA-256 inválido para cliente MIDI: " + client_path)
+    if _sha256_file(proc_path) != eng.get("processorSha256"):
+        raise SystemExit("hash SHA-256 inválido para worklet MIDI: " + proc_path)
+    _sha256_file(eng_lic)
+    _sha256_file(eng_notice)
+    bundle_files.extend([client_path, proc_path, eng_lic, eng_notice])
+
+    runtime_tracks = {}
+    for ident, info in sorted(tracks.items()):
+        t_path = check_rel(info.get("path", ""))
+        if _sha256_file(t_path) != info.get("sha256"):
+            raise SystemExit(f"hash SHA-256 inválido para MIDI {ident}: {t_path}")
+        bundle_files.append(t_path)
+        runtime_tracks[ident] = {"path": t_path, "loop": bool(info.get("loop", True))}
+    runtime = {
+        "engine": {"clientPath": client_path, "processorPath": proc_path},
+        "soundfont": {"path": sf_path},
+        "tracks": runtime_tracks,
+    }
+    return manifest, runtime, sorted(set(bundle_files))
 
 
 def build_html():
@@ -399,8 +507,11 @@ def build_html():
     assets_json = json.dumps(assets, separators=(",", ":"), ensure_ascii=False)
     _, audio_runtime = load_audio_manifest()
     audio_json = json.dumps(audio_runtime, separators=(",", ":"), ensure_ascii=False)
+    _, music_runtime, _ = load_music_manifest()
+    music_json = json.dumps(music_runtime, separators=(",", ":"), ensure_ascii=False)
     js = ('globalThis.VOYAGER_VERSION = "%s";\n' % VERSION
           + 'globalThis.VOYAGER_AUDIO_ASSETS = ' + audio_json + ';\n'
+          + 'globalThis.VOYAGER_MUSIC_ASSETS = ' + music_json + ';\n'
           + bundle_js())
     ok, msg = check_js(js)
     if not ok:
@@ -432,10 +543,12 @@ def build_icon():
 def build_xdc():
     out = os.path.join(HERE, "voyager.xdc")
     _, audio_runtime = load_audio_manifest()
+    _, _, music_files = load_music_manifest()
     files = [
         "index.html", "icon.png", "manifest.toml", AUDIO_MANIFEST_PATH,
-        "assets/audio/provenance.json", AUDIO_CREDITS_PATH,
+        AUDIO_PROVENANCE_PATH, AUDIO_CREDITS_PATH, MUSIC_MANIFEST_PATH,
         *sorted(set(audio_runtime.values())),
+        *music_files,
     ]
     # Fechas y permisos constantes: dos builds con las mismas herramientas son comparables byte a byte.
     with zipfile.ZipFile(out, "w") as z:

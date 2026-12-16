@@ -13,16 +13,17 @@ def field_edges(b, f, errors, trace):
     r(trace)
     q.key('Enter')
     q.p.wait_for_function("VOYAGER.audio.context?.state==='running'", polling=50)
-    # Una esquiva con el salto de EVA. Registrar el oscilador que arrancó, no la petición de tono.
-    r("""()=>{window.tones=[];const c=a.context,make=c.createOscillator.bind(c);
-        c.createOscillator=()=>{const o=make(),start=o.start.bind(o);o.start=(...v)=>{start(...v);tones.push(o.frequency.value)};return o;};}""")
+    # Una esquiva con el salto de EVA. Registrar el oscilador o clip de tono arrancado.
+    r("""()=>{window.tones=[];window.toneCues=[];const c=a.context,make=c.createOscillator.bind(c);
+        c.createOscillator=()=>{const o=make(),start=o.start.bind(o);o.start=(...v)=>{start(...v);tones.push(o.frequency.value)};return o;};
+        const rt=a.tone.bind(a);a.tone=(f,s,w,v,g,fam,cue)=>{if(cue&&a.assetBuffers?.has(cue))toneCues.push(cue);return rt(f,s,w,v,g,fam,cue);};}""")
     encounter = json.loads((ROOT / 'test/fixtures/iniciativa/encuentros.json').read_text())['rueda']
-    r("o=>{g.startGame(o.save);window.wheel=s.field.robots.find(v=>v.id===o.id);events.length=tones.length=0;}", encounter)
+    r("o=>{g.startGame(o.save);window.wheel=s.field.robots.find(v=>v.id===o.id);events.length=tones.length=toneCues.length=0;}", encounter)
     q.tick(26)
     q.ok("wheel.state==='aviso'&&s.player.shield===100")
     q.key('Space')
     q.tick(34)
-    q.ok("wheel.beam>0&&tones.includes(394)&&s.player.shield===100&&s.player.health===100")
+    q.ok("wheel.beam>0&&(tones.includes(394)||toneCues.includes('robotBeam'))&&s.player.shield===100&&s.player.health===100")
     q.ok("!['shieldHit','shieldBreak','suitHit'].some(req)")
 
     # Cada fixture coloca una sola muestra en el mismo lugar. La broca del jugador debe

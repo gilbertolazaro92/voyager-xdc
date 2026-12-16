@@ -1,6 +1,6 @@
 {
   "name": "voyager",
-  "version": "1.7.57",
+  "version": "1.8.0",
   "private": true,
   "description": "VOYAGER - exploracion espacial en pixel art para Webxdc (Delta Chat), sobre Terminator 2D Engine",
   "scripts": {
@@ -16,7 +16,7 @@
     "horizontes:censo": "python3 test/comparar_horizontes.py",
     "ambiente": "python3 test/ambiente_web.py",
     "check": "node scripts/check.js",
-    "test": "node test/smoke.js && node test/station_model.mjs",
+    "test": "node test/smoke.js && node test/station_model.mjs && node test/audio_loader.mjs && node test/midi_music.mjs",
     "shots": "python3 test/webview.py --shots build/qa",
     "build": "python3 make.py",
     "webview": "python3 test/webview.py",

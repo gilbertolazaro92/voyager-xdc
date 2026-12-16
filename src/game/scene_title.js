@@ -244,13 +244,13 @@ export class TitleScene {
       sw = SWITCHES[i];
     if (kind === "switch" && sw) {
       this.banco.flags = toggleBanco(sw.id);
-      g.audio.tone(this.banco.flags[sw.id] ? 720 : 420, .05, "square", .12);
+      g.audio.tone(this.banco.flags[sw.id] ? 720 : 420, .05, "square", .12, "ui", "ui", "uiTick");
     } else if (kind === "done") {
       this.banco = null;
       g.audio.play("panel", .6);
     } else if (kind === "clear") {
       this.banco.flags = clearBanco();
-      g.audio.tone(360, .08, "square", .12);
+      g.audio.tone(360, .08, "square", .12, "ui", "ui", "uiCancel");
     } else if (kind === "fortress") {
       this.banco = null;
       g.startFortressTest?.();

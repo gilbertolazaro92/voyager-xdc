@@ -23,7 +23,7 @@ TRACE = r"""()=>{if(window.earQA||!globalThis.VOYAGER)return;const g=VOYAGER,a=g
 
 
 def load(q, rel, patch=None):
-    v = json.loads((ROOT / "docs" / rel).read_text())
+    v = json.loads((ROOT / "test/fixtures" / rel).read_text())
     if patch:
         patch(v)
     q.r("v=>{g.startGame(v);steps(5)}", v)

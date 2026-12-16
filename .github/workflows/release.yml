@@ -1,0 +1,40 @@
+name: release-xdc
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Python build requirement
+        run: python -m pip install -r requirements.txt
+      - name: Build and verify Webxdc
+        run: |
+          npm run build
+          npm run check
+          npm test
+          unzip -t voyager.xdc
+      - name: Upload XDC and SHA-256 to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(python -c "import json; print(json.load(open('package.json'))['version'])")
+          ASSET="voyager-${VERSION}.xdc"
+          cp voyager.xdc "$ASSET"
+          sha256sum "$ASSET" > "${ASSET}.sha256"
+          gh release upload "$TAG" "$ASSET" "${ASSET}.sha256" --clobber

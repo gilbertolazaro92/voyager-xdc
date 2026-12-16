@@ -2,7 +2,7 @@
 
 **Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art, distribuido como **Webxdc** para jugar dentro de Delta Chat y en otros hosts compatibles. El proyecto mantiene generación determinista, partidas locales y modos de expedición compartida; el paquete jugable se construye offline y contiene sus recursos.
 
-> **Estado del repositorio:** código base **1.7.57**. El árbol incluye trabajo de migración de audio aún no publicado como versión: 17 efectos y 3 ambientes locales CC0 están integrados; la migración completa de efectos y música sigue pendiente. Consulta [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md) y el [Roadmap](docs/ROADMAP.md) antes de interpretar este ZIP como una release terminada.
+> **Estado del repositorio:** versión **1.8.0** (`Voyager: 1.8`). Incluye **124 recursos de audio licenciados en mono** (100/100 efectos nombrados, 3/3 camas continuas y 21 clips para las 50 llamadas activas de `audio.tone()` en 13 módulos; 123 CC0 1.0 + 1 CC-BY 4.0 `windPass` con atribución en `docs/AUDIO-CREDITS.md`) y música MIDI/SF2 offline (`spessasynth_lib` + `voyager-gm.sf2` MIT) con respaldo procedural. La validación en navegador real / Delta Chat móvil y escucha en altavoces físicos sigue pendiente; consulta [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
 
 ## Qué ofrece
 
@@ -11,7 +11,7 @@
 - Interiores, colonias, estaciones, comercio, fortificaciones y combate orbital/terrestre.
 - Partidas individuales guardables e importables/exportables; funciones de expedición compartida que intercambian actualizaciones mediante el host Webxdc.
 - Controles de teclado, puntero/tacto y mando según la escena. El arte conserva pixel art nítido y escalado propio del juego.
-- Audio integrado offline: banco procedural original y primer lote de muestras CC0. El reemplazo MIDI/General MIDI es una fase de trabajo, no una función completada.
+- Audio integrado offline: **124 recursos licenciados en mono** (100 efectos, 3 camas, 21 clips de tono; 123 CC0 1.0 + 1 CC-BY 4.0 `windPass`) y **12 piezas MIDI** con `voyager-gm.sf2` (MIT) y `spessasynth_lib` (Apache-2.0), manteniendo síntesis procedural como respaldo.
 
 ## Requisitos
 
@@ -39,7 +39,7 @@ Para generar un único ZIP versionado de fuentes listo para cargar a GitHub:
 python3 scripts/release.py /ruta/de/salida
 ```
 
-La ruta de salida debe estar fuera del repositorio. El script valida un build local y crea `voyager-1.7.57-github.zip`; excluye `index.html`, `voyager.xdc`, `icon.png` y `build/`, que son artefactos generados, no fuentes editables.
+La ruta de salida debe estar fuera del repositorio. El script valida un build local y crea `voyager-1.8.0-github.zip`; excluye `index.html`, `voyager.xdc`, `icon.png` y `build/`, que son artefactos generados, no fuentes editables.
 
 ## Documentación vigente
 
@@ -51,6 +51,7 @@ La ruta de salida debe estar fuera del repositorio. El script valida un build lo
 - [Contribuir](docs/CONTRIBUTING.md): flujo de cambios y reglas de calidad.
 - [Decisiones de diseño](docs/DECISIONES.md): restricciones funcionales/visuales y criterios vigentes.
 - [Inventario sonoro](docs/INVENTARIO-SONORO-VOYAGER.md): cues, música, reemplazos y estado.
+- [Evaluación MIDI/SF2 y lote actual](docs/EVALUACION-MIDI-SF2.md): auditoría RMS/silencios y comparativa de motores y bancos GM para Fase C.
 - [Créditos de audio](docs/AUDIO-CREDITS.md): procedencia, licencias y modificaciones de los recursos seleccionados.
 - [Licencia](LICENSE): MIT para el código del proyecto; los recursos de terceros conservan sus propias licencias y excepciones.
 

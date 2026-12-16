@@ -5,6 +5,7 @@
 - VOYAGER se distribuye como Webxdc y los adjuntos deben poder jugarse sin depender de una conexión de Internet.
 - La experiencia compartida se limita a las APIs Webxdc del host; no introducir un backend externo en este paquete.
 - El lema español de portada es **«Descubre el universo»** (inglés: **“Discover the universe”**).
+- Todo el código, releases y artefactos se mantienen en **GitHub** (`v1.8.0` y `.github/workflows/release.yml`); no se sube nada a Google Drive salvo petición expresa del usuario.
 
 ## Gráficos
 
@@ -18,18 +19,20 @@
 
 - Reemplazo aprobado para efectos, tonos directos, camas ambientales y música.
 - Efectos descargados con carácter retro/pixelado; una muestra distinta por ID de cue siempre que la fuente encaje y la licencia se verifique.
-- Los 51 puntos de tonos simples se agrupan según función/contexto; conservar clips específicos para herramientas, combate y navegación. Compartir sonidos sólo entre eventos realmente equivalentes.
+- Los 53 renglones / 54 llamadas originales de tonos simples en 13 módulos se agruparon según función/contexto en 21 clips CC0-1.0 (50 llamadas activas), conservando muestras específicas para herramientas, combate y navegación.
 - Reemplazar turbina, jet y ambiente de habitación por loops, conservando la respuesta dinámica de turbina/jet al estado/potencia.
 - Mantener disparadores, sincronía, distancia, paneo, variación, buses, niveles, pausa y transiciones. Cambiar la fuente, no la mecánica.
 - Si no se encuentra un recurso con licencia adecuada que encaje, dejar el cue sintetizado temporalmente.
 
-## Música aprobada, aún no implementada
+## Música (Fase C en prototipo medible)
 
-- Doce archivos MIDI: diez biomas, cuevas y presentación.
-- Banco General MIDI clásico, estilo PC de los años noventa, incluido localmente en el paquete.
-- Síntesis MIDI en tiempo real con recursos locales; no Web MIDI ni servicios externos.
-- Loop por contexto y fundido cruzado de tres segundos al cambiar de tema; seguir el carácter musical de los perfiles actuales.
-- Respaldo ante incompatibilidad del sintetizador: decidir sólo después de medir compatibilidad y rendimiento.
+- Doce archivos MIDI generados de forma determinista: diez biomas, cuevas y presentación.
+- Arquitectura confirmada e integrada en `1.8.0` ([Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md)): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF2 recortado (MIT)** (`voyager-gm.sf2`, 10 presets / 65 muestras PCM16, `7,95 MiB`), evitando el bug SF3 de Chromium en `AudioWorklet` y manteniendo `voyager.xdc` en **`~10,82 MiB` / `11.084,6 KB`** (~54 % de ~20 MiB en relays chatmail).
+- Efectos puntuales y tonos directos en **mono** WAV PCM16 (`100/100` cues + `3/3` beds + `21/21` tones = `2.658.168` bytes en runtime), conservando paneo estéreo mediante `StereoPannerNode`; `123` CC0-1.0 y `1` CC-BY-4.0 (`windPass`, atribución en `docs/AUDIO-CREDITS.md`).
+- Tonos directos (`AudioBus.tone(..., cue)`): los 53 renglones / 54 llamadas originales en **13 módulos** (se consolidaron 4 capas osciladoras redundantes) quedan cubiertos al **100 %** (**50/50 llamadas activas** mapeadas a **21 clips CC0-1.0** reutilizando los ZIP ya presentes). El 7.º parámetro `cue` es opcional y conserva el respaldo automático al oscilador cuando falta o el buffer aún no ha cargado, manteniendo intacto `test/ajustes_web.py`.
+- Síntesis MIDI en tiempo real con recursos locales (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`); no Web MIDI ni servicios externos.
+- Loop por contexto y transición de tres segundos al cambiar de tema (`fade-out 1,5 s → swap → fade-in 1,5 s` sobre un único `WorkletSynthesizer`).
+- Respaldo procedural de música (`biome_music.js`, `intro_score.js`): permanece activo en `1.8.0`, pero **se planea retirarlo** una vez validados `AudioWorklet`, rendimiento y `spessasynth_lib` #39 en navegador real y Delta Chat móvil.
 
 ## Formatos y licencias de audio
 

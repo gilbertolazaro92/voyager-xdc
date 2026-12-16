@@ -35,7 +35,7 @@ export function stepLoot(f,s,dt,wall){const e=s.player,p=f.p,gotItems={};
     }else{
       const got=s.inventario.add(q.kind,q.n,true);if(!got)continue;q.n-=got;gotItems[q.kind]=(gotItems[q.kind]||0)+got;
     }
-    if(!q.n)f.loot.splice(i,1);s.game.audio.tone(q.kind==='heart'?745:535,.08,'triangle',.13,'world');
+    if(!q.n)f.loot.splice(i,1);s.game.audio.tone(q.kind==='heart'?745:535,.08,'triangle',.13,'world','field',q.kind==='heart'?'pickupHeart':'pickupItem');
   }
   if(Object.keys(gotItems).length)s.hud.toast(lootText(gotItems,s.game.i18n),'#e7c28d',1.6);
 }

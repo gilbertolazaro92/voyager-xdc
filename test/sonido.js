@@ -8,20 +8,118 @@ module.exports = ({ m, check }) => {
   const bank = m["src/core/foley_bank.js"],
     { AudioBus, SOUND_PREF } = m["src/core/audio.js"],
     e = m["src/game/sound_events.js"];
-  check("audio: los clips locales empaquetados son únicos, trazables y con licencia permitida", () => {
+  check("audio: los clips locales empaquetados son únicos, válidos, trazables y con licencia/hash verificados", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/manifest.json"), "utf8"));
-    const records = [...Object.values(manifest.effects), ...Object.values(manifest.beds)];
-    A.equal(records.length, 20);
+    const effects = Object.entries(manifest.effects || {});
+    const beds = Object.entries(manifest.beds || {});
+    const tones = Object.entries(manifest.tones || {});
+    const entries = [...effects, ...beds, ...tones];
+    A.ok(entries.length >= 1);
+    A.equal(new Set(entries.map(([id]) => id)).size, entries.length);
+    for (const [id] of effects) A.ok(bank.CUES[id], `efecto desconocido: ${id}`);
+    for (const [id] of beds) A.ok(bank.BEDS[id], `cama desconocida: ${id}`);
+    const toneIds = new Set(tones.map(([id]) => id));
+    const records = entries.map(([, r]) => r);
     A.equal(new Set(records.map(r => `${r.archive}:${r.source}`)).size, records.length);
-    A.equal(Object.keys(globalThis.VOYAGER_AUDIO_ASSETS).length, records.length);
-    for (const r of records) {
-      A.ok(["CC0-1.0", "CC-BY-4.0"].includes(r.license));
-      A.ok(fs.statSync(path.join(ROOT, r.path)).size > 100);
-      A.equal(globalThis.VOYAGER_AUDIO_ASSETS[Object.keys(globalThis.VOYAGER_AUDIO_ASSETS).find(k => globalThis.VOYAGER_AUDIO_ASSETS[k] === r.path)], r.path);
-    }
+    A.equal(new Set(records.map(r => r.path)).size, records.length);
+    A.equal(Object.keys(globalThis.VOYAGER_AUDIO_ASSETS).length, entries.length);
     const provenance = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/provenance.json"), "utf8"));
-    A.equal(provenance.length, records.length);
-    A.ok(provenance.every(p => p.source_sha256.length === 64 && p.output_sha256.length === 64));
+    const provById = new Map(provenance.map(p => [p.id, p]));
+    A.equal(provById.size, provenance.length);
+    A.equal(provenance.length, entries.length);
+    for (const [id, r] of entries) {
+      A.ok(["CC0-1.0", "CC-BY-4.0"].includes(r.license));
+      A.equal(globalThis.VOYAGER_AUDIO_ASSETS[id], r.path);
+      const data = fs.readFileSync(path.join(ROOT, r.path));
+      A.ok(data.length > 100);
+      const hash = crypto.createHash("sha256").update(data).digest("hex");
+      const prov = provById.get(id);
+      A.ok(prov, `falta procedencia: ${id}`);
+      A.equal(prov.path, r.path);
+      A.equal(prov.license, r.license);
+      A.equal(prov.source_sha256.length, 64);
+      A.equal(prov.output_sha256, hash);
+      if (r.targetRms !== undefined && !toneIds.has(id)) {
+        const ref = bank.synthFoley(id);
+        let sum = 0;
+        for (let i = 0; i < ref.length; i++) sum += ref[i] * ref[i];
+        const refRms = Math.sqrt(sum / ref.length);
+        A.ok(Math.abs(r.targetRms - refRms) <= Math.max(0.002, refRms * 0.02), `targetRms desfasado para ${id}: ${r.targetRms} vs ${refRms.toFixed(4)}`);
+        A.equal(prov.target_rms, r.targetRms);
+        A.ok(prov.peak <= 0.96, `pico alto en ${id}: ${prov.peak}`);
+      } else if (toneIds.has(id)) {
+        A.equal(prov.target_rms, r.targetRms);
+        A.equal(prov.channels, 1);
+        A.ok(prov.peak <= 0.96, `pico alto en ${id}: ${prov.peak}`);
+      }
+    }
+  });
+  check("audio: carga asíncrona valida buffers, tolera fallos/reemplazo de contexto y protege bed/jet/dispose", () => {
+    const makeGain = () => ({ gain: { value: 0, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime(v) { this.value = v; }, cancelScheduledValues() {}, cancelAndHoldAtTime() {}, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} });
+    const started = [];
+    const makeCtx = () => ({
+      state: "running",
+      currentTime: 1,
+      destination: {},
+      addEventListener() {},
+      createGain: makeGain,
+      createStereoPanner: () => ({ pan: { value: 0, setTargetAtTime(v) { this.value = v; } }, connect() {}, disconnect() {} }),
+      createBuffer: (ch, len, sr) => {
+        const data = new Float32Array(len);
+        return { numberOfChannels: ch, length: len, sampleRate: sr, duration: len / sr, getChannelData: () => data };
+      },
+      createBufferSource() {
+        const src = {
+          buffer: null, loop: false, playbackRate: { value: 1, setTargetAtTime(v) { this.value = v; } }, onended: null,
+          connect() {}, disconnect() {}, stop() {},
+          start(when = 0, offset = 0, duration) {
+            if (!src.buffer) throw new Error("buffer vacío");
+            if (offset < 0 || offset >= src.buffer.duration) throw new RangeError(`offset ${offset} >= ${src.buffer.duration}`);
+            started.push({ buffer: src.buffer, when, offset, duration, loop: src.loop });
+          },
+        };
+        return src;
+      },
+      decodeAudioData: () => Promise.resolve(null),
+    });
+    const prevFetch = globalThis.fetch;
+    try {
+      const bus = new AudioBus();
+      bus.dispose(null);
+      bus.dispose({ src: { stop() {}, disconnect() {}, onended: null }, g: makeGain(), p: null }, true, true);
+      A.equal(bus.buffer("bootRock"), null);
+      bus.context = makeCtx();
+      bus.setWorld(true);
+      // Cama corta en motorR no debe lanzar RangeError por el offset fijo 0.439
+      const shortBed = { length: 64, duration: 0.15, sampleRate: 44100 };
+      bus.syncAssetContext();
+      bus.assetBuffers.set("turbine", shortBed);
+      bus.bed("motorR", "turbine", 0.5, 1, 0.2);
+      const motorStart = started[started.length - 1];
+      A.equal(bus.loops.get("motorR").externalAsset, true);
+      A.ok(motorStart.offset >= 0 && motorStart.offset < shortBed.duration);
+      // driveJet con buffer externo corto nunca pide duración mayor al buffer
+      bus.assetBuffers.set("jet", { length: 32, duration: 0.05, sampleRate: 44100 });
+      bus.driveJet(0.8);
+      const jetStart = started.find(x => x.buffer.duration === 0.05);
+      A.ok(jetStart && jetStart.duration <= 0.05 && jetStart.offset === 0);
+      bus.stopJet();
+      // throw síncrono en fetch se marca como fallo sin bloquear ni reintentar
+      let calls = 0;
+      globalThis.fetch = () => { calls++; throw new Error("blocked"); };
+      A.equal(bus.loadAsset("mineStone"), null);
+      A.ok(bus.assetFailures.has("mineStone"));
+      A.equal(bus.loadAsset("mineStone"), null);
+      A.equal(calls, 1);
+      A.ok(bus.buffer("mineStone")); // respaldo sintetizado sigue funcionando
+      // Cambio de AudioContext limpia cachés y fallos
+      bus.context = makeCtx();
+      bus.syncAssetContext();
+      A.equal(bus.assetBuffers.size, 0);
+      A.equal(bus.assetFailures.size, 0);
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
   });
   check(
     "sonido: todos los timbres son PCM finito, reproducible y distinto; ruido independiente del azar del mundo",

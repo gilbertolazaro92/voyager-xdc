@@ -1,56 +1,63 @@
 # Estado del proyecto VOYAGER
 
-**Corte documental:** 18 de noviembre de 2026.  
-**Versión de referencia del código:** 1.7.57.  
+**Corte documental:** 16 de diciembre de 2026.  
+**Versión vigente:** 1.8.0 (`Voyager: 1.8`).  
 **Destino:** Webxdc offline, principalmente Delta Chat.  
-**Fase:** proyecto jugable en mantenimiento/evolución; migración de audio en curso y todavía no versionada como release.
+**Fase:** entrega `1.8.0` empaquetada (`124/124` recursos SFX/beds/tones + 12 MIDI/SF2 offline); pendientes pruebas en navegador real / Delta Chat móvil y escucha en altavoces físicos.
 
 ## Resumen ejecutivo
 
 VOYAGER es un juego espacial en pixel art con exploración de mundos generados por semilla, sistemas de vuelo y navegación, supervivencia, minería, estaciones e interiores, combate y modos de expedición compartida. El proyecto genera un archivo Webxdc con sus recursos incluidos. La documentación histórica se consolidó para que esta página, el roadmap y las guías del índice sean la referencia actual.
 
-La base 1.7.57 ya incluye mejoras de simulación, estabilidad, renderizado, calidad configurable, astillero y sistemas de F0, además de controles y persistencia. El trabajo de audio que está en el árbol de trabajo añade un cargador offline y un primer lote de recursos libres, pero **no equivale a sustituir todo el audio ni a una release probada en dispositivos físicos**.
+La versión **1.8.0** incorpora sobre la base 1.7.57 el cargador offline endurecido, **124 recursos de audio licenciados en mono** (**100/100** cues nombrados, **3/3** camas continuas y **21/21** clips que cubren las **50/50** llamadas activas a `audio.tone()` en 13 módulos) y **12 piezas MIDI** reproducidas localmente con `voyager-gm.sf2` (MIT) y `spessasynth_lib` (Apache-2.0) con respaldo procedural. Las verificaciones automatizadas sin navegador pasan; **no equivalen a pruebas de `AudioWorklet` en Delta Chat móvil ni a escucha en altavoces físicos**.
 
 ## Estado por área
 
 | Área | Estado | Observación verificable |
 |---|---|---|
-| Juego Webxdc y empaquetador | Operativo en la base 1.7.57 | `make.py` genera un HTML autocontenido y un XDC. Los recursos runtime seleccionados se añaden al ZIP del XDC. |
+| Juego Webxdc y empaquetador | Operativo en **1.8.0** | `make.py` genera un HTML autocontenido y `voyager.xdc` (`Voyager: 1.8`, `version = "1.8.0"`). Los recursos runtime seleccionados se añaden al ZIP del XDC. |
 | Exploración, generación y semillas | Implementado | Planetas, cuerpos, sectores, biomas y escenarios usan estado/semillas del juego. No debe mezclarse azar cosmético con generación o botín. |
 | Simulación, controles y persistencia | Implementado | Partidas individuales, visitas y guardados tienen modelos y pruebas de regresión. Las capacidades de la expedición compartida dependen del host Webxdc. |
 | Render y calidad | Implementado | Presets y controles de presentación existentes; el preset superior se llama «Original». Las optimizaciones deben conservar la salida visual y medirse. |
-| Sonido de efectos | Parcial | 17 de 100 cues nombrados tienen audio local individual; el resto conserva la síntesis actual. Los 51 sitios de tono simple aún no se han migrado. |
-| Ambientes continuos | Parcialmente migrado | Tres recursos CC0 están asignados a turbina, jet y habitación. Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y ajuste fino de mezcla. |
-| Música | Pendiente de sustitución | Continúa la música procedural Web Audio: diez biomas, cueva y presentación. No hay MIDI ni SoundFont integrados. |
-| Licencias/procedencia de audio | Parcial | Los 20 recursos integrados están declarados CC0 de Kenney. Cada recurso tiene URL, nombre fuente, hashes y método de conversión en manifiesto/procedencia. No hay CC-BY en el lote actual. |
-| GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. No se ha creado ni publicado un repositorio remoto. |
+| Sonido de efectos y tonos | Empaquetado (100 % en mono) | **100/100** cues nombrados y **21/21** clips de tono directo (cubriendo **50/50** llamadas `.tone(..., cue)` activas en 13 módulos) en mono WAV PCM16 (`clip=0`); se conserva respaldo al oscilador/síntesis en frío o sin `cue`. |
+| Ambientes continuos | Empaquetado (3/3) | Tres recursos CC0 (`turbine`, `jet`, `room`) normalizados con crossfade circular de 80 ms. Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y escucha comparativa. |
+| Música | Integrada (Fase C) | 12 archivos MIDI (`7.157 B`), sub-banco `voyager-gm.sf2` (`7,95 MiB`, MIT, 10 presets/65 muestras PCM16) y `spessasynth_lib` (`Apache-2.0`) integrados con carga perezosa offline (`src/game/midi_music.js`) y respaldo automático a síntesis procedural. Pendientes pruebas de `AudioWorklet` en Delta Chat real y ajuste auditivo de ganancia. |
+| Licencias/procedencia de audio | Documentado y verificado por hash | Los **124** SFX/beds/tones (**123** CC0-1.0 + **1** CC-BY-4.0 `windPass`) y los recursos de música (`FluidR3 GM` MIT + `spessasynth_lib` Apache-2.0 + `fflate` MIT + `stb-vorbis` Apache-2.0) incluyen URL/origen, textos de licencia/`NOTICE` y SHA-256 verificados por `make.py` y tests. |
+| GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. Existe rama de trabajo con PR #1 en GitHub. |
 
 ## Trabajo de audio actualmente en el árbol
 
-- `assets/audio/runtime/effects/`: 17 WAV PCM16, distintos entre sí, convertidos desde los paquetes Kenney Impact Sounds y Sci-fi Sounds.
-- `assets/audio/runtime/beds/`: 3 OGG Vorbis con fundido cruzado de 80 ms para evitar una costura brusca.
-- `assets/audio/manifest.json`: mapeo entre identificador interno, archivo, fuente, licencia y página del paquete.
-- `assets/audio/provenance.json`: hashes SHA-256, formatos, duración y transformación de cada recurso.
+- `assets/audio/runtime/effects/`: 45 WAV PCM16, distintos entre sí, convertidos desde los paquetes Kenney Impact Sounds y Sci-fi Sounds, con recorte de silencios al 2 % del pico y normalización de RMS activo hacia `synthFoley` (techo de pico lineal `0,90`).
+- `assets/audio/runtime/beds/`: 3 OGG Vorbis con fundido cruzado de 80 ms y normalización hacia `synthFoley` (`turbine` y `jet` con techo `0,83` previo a Vorbis y soft-limit suave).
+- `assets/audio/runtime/music/`: 12 `.mid` deterministas (`scripts/generate_midis.mjs`, `7.157 B`), `voyager-gm.sf2` recortado (`scripts/trim_soundfont.mjs`, `8.340.746 B`, 10 presets PCM16, MIT) y `FLUIDR3-LICENSE.txt`.
+- `assets/audio/vendor/spessasynth/`: bundle ESM `spessasynth_client.min.js`, worklet `spessasynth_processor.min.js`, `LICENSE` (Apache-2.0) y `NOTICE.txt`.
+- `assets/audio/manifest.json`, `assets/audio/provenance.json` y `assets/audio/music-manifest.json`: mapeos, parámetros de procesado, licencias y hashes SHA-256.
 - `assets/audio/source/`: ZIP originales de Kenney con sus `License.txt`.
-- `src/core/audio.js`: carga local asíncrona; mientras una muestra no esté lista o si falla, sigue activa la síntesis actual como respaldo.
-- `make.py`: empaqueta las muestras seleccionadas y el documento de créditos dentro del XDC.
+- `src/core/audio.js` y `src/game/midi_music.js`: carga local asíncrona con respaldo procedural automático para SFX, beds y música.
+- `make.py`: valida y empaqueta SFX/beds, 12 MIDI, SF2, `spessasynth` y documentos de licencia/`NOTICE` dentro de `voyager.xdc`.
 
 Este lote no ha sido aprobado mediante prueba auditiva de todos sus cues ni prueba completa en un móvil. No se deben describir como migrados los demás sonidos.
 
 ## Verificación registrada
 
-La última pasada automatizada de la base y del primer lote ejecutó correctamente:
+La última pasada automatizada en el entorno de desarrollo (Python 3.11 + `.venv`, Node 22) ejecutó correctamente:
 
 ```sh
-npm run build
+node scripts/generate_midis.mjs
+python3 scripts/prepare_audio.py --verify
+python3 make.py
 npm run check
 npm test
 unzip -t voyager.xdc
 ```
 
-El XDC de trabajo incluyó 20 recursos de audio, manifiesto, procedencia y créditos; el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
+El XDC de trabajo (**~10,82 MiB / `11.084,5 KB`**) incluye **124 recursos SFX/beds/tones** (`2.658.168` bytes en mono; **100/100 cues nombrados + 3/3 camas + 21/21 clips de tono directo** que cubren las **50/50 llamadas `.tone(..., cue)` activas en 13 módulos**, `123` CC0-1.0 + `1` CC-BY-4.0 `windPass` con atribución en `docs/AUDIO-CREDITS.md`), 12 MIDI (`7.157` bytes), `voyager-gm.sf2` (`8.340.746` bytes), `spessasynth_lib` (`~1,34 MB`), manifiestos, procedencia y licencias/`NOTICE`; `make.py`, `test/sonido.js`, `test/audio_loader.mjs` y `test/midi_music.mjs` verifican IDs, licencias, hashes SHA-256 reales de salida, tolerancia de `targetRms`/pico y rutas de respaldo (incluidos `tone(..., cue)` en frío, en caliente y sin `cue`). También se verificó offline el render de las 12 piezas mediante `SpessaSynthProcessor` en Node.js (`72 s` de audio en `2,4 s`, sin errores ni clipping) y se recalibraron `BIOME_MIDI_GAIN = 1.05` e `INTRO_MIDI_GAIN = 1.55` a partir de la comparación directa de RMS (`performIntro` 0–6 s `0,0712` vs `0,0458` en `intro.mid`). Esto **no** sustituye pruebas de `AudioWorklet` en navegador/Delta Chat ni escucha en altavoces físicos.
 
-La prueba de navegador `npm run sonido` no pudo arrancar en el entorno de trabajo porque no estaba instalado el módulo Python `playwright`. No se midió rendimiento móvil ni se confirmó la carga/decodificación de las muestras en Delta Chat. Los resultados deben quedar marcados como **pendientes**, no como aprobados.
+También se corrigieron rutas obsoletas a `docs/` (ahora `test/fixtures/`) en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`, y se actualizó `test/sonido_web.py` + `test/astillero_web.py` para extraer y servir los archivos `assets/audio/runtime/` dentro del origen virtual offline.
+
+La prueba de navegador `npm run sonido` sigue **pendiente** en este entorno porque no está instalado el módulo Python `playwright` ni sus navegadores. Tampoco se midió rendimiento móvil ni se confirmó la carga/decodificación de las muestras en Delta Chat.
+
+La auditoría cuantitativa de los 20 clips actuales (desbalance de RMS activo y colas silenciosas) y la evaluación inicial de motores MIDI/SF2 para la Fase C se documentan en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md).
 
 ## Riesgos y límites conocidos
 

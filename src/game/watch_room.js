@@ -322,10 +322,10 @@ function attack(s, z, a, g, b, room, fr, h, dt) {
     z.mark = a.x;
     z.stung = 0;
     z.hitSuit = false;
-    s.game.audio.tone(d.eye === "rail" ? 702 : 483, 0.095, "triangle", 0.12, "world");
+    s.game.audio.tone(d.eye === "rail" ? 702 : 483, 0.095, "triangle", 0.12, "world", "field", "robotAlert");
   } else if (z.mode === "wind" && (z.left -= dt) <= EPS) {
     firePulse(z, b, d);
-    s.game.audio.tone(d.eye === "rib" ? 171 : 281, 0.082, "triangle", 0.16, "world");
+    s.game.audio.tone(d.eye === "rib" ? 171 : 281, 0.082, "triangle", 0.16, "world", "field", "robotShot");
   }
 }
 export function stepWatch(s, c, dt, room) {
@@ -377,7 +377,7 @@ export function stepWatch(s, c, dt, room) {
       born.y = hand.y;
     }
     z.bolts.push(born);
-    s.game.audio.tone(318, 0.046, "triangle", 0.14, "world");
+    s.game.audio.tone(318, 0.046, "triangle", 0.14, "world", "field", "toolShot");
   }
   if (wasHot && !u.lock) s.game.audio.play("toolReady", 0.66);
   for (let i = z.bolts.length - 1; i >= 0; i--) {

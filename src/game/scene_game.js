@@ -684,7 +684,7 @@ export class GameScene {
     const thumb = this.captureThumb();
     if(!this.game.saves.save(index,this.captureState(),thumb)){this.hud.toast(this.game.i18n.language==='en'?'Not saved: local storage unavailable':'No guardado: almacenamiento no disponible',GOLD,3);return false;}
     this.hud.toast(this.game.i18n.t("saved") + " (" + (index<3?this.game.i18n.t("slot"):this.game.i18n.t("importedSlot")) + " " + (index%3 + 1) + ")", GOLD, 2.4);
-    this.game.audio.tone(740, 0.09, "triangle", 0.25);
+    this.game.audio.tone(740, 0.09, "triangle", 0.25, "ui", "ui", "uiConfirm");
     this.pauseMode = "root";
     this.pauseIndex = 1;
   }
@@ -766,7 +766,7 @@ export class GameScene {
     if (abreInventario && !this.paused && !this.mapaAbierto) {
       if(this.invOpen){closePack(this,true);g.touch.setActive(true);return;}
       this.invOpen=true;this.invUi=null;this.invIndex=0;this.pack=freshPack();this.packPointer.reset();
-      g.audio.tone(620, 0.06, "square", 0.18);
+      g.audio.tone(620, 0.06, "square", 0.18, "ui", "ui", "uiOpen");
     }
     // el mapa estelar: solo en orbita y con la nave. Se atiende antes que la
     // pausa para que ESC cierre el mapa en lugar de abrir el menu detras.
@@ -886,11 +886,10 @@ export class GameScene {
     if(message){
       this.consoleHeld=true;
       this.hud.toast(g.i18n.t(message),(message==='siteNeeds' || message==='siteNeedImport')?'#ffcd80':'#a5f6d9',3.7);
-      g.audio.tone(message==='siteLit'?880:390,.15,'triangle',.22,'world');
-      if(message==='siteLit')g.audio.tone(1174,.24,'sine',.12,'world');
+      g.audio.tone(message==='siteLit'?880:390,.15,'triangle',.22,'world','field',message==='siteLit'?'uiConfirm':'uiCancel');
     }
     const reboot=action && !message && !ship.canBoard(player) && this.post?.atPost(ship,player);
-    if(reboot){this.post.reset();this.consoleHeld=true;this.hud.toast(g.i18n.t('probeOn'),'#ebbf91',2);g.audio.tone(525,.17,'triangle',.18,'world');}
+    if(reboot){this.post.reset();this.consoleHeld=true;this.hud.toast(g.i18n.t('probeOn'),'#ebbf91',2);g.audio.tone(525,.17,'triangle',.18,'world','field','beaconPing');}
     const bHere=beaconNear(this);
     const station=action && !message && !reboot && useBeacon(this,bHere);
     if(station){this.consoleHeld=true;if(bHere==='bRead')relayNote(this);}
@@ -903,7 +902,7 @@ export class GameScene {
       !ship.canBoard(player) && !atHab(this) && !ruinNear(this) && !nearReturns(this).length);
 
     const changed=use&&c.modePressed(this.hud.toolRect);
-    if(changed){u.toggle();this.padCursor=null;this.swing=0;this.clearDrill();g.audio.tone(u.mode==='broca'?440:665,.055,'triangle',.12,'world');}
+    if(changed){u.toggle();this.padCursor=null;this.swing=0;this.clearDrill();g.audio.tone(u.mode==='broca'?440:665,.055,'triangle',.12,'world','field','toolSwitch');}
     if(!use)u.interrupt();
     const trigger=u.mode==='fuego'?c.shotHeld():c.aimHeld();if(use&&!trigger)u.waitRelease=false;
     if (use && g.worldVisible && c.touch?.pinch==null && u.mode==='broca' && !changed && (!u.waitRelease||!trigger)) {
@@ -919,7 +918,7 @@ export class GameScene {
       const registro = { [this.cuerpo.id]: this.progresoActual() };
       if (plan && !canLand(registro, plan) && ship.phase === "flight") {
         this.hud.toast(this.game.i18n.t("fortLandDenied"), "#ff9378", 3.4);
-        this.game.audio.tone(196, 0.16, "square", 0.18, "ui", "ship");
+        this.game.audio.tone(196, 0.16, "square", 0.18, "ui", "ship", "uiCancel");
       } else ship.primary();
     }
     const suitStep = ship.free && !interact;
@@ -929,7 +928,7 @@ export class GameScene {
     ship.update(dt,player,{x:c.moveX(),y:c.moveY()});
     if(ship.phase==='touchdown'||ship.phase==='landed'){if(this.landfall===1)g.audio.play('chartStamp',.36);this.landfall=2;}
     if(ship.spaceBlend<1 && player.heatStep(dt,ship.free?this.swing:null)){
-      this.hud.toast(g.i18n.t('lavaContact'),'#ffac66',2);g.audio.tone(178,.11,'triangle',.26,'world');
+      this.hud.toast(g.i18n.t('lavaContact'),'#ffac66',2);g.audio.tone(178,.11,'triangle',.26,'world','field','hazardBurn');
     }
     // Las balas existentes avanzan antes del tiro nuevo. Se toma la mano después de mover al actor.
     // Validar el aviso contra el encuadre que verá el jugador, no contra el del fotograma
@@ -943,7 +942,7 @@ export class GameScene {
     const aim=armed?aimFire(this,c,{...nextCam,w:frame.w,h:frame.h}):null;
     const wasLocked=u.lock>0;
     if(u.step(dt,!!(armed&&trigger&&!u.waitRelease)) && aim){this.field.shoot(this,aim.hand,aim.tip,u.angle);
-      g.audio.tone(315,.047,'triangle',.16,'world');if(u.lock)g.audio.tone(157,.12,'square',.065,'world');}
+      g.audio.tone(315,.047,'triangle',.16,'world','field','toolShot');if(u.lock)g.audio.tone(157,.12,'square',.065,'world','field','toolLock');}
     if(wasLocked&&!u.lock)g.audio.play('toolReady',.85);
     this.radar.update(ship, dt);
     if (this.site?.survey(ship,player)) {this.hud.toast(g.i18n.t('siteFound'),'#ffcd80',3.2);g.audio.play('siteFound',.84);}
@@ -952,7 +951,7 @@ export class GameScene {
     if (player.fallDamageEvent) {
       const ev = player.fallDamageEvent;
       player.fallDamageEvent = null;
-      g.audio.tone(140, 0.14, "sawtooth", 0.35,'world');
+      g.audio.tone(140, 0.14, "sawtooth", 0.35,'world','field','fallHit');
       this.hud.toast("-" + ev.damage + " HP (" + ev.blocks + " " + g.i18n.t("blocks") + ")", "#ff6b6b", 1.8);
     }
 
@@ -971,7 +970,7 @@ export class GameScene {
         this.ruidoReentrada = (this.ruidoReentrada || 0) + dt;
         if (this.ruidoReentrada > 0.22) {
           this.ruidoReentrada = 0;
-          this.game.audio.tone(52 + Math.random() * 26, 0.18, "sawtooth", 0.05 * this.reentrada.nivel,'world','ship');
+          this.game.audio.tone(52 + Math.random() * 26, 0.18, "sawtooth", 0.05 * this.reentrada.nivel,'world','ship','reentryRumble');
         }
       }
     }
@@ -1028,8 +1027,7 @@ export class GameScene {
       this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
     }
     beginTreeBreak(t, this.time, player.facing);
-    this.game.audio.tone(180, 0.12, "square", 0.22,'world');
-    this.game.audio.tone(120, 0.16, "square", 0.18,'world');
+    this.game.audio.tone(180, 0.12, "square", 0.22,'world','field','treeChop');
     return true;
   }
 
@@ -1250,7 +1248,7 @@ export class GameScene {
     this.minando.progreso+=dt/duracion;
     this.swing=Math.min(1,this.swing+dt*5);
     this.ruidoBroca=(this.ruidoBroca||0)+dt;
-    if (this.ruidoBroca>.11) {this.ruidoBroca=0;this.game.audio.tone(620+Math.random()*220,.03,'square',.05,'world');}
+    if (this.ruidoBroca>.11) {this.ruidoBroca=0;this.game.audio.tone(620+Math.random()*220,.03,'square',.05,'world','field','drillTick');}
     if (this.minando.progreso<1) return;
     this.minando=null;run.target=null;
     if (goal.clase==='tile' && this.romperTile(goal,player)) run.last={tx:goal.tx,ty:goal.ty};
@@ -1341,7 +1339,7 @@ export class GameScene {
     }
     p.talado = 1;
     this.soltarFlyer({ tx: Math.floor(p.x / TILE), ty: Math.floor(p.y / TILE) - 1 }, itemColor(p.drop));
-    this.game.audio.tone(520, 0.06, "triangle", 0.14,'world');
+    this.game.audio.tone(520, 0.06, "triangle", 0.14,'world','field','pickupItem');
     return true;
   }
 
@@ -1364,7 +1362,7 @@ export class GameScene {
     }
     if(slot===null)inv.remove("seeds",1);else inv.removeAt(slot,"seeds",1);
     this.hud.toast(this.game.i18n.t("planted"), CYAN, 1.6);
-    this.game.audio.tone(660, 0.08, "triangle", 0.18);
+    this.game.audio.tone(660, 0.08, "triangle", 0.18, "ui", "ui", "uiConfirm");
     return true;
   }
 
@@ -1412,7 +1410,7 @@ export class GameScene {
       f.t += dt;
       if (f.t >= f.dur) {
         this.flyers.splice(i, 1);
-        this.game.audio.tone(880, 0.04, "triangle", 0.12,'world');   // llega al saco
+        this.game.audio.tone(880, 0.04, "triangle", 0.12,'world','field','pickupItem');   // llega al saco
       }
     }
     if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 3.4);
@@ -1469,7 +1467,7 @@ export class GameScene {
       if (n >= 0) this.mapIndex = n;
     }
     this.mapaAbierto = true;
-    this.game.audio.tone(720, 0.09, "triangle", 0.22);
+    this.game.audio.tone(720, 0.09, "triangle", 0.22, "ui", "ui", "uiOpen");
   }
 
   chartHit(x,y) {
@@ -1511,7 +1509,7 @@ export class GameScene {
     const d=c.mapPadStep();
     const back=act==='prev'||d<0||['arrowleft','a','arrowup','w'].some(k=>c.input.wasPressed(k));
     const next=act==='next'||d>0||['arrowright','d','arrowdown','s'].some(k=>c.input.wasPressed(k));
-    if(back||next){this.mapIndex=(this.mapIndex+(back?-1:1)+list.length)%list.length;this.game.audio.tone(560,.04,'square',.14);return;}
+    if(back||next){this.mapIndex=(this.mapIndex+(back?-1:1)+list.length)%list.length;this.game.audio.tone(560,.04,'square',.14,'ui','ui','uiTick');return;}
     if(act==='inspect'||c.inspectPressed()){this.openSurvey(list[this.mapIndex]);return;}
     if(act==='travel'||c.confirmPressed())this.empezarViaje(list[this.mapIndex].id);
   }
@@ -1593,8 +1591,7 @@ export class GameScene {
     };
     if(!issueTicket(this,destino))return;
     if(this.game.crew?.active&&!this.viaje.ticket&&!this.game.crew.seal(true)){this.viaje=null;this.abrirMapa();return;}
-    this.game.audio.tone(300, 0.5, "sawtooth", 0.16, "ui", "ship");
-    this.game.audio.tone(600, 0.4, "triangle", 0.12, "ui", "ship");
+    this.game.audio.tone(300, 0.5, "sawtooth", 0.16, "ui", "ship", "jumpLaunch");
   }
 
   updateViaje(dt) {
@@ -1605,7 +1602,7 @@ export class GameScene {
       v.t=.55;const f=makeContact(this);this.sia.interrupt();bindFlight(this,false);
       if(!f.stock.laser&&!f.stock.missiles&&f.stock.hull>0){beginBoarding(this);return;}
       syncFlight(this);
-      this.game.audio.tone(465,.14,'triangle',.16,'ui','ship');return;
+      this.game.audio.tone(465,.14,'triangle',.16,'ui','ship','robotAlert');return;
     }
     if(v.t<v.dur)return;
     this.viaje=null;this.legBase=null;
@@ -1886,7 +1883,7 @@ export class GameScene {
       .some((k) => c.input.wasPressed(k));
     if (mueve) {
       this.slotConfirmOpcion = this.slotConfirmOpcion ? 0 : 1;
-      g.audio.tone(520, 0.04, "square", 0.1);
+      g.audio.tone(520, 0.04, "square", 0.1, "ui", "ui", "uiTick");
     }
     const rects = this.slotConfirmRects;
     if (rects) {
@@ -1936,7 +1933,7 @@ export class GameScene {
     if (!this.game.saves.isEmpty(index)) {
       this.slotPendiente = index;
       this.slotConfirmOpcion = 0;
-      this.game.audio.tone(300, 0.07, "square", 0.2);
+      this.game.audio.tone(300, 0.07, "square", 0.2, "ui", "ui", "uiCancel");
       return;
     }
     this.saveToSlot(index);

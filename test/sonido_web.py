@@ -49,7 +49,7 @@ def flight(b,f,errors,wav):
     r("Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))");ok(p,'alive().every(n=>n===0)');r("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))");wait(p,'a.usable("world")');r('g.goToTitle()');ok(p,'alive().every(n=>n===0)');print('Pausa durante empuje: silencio medido; recarga conserva el ajuste, ratón lo reactiva. Ocultar/salir corta nodos y colas.',flush=True);c.close()
 
 def field(b,f,errors):
-    q=Run(b,f,'keys',errors,None);r=q.r;r(TRACE);q.key('Enter');q.p.wait_for_function("VOYAGER.audio.context?.state==='running'");root=ROOT/'docs';saves=json.loads((root/'iniciativa/encuentros.json').read_text());r('o=>{g.startGame(o);}',saves['rueda']['save']);q.tick(64);traced(q,['shieldHit'],True)
+    q=Run(b,f,'keys',errors,None);r=q.r;r(TRACE);q.key('Enter');q.p.wait_for_function("VOYAGER.audio.context?.state==='running'");root=ROOT/'test/fixtures';saves=json.loads((root/'iniciativa/encuentros.json').read_text());r('o=>{g.startGame(o);}',saves['rueda']['save']);q.tick(64);traced(q,['shieldHit'],True)
     # Mismo rayo y ventana de aviso con dos reservas de escudo. No se llama a takeHit desde la prueba.
     for v,cue in [(5,'shieldBreak'),(0,'suitHit')]:
         r('o=>g.startGame(o)',saves['rueda']['save']);r('v=>s.player.shield=v',v);r('s.player.shieldRechargeDelay=4');q.tick(64);traced(q,[cue],True)
@@ -86,12 +86,26 @@ def radar_pad(b,f,errors):
 def touch(b,f,errors):
     q=Run(b,f,'touch',errors,None);q.r(TRACE);q.hit("g.title.rects[g.title.options().findIndex(k=>k.id==='new')]");q.tick(5);q.p.wait_for_function("VOYAGER.audio.context?.state==='running'",polling=50);q.wait("logged('windPass')");q.ok('!a.loops.has("air")');q.p.set_viewport_size({'width':297,'height':667});q.tick(4);q.ok('!g.worldVisible&&alive().every(n=>!n)');q.p.set_viewport_size({'width':480,'height':255});q.tick(6);q.ok('g.worldVisible&&a.world');q.hit('g.touch.buttons.P');q.ok('s.paused');q.hit("s.pauseRects[s.pauseOptions().findIndex(o=>o.id==='settings')]");q.p.locator('[data-go=audio]').tap();q.p.locator('[data-mute]').tap();q.ok("a.muted&&s.paused&&alive().every(n=>!n)&&localStorage.getItem('voyager.sound.v1')==='off'");q.p.locator('[data-mute]').tap();q.ok('!a.muted');print('WebKit táctil: giro corta el viento; botón de pausa y Ajustes → Audio a 480×255.',flush=True);q.ctx.close()
 
+def assets(b,f,errors):
+    q=Run(b,f,'keys',errors,None,stable_origin=True);q.key('Enter');q.p.wait_for_function("VOYAGER.audio.context?.state==='running'");q.p.wait_for_function("const n=Object.keys(globalThis.VOYAGER_AUDIO_ASSETS||{}).length;return VOYAGER.audio.assetBuffers.size===n && VOYAGER.audio.assetFailures.size===0",timeout=12000);print('Assets locales offline:',q.r('VOYAGER.audio.assetBuffers.size'),'decodificados sin fallos.',flush=True);q.ctx.close()
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--xdc',type=Path,default=ROOT/'voyager.xdc');ap.add_argument('--suite',choices=['todo','vuelo','campo','puestos','tacto','radar','bordes'],default='todo');ap.add_argument('--wav',type=Path);args=ap.parse_args();errors=[]
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--xdc',type=Path,default=ROOT/'voyager.xdc');ap.add_argument('--suite',choices=['todo','vuelo','campo','puestos','tacto','radar','bordes','assets'],default='todo');ap.add_argument('--wav',type=Path);args=ap.parse_args();errors=[]
     with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw,ZipFile(args.xdc) as z:
-        f=Path(tmp)/'index.html';f.write_bytes(z.read('index.html'));(f.parent/'webxdc.js').write_text('/* offline */');print('XDC',tomllib.loads(z.read('manifest.toml').decode())['version'],flush=True)
+        out=Path(tmp).resolve()
+        for info in z.infolist():
+            dest=(out/info.filename).resolve()
+            if not dest.is_relative_to(out):
+                raise RuntimeError(f'ruta inválida en xdc: {info.filename}')
+            if info.is_dir():
+                dest.mkdir(parents=True,exist_ok=True)
+            else:
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(z.read(info.filename))
+        f=out/'index.html';(out/'webxdc.js').write_text('/* offline */');print('XDC',tomllib.loads(z.read('manifest.toml').decode())['version'],flush=True)
         if args.suite!='tacto':
             b=pw.chromium.launch();print('Chromium',b.version,flush=True)
+            if args.suite in ('todo','assets'):assets(b,f,errors)
             if args.suite in ('todo','vuelo'):flight(b,f,errors,args.wav)
             if args.suite in ('todo','campo'):field(b,f,errors);guards(b,f,errors)
             if args.suite in ('todo','radar'):radar_pad(b,f,errors)

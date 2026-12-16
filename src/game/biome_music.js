@@ -2,6 +2,7 @@
  * el módulo es independiente de los relojes aleatorios del mundo y de los efectos. */
 import { makeRng } from "./util.js";
 import { AIR, TILE } from "./world.js";
+import { getMidiMusicEngine } from "./midi_music.js";
 
 export const BIOME_MUSIC = Object.freeze({
   PRAIRIE:    { style: "A", instruments: ["strings", "flute", "marimba"], root: 146.83, density: 0.78 },
@@ -139,6 +140,7 @@ export class BiomeMusic {
     this.bus = bus;
     this.lanes = new Set();
     this.current = null;
+    this.midi = getMidiMusicEngine(bus);
   }
   lane(key, profile, seed) {
     const ctx = this.bus.context, gain = ctx.createGain();
@@ -170,6 +172,7 @@ export class BiomeMusic {
     if (this.current === lane) this.current = null;
   }
   stop(seconds = 0.22) {
+    this.midi?.stop("biome", seconds);
     if (!this.lanes.size || (!this.current && [...this.lanes].every((lane) => lane.retireTimer))) return;
     const now = this.bus.context?.currentTime ?? 0;
     for (const lane of this.lanes) {
@@ -187,6 +190,20 @@ export class BiomeMusic {
     const profile = biome === "CAVE" ? CAVE_MUSIC : BIOME_MUSIC[biome];
     if (!profile) { this.stop(0.18); return; }
     const key = `${seed ?? 1}:${biome}`;
+    if (this.midi) {
+      this.midi.ensureReady(ctx);
+      if (this.midi.isReadyFor(ctx) && this.midi.hasTrack(biome)) {
+        // Si veníamos del respaldo procedural, se apaga con el mismo fundido.
+        if (this.current) {
+          const old = this.current;
+          automate(old.gain.gain, 0, ctx.currentTime, BIOME_MUSIC_FADE_SECONDS);
+          old.retireTimer = globalThis.setTimeout(() => this.dispose(old), BIOME_MUSIC_FADE_SECONDS * 1000 + 80);
+          this.current = null;
+        }
+        this.midi.playBiome(key, biome, BIOME_MUSIC_FADE_SECONDS);
+        return;
+      }
+    }
     if (this.current?.key !== key) this.crossfade(key, profile, seedOf(key));
     const now = ctx.currentTime;
     for (const lane of this.lanes) {
