@@ -25,7 +25,7 @@ UPDATE_NAME = "1.8"
 APP_NAME = f"Voyager: {UPDATE_NAME}"
 
 MANIFEST = f'''name = "{APP_NAME}"
-description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF2 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF2 music."
+description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF3 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF3 music."
 version = "{VERSION}"
 '''
 

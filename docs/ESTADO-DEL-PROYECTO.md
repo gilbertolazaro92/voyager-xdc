@@ -1,21 +1,21 @@
 # Estado del proyecto VOYAGER
 
 **Corte documental:** 16 de diciembre de 2026.  
-**Versión vigente:** 1.8.0 (`Voyager: 1.8`).  
+**Versión vigente:** 1.8.1 (`Voyager: 1.8`).  
 **Destino:** Webxdc offline, principalmente Delta Chat.  
-**Fase:** entrega `1.8.0` empaquetada (`124/124` recursos SFX/beds/tones + 12 MIDI/SF2 offline); pendientes pruebas en navegador real / Delta Chat móvil y escucha en altavoces físicos.
+**Fase:** entrega `1.8.1` preparada para GitHub Releases (`146` recursos SFX/beds/tones + `13` MIDI/SF3 offline, compresión universal `2,76 MiB`); pendientes pruebas en navegador real / Delta Chat móvil y escucha en altavoces físicos.
 
 ## Resumen ejecutivo
 
 VOYAGER es un juego espacial en pixel art con exploración de mundos generados por semilla, sistemas de vuelo y navegación, supervivencia, minería, estaciones e interiores, combate y modos de expedición compartida. El proyecto genera un archivo Webxdc con sus recursos incluidos. La documentación histórica se consolidó para que esta página, el roadmap y las guías del índice sean la referencia actual.
 
-La versión **1.8.0** incorpora sobre la base 1.7.57 el cargador offline endurecido, **124 recursos de audio licenciados en mono** (**100/100** cues nombrados, **3/3** camas continuas y **21/21** clips que cubren las **50/50** llamadas activas a `audio.tone()` en 13 módulos) y **12 piezas MIDI** reproducidas localmente con `voyager-gm.sf2` (MIT) y `spessasynth_lib` (Apache-2.0) con respaldo procedural. Las verificaciones automatizadas sin navegador pasan; **no equivalen a pruebas de `AudioWorklet` en Delta Chat móvil ni a escucha en altavoces físicos**.
+La versión **1.8.1** amplía `1.8.0` con audio de jugabilidad (rayo continuo SIA `drillBeam`, minado diferenciado por material, salpicaduras/daño térmico de agua y lava, warp), secuencia mecánica de 6 cues para la transformación Alondra ↔ Alcaudón, pista MIDI `COMBAT` (`13` partituras en total) y compresión universal para iOS/Android/escritorio (`voyager-gm.sf3` Ogg Vorbis decodificado con `stb_vorbis` WASM dentro de `spessasynth_processor` + MP3 mono para `effects`/`tones`/`beds`, reduciendo `voyager.xdc` de `11,46 MiB` a **`2,76 MiB`**). Las verificaciones automatizadas sin navegador pasan; **no equivalen a pruebas de `AudioWorklet` en Delta Chat móvil ni a escucha en altavoces físicos**.
 
 ## Estado por área
 
 | Área | Estado | Observación verificable |
 |---|---|---|
-| Juego Webxdc y empaquetador | Operativo en **1.8.0** | `make.py` genera un HTML autocontenido y `voyager.xdc` (`Voyager: 1.8`, `version = "1.8.0"`). Los recursos runtime seleccionados se añaden al ZIP del XDC. |
+| Juego Webxdc y empaquetador | Operativo en **1.8.1** | `make.py` genera un HTML autocontenido y `voyager.xdc` (`Voyager: 1.8`, `version = "1.8.1"`, `2,76 MiB`), publicado vía GitHub Releases (`.github/workflows/release.yml`). |
 | Exploración, generación y semillas | Implementado | Planetas, cuerpos, sectores, biomas y escenarios usan estado/semillas del juego. No debe mezclarse azar cosmético con generación o botín. |
 | Simulación, controles y persistencia | Implementado | Partidas individuales, visitas y guardados tienen modelos y pruebas de regresión. Las capacidades de la expedición compartida dependen del host Webxdc. |
 | Render y calidad | Implementado | Presets y controles de presentación existentes; el preset superior se llama «Original». Las optimizaciones deben conservar la salida visual y medirse. |
