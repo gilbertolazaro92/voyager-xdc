@@ -1,0 +1,25 @@
+{
+  "photo": "43-veta.png",
+  "es": [
+    "Vetas de brasa",
+    "ZYXYSS-269 · YERMO ARDIENTE",
+    "La termoxita forma placas rojas en el yermo. Esta veta está intacta: prueba la broca y cuenta los cristales de la mochila.",
+    "Prospectar la veta",
+    [
+      "Apunta al cristal rojo junto a EVA y mantén el rayo de la broca.",
+      "Abre la mochila con I: cada veta rinde cinco cristales de termoxita.",
+      "La mitad de las vetas están bajo uno a tres bloques. La ficha del Atlas confirma la presencia, no las coordenadas."
+    ]
+  ],
+  "en": [
+    "Ember seams",
+    "ZYXYSS-269 · SCORCHED WASTE",
+    "Thermoxite grows in red plates on the hot waste. This outcrop is untouched: use the drill, then count the crystals in the pack.",
+    "Survey the seam",
+    [
+      "Aim at the red crystal next to EVA and hold the drill.",
+      "Open the pack with I. Each seam yields five thermoxite crystals.",
+      "Half the seams lie one to three tiles down. The Atlas discloses the mineral, not its coordinates."
+    ]
+  ]
+}

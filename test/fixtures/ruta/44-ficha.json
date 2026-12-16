@@ -1,0 +1,25 @@
+{
+  "photo": "44-taller.png",
+  "es": [
+    "Ingeniería de muelle",
+    "ESTACIÓN SOLAR · M-01",
+    "EVA está ante el banco del Taller Alondra. Esta visita de prueba incluye el precio justo: 30 esquirlas de iolita y 20 créditos. El taller entrega la pieza; no la instala.",
+    "Visitar el taller",
+    [
+      "Pulsa E o el botón de interacción ante el banco. Adquirir lleva un RI-01 a la mochila.",
+      "Vuelve por la puerta al muelle D0. Sube a Alondra y abre la mochila con I o el botón de bolsa.",
+      "Selecciona el RI-01 y pulsa Instalar. En la pestaña Alondra, abre Sistemas para comprobar el montaje."
+    ]
+  ],
+  "en": [
+    "Dockside engineering",
+    "SOLAR STATION · M-01",
+    "EVA is at the Alondra Lab. This test visit includes the exact price: 30 iolite shards and 20 credits. The lab supplies the part, not the installation.",
+    "Visit the lab",
+    [
+      "Press E or the interact button at the bench. Acquire puts one RI-01 in the pack.",
+      "Walk back to dock D0 and board Alondra. Open the pack with I or the bag button.",
+      "Select the core and choose Install. Open Alondra → Systems to inspect the fitted part."
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "photo": "48-carta.png",
+  "es": [
+    "Cuatro sectores",
+    "SOL / DRIZA-71",
+    "Treinta y dos sistemas, cuatro puertos y un solo depósito de 100. El precio del salto depende de la distancia. La decisión de volver, de comerciar o de seguir adelante es tuya.",
+    "Abrir la carta",
+    [
+      "En la carta, elige una estrella con las flechas, la cruceta o un toque. Ficha muestra la ida y la carga al llegar. Intro, A o Saltar confirman. Esc, B o Volver cancelan gratis.",
+      "Puertos (R o LB) recorre las cuatro estaciones. Si la elegida está lejos, la ficha sugiere una escala sin iniciar el viaje.",
+      "En el mercado, usa el mostrador (E, X de mando o el botón táctil de interacción), selecciona Termoxita y confirma Comprar lote. Cuesta 10 créditos y requiere hueco para los 20 cristales. El RI-01 sigue vacío.",
+      "Vuelve por A → H0 → D0, embarca por la rampa y abre Mochila → Alondra → Sistemas → Recargar. Para saltar, desacopla y abre el Atlas desde la órbita de espera.",
+      "Las dos visitas tienen ranuras y punto de cruce temporales independientes. Para conservar una expedición utiliza Juego completo o el XDC."
+    ]
+  ],
+  "en": [
+    "Four sectors",
+    "SOL / DRIZA-71",
+    "Thirty-two systems, four ports and a drive that holds 100. Distance sets the fare. Trading, turning back or continuing to the next star is up to you.",
+    "Open the chart",
+    [
+      "Choose a star with the arrows, D-pad or a tap. The bearing card shows the fare and arrival charge. Enter, A or Jump confirms. Esc, B or Back cancels for free.",
+      "Ports (R or LB) cycles through the four stations. An out-of-range card suggests a stopover but never flies for you.",
+      "At the market use the counter (E, gamepad X or the touch interaction button), choose Thermoxite and confirm Buy lot. It costs 10 credits and needs pack space for all 20 crystals. The drive stays empty.",
+      "Walk back via A → H0 → D0, board at the ramp, then open Pack → Alondra → Systems → Recharge. Undock and open the Atlas from the holding orbit to jump.",
+      "Both visits have temporary slots and a temporary crossing checkpoint. Use Full game or the XDC to keep an expedition."
+    ]
+  ]
+}

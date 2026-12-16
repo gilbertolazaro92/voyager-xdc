@@ -1,0 +1,25 @@
+{
+  "photo": "45-reserva.png",
+  "es": [
+    "Reserva de la Alondra",
+    "COBRE-29 · ALONDRA ATRACADA",
+    "El RI-01 conserva 37 de los 120 cristales extraídos en ZYXYSS-269. Los otros 83 están en la mochila. Entra en Sistemas, lee el aviso y comprueba cuántos admite el reactor.",
+    "Abrir la visita de carga",
+    [
+      "Abre el inventario con I o el botón de mochila y pasa a Alondra. En Sistemas / RI-01 ya se lee «Última carga».",
+      "Abre Sistemas: 37/100, un salto de reserva y cinco segmentos de 20. El segundo está parcialmente lleno.",
+      "Pulsa Recargar +63. Queda 100/100, cinco saltos de reserva y 20 cristales en la mochila. No hay ninguna acción de viaje interestelar."
+    ]
+  ],
+  "en": [
+    "The Alondra reserve",
+    "COBRE-29 · ALONDRA BERTHED",
+    "The RI-01 holds 37 of the 120 crystals mined on ZYXYSS-269. EVA carries the other 83. Open Systems, read the warning and check how many crystals will fit.",
+    "Visit the reactor",
+    [
+      "Open the pack with I or the bag button. Select Alondra. Systems / RI-01 already says “Last charge”.",
+      "Open Systems: 37/100, one jump in reserve and five segments of 20. The second segment is partially filled.",
+      "Choose Recharge +63. The reading becomes 100/100: five jumps in reserve and 20 crystals left in the pack. There is no interstellar travel action."
+    ]
+  ]
+}

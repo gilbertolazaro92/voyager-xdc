@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / tooling
+node_modules/
+.npm/
+.playwright/
+.playwright-cli/
+
+# Generated build/release artifacts
+build/
+index.html
+icon.png
+voyager.xdc
+*.xdc
+*.zip.tmp
+.bundle-check.js
+
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

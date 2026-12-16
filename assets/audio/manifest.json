@@ -1,0 +1,26 @@
+{
+  "effects": {
+    "bootSoil": {"path":"assets/audio/runtime/effects/bootSoil.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/footstep_grass_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "bootSnow": {"path":"assets/audio/runtime/effects/bootSnow.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/footstep_snow_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "bootRock": {"path":"assets/audio/runtime/effects/bootRock.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/footstep_concrete_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "hatchOpen": {"path":"assets/audio/runtime/effects/hatchOpen.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/doorOpen_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "hatchSeal": {"path":"assets/audio/runtime/effects/hatchSeal.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/doorClose_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "acRay": {"path":"assets/audio/runtime/effects/acRay.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/laserRetro_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "acSeeker": {"path":"assets/audio/runtime/effects/acSeeker.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/laserLarge_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "acIncoming": {"path":"assets/audio/runtime/effects/acIncoming.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/laserSmall_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "acImpact": {"path":"assets/audio/runtime/effects/acImpact.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/explosionCrunch_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "shieldHit": {"path":"assets/audio/runtime/effects/shieldHit.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/forceField_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "shieldBreak": {"path":"assets/audio/runtime/effects/shieldBreak.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/forceField_001.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "robotBurst": {"path":"assets/audio/runtime/effects/robotBurst.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/explosionCrunch_001.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "reactorBurst": {"path":"assets/audio/runtime/effects/reactorBurst.wav","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/lowFrequency_explosion_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds"},
+    "mineStone": {"path":"assets/audio/runtime/effects/mineStone.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/impactMining_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "mineOre": {"path":"assets/audio/runtime/effects/mineOre.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/impactMetal_heavy_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "mineCrystal": {"path":"assets/audio/runtime/effects/mineCrystal.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/impactGlass_heavy_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"},
+    "wall": {"path":"assets/audio/runtime/effects/wall.wav","archive":"assets/audio/source/kenney-impact-sounds.zip","source":"Audio/impactMetal_light_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/impact-sounds"}
+  },
+  "beds": {
+    "turbine": {"path":"assets/audio/runtime/beds/turbine.ogg","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/engineCircular_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds","loopCrossfadeMs":80},
+    "jet": {"path":"assets/audio/runtime/beds/jet.ogg","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/thrusterFire_002.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds","loopCrossfadeMs":80},
+    "room": {"path":"assets/audio/runtime/beds/room.ogg","archive":"assets/audio/source/kenney-sci-fi-sounds.zip","source":"Audio/computerNoise_000.ogg","creator":"Kenney","license":"CC0-1.0","page":"https://kenney.nl/assets/sci-fi-sounds","loopCrossfadeMs":80}
+  }
+}

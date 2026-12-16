@@ -1,0 +1,20 @@
+/** Esmalte compartido del equipo de expedición, sobre las primitivas del traje y el paisaje. */
+export const ENAMEL = {
+  ink: "#23303c",
+  dark: "#374957",
+  steel: "#586e78",
+  mid: "#809295",
+  shade: "#a7b2aa",
+  ivory: "#d6d6bc",
+  sun: "#f8eac4",
+  orange: "#ce7546",
+  rust: "#925540",
+  warm: "#f0aa68",
+  mint: "#a5e6cf",
+  sand: "#c9b997",
+  amber: "#ffd582",
+  core: "#fff0b0",
+  violet: "#bca0c0",
+  signal: "#efb4cf",
+  optic: "#5e557d",
+};
