@@ -15,7 +15,8 @@ ROOT_FILES = [
     "art.py", "font.py", "font_extra.py", "make.py", "template.html",
 ]
 SOURCE_DIRS = ["src", "docs", "test", "scripts", "assets", "art", ".github"]
-ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".md", ".txt", ".html", ".toml", ".png", ".json", ".wav", ".ogg", ".zip", ".yml", ".yaml", ".ttf", ".otf"}
+ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".md", ".txt", ".html", ".toml", ".png", ".json", ".wav", ".ogg", ".mid", ".sf2", ".zip", ".yml", ".yaml", ".ttf", ".otf"}
+ALLOWED_FILENAMES = {"LICENSE"}
 
 
 def release(dest: Path) -> None:
@@ -33,13 +34,13 @@ def release(dest: Path) -> None:
         for p in base.rglob("*"):
             if (p.is_file() and not p.is_symlink()
                     and not any((part.startswith(".") and part != ".github") or part == "__pycache__" for part in p.relative_to(ROOT).parts)
-                    and p.suffix.lower() in ALLOWED_SUFFIXES):
+                    and (p.suffix.lower() in ALLOWED_SUFFIXES or p.name in ALLOWED_FILENAMES)):
                 paths.add(p)
 
     with ZipFile(project, "w") as z:
         for p in sorted(paths):
             name = "voyager/" + p.relative_to(ROOT).as_posix()
-            info = ZipInfo(name, (2026, 11, 18, 0, 0, 0))
+            info = ZipInfo(name, (2026, 12, 16, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             z.writestr(info, p.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
@@ -49,6 +50,10 @@ def release(dest: Path) -> None:
         assert "voyager/LICENSE" in names
         assert "voyager/docs/ROADMAP.md" in names
         assert "voyager/assets/audio/manifest.json" in names
+        assert "voyager/assets/audio/music-manifest.json" in names
+        assert "voyager/assets/audio/runtime/music/voyager-gm.sf2" in names
+        assert "voyager/assets/audio/runtime/music/intro.mid" in names
+        assert "voyager/assets/audio/vendor/spessasynth/LICENSE" in names
         assert not ({"voyager/index.html", "voyager/icon.png", "voyager/voyager.xdc"} & names)
     print(f"{hashlib.sha256(project.read_bytes()).hexdigest()}  {project.name}  ({project.stat().st_size} bytes)")
 

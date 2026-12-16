@@ -40,19 +40,19 @@ Mantener el juego jugable offline en Webxdc, conservar generación, controles, p
 - Sub-banco SF2 PCM16 recortado de `FluidR3 GM` MIT (`voyager-gm.sf2`, 10 presets / 65 muestras, `7,95 MiB`, `scripts/trim_soundfont.mjs`).
 - Motor `spessasynth_lib@4.4.13` (`Apache-2.0`) integrado en `src/game/midi_music.js` con respaldo automático a la síntesis Web Audio procedural y ganancias recalibradas (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`).
 - Conserva loop por contexto, fundido cruzado de tres segundos, bus de Música, volumen, pausa y sincronía con la presentación (`test/midi_music.mjs`).
-- **Pendiente:** probar `AudioWorklet`, memoria, arranque, CPU, posibles cortes al cambiar de bioma y el posible desfase de reloj de `spessasynth_lib` #39 en Chromium/Delta Chat Android, y confirmar si se conserva definitivamente el respaldo procedural.
+- **Pendiente:** probar `AudioWorklet`, memoria, arranque, CPU, posibles cortes al cambiar de bioma y el posible desfase de reloj de `spessasynth_lib` #39 en Chromium/Delta Chat Android. Tras validar la música MIDI/SF2 en dispositivos reales, se planea retirar el respaldo procedural (`biome_music.js`, `intro_score.js`).
 
 **Criterio de salida:** 12 MIDI reproducibles offline con el banco local, sin Web MIDI ni endpoints; licencias/atribuciones completas; bucles y cambios de bioma válidos; compatibilidad/rendimiento informados y suite de audio ejecutada en un Webxdc objetivo.
 
 ## Fase D · Integración y release
 
-**Estado:** pendiente tras completar B/C.
+**Estado:** `1.8.0` publicada en GitHub Releases (`v1.8.0`, con `voyager-1.8.0.xdc` y `.sha256` generados por `.github/workflows/release.yml`); pendientes las pruebas en navegador/móvil y escucha real.
 
-1. Consolidar el versionado (siguiente versión aún no asignada) y registrar sólo funciones realmente implementadas.
-2. Ejecutar `build`, sintaxis, suite headless y suites web relevantes; comprobar el XDC con `unzip -t` y validar que todas las rutas del manifiesto están incluidas.
-3. Reprobar: nueva partida, semillas, guardar/cargar, importar/exportar, modos compartidos, input teclado/tacto/mando, controles de sonido, pausa, pantalla pequeña, host sin audio y recursos offline.
-4. Revisar tamaño del XDC y hashes, y conservar fuentes/licencias necesarias para reproducirlo.
-5. Subir el ZIP fuente al destino Drive acordado; GitHub remoto sólo se publicará cuando el usuario lo haga o lo autorice con destino confirmado.
+1. Versionado `1.8.0` (`Voyager: 1.8`) consolidado en `package.json`, `make.py`, `src/game/changelog.js`, `test/smoke.js`, `README.md` y docs.
+2. `build`, sintaxis, suite headless, `test/sonido.js`, `unzip -t` y CI `build-and-test` / `release-xdc` ejecutados en verde; falta correr `npm run sonido` (Playwright/Chromium) y pruebas manuales en Delta Chat / móvil.
+3. Reprobar en dispositivo objetivo: nueva partida, semillas, guardar/cargar, importar/exportar, modos compartidos, input teclado/tacto/mando, controles de sonido, pausa, pantalla pequeña, host sin audio y recursos offline.
+4. Tamaño del XDC (`11.350.587` B / `11.084,6 KB`) y SHA-256 publicados junto con fuentes/licencias reproducibles; `scripts/release.py` incluye `.mid`, `.sf2` y `LICENSE`.
+5. **Distribución:** todo se mantiene en **GitHub** (no subir artefactos a Google Drive salvo petición expresa del usuario).
 
 ## No objetivos sin nueva decisión
 
