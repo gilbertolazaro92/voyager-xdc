@@ -41,7 +41,7 @@ function makeCtx({ worklet = true, addModuleImpl = () => Promise.resolve() } = {
 async function run() {
   // 1. Manifiesto, 12 MIDI, SF2 MIT y vendor Apache-2.0 verificados por SHA-256
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/music-manifest.json"), "utf8"));
-  const expectedIds = [...Object.keys(BIOME_MUSIC), "CAVE", "INTRO"].sort();
+  const expectedIds = [...Object.keys(BIOME_MUSIC), "CAVE", "COMBAT", "INTRO"].sort();
   A.deepEqual(Object.keys(manifest.tracks).sort(), expectedIds);
   const declaredProgs = new Set(Object.values(manifest.roles).map(r => r.program));
   for (const [id, info] of Object.entries(manifest.tracks)) {
@@ -170,7 +170,7 @@ async function run() {
   A.equal(eng.hasTrack("DESERT"), true);
   A.equal(synthLog.destroyed, 1);
 
-  console.log("MidiMusic: 12 MIDI, SF2 MIT, spessasynth Apache-2.0 y respaldo OK.");
+  console.log("MidiMusic: 13 MIDI (incl. COMBAT), SF2 MIT, spessasynth Apache-2.0 y respaldo OK.");
 }
 
 run().catch(err => {

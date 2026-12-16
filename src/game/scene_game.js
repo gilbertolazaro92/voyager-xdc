@@ -746,7 +746,7 @@ export class GameScene {
   stepGame(dt, input) {
     const g = this.game;
     const c = g.controls;
-    if(this.air){stepFlight(this,dt,c);return;}
+    if(this.air){stepFlight(this,dt,c);if(this.game.engine.scene===this)this.ear.flight(dt);return;}
     if(this.returning){stepDisconnect(this,dt);return;}
     if(!this.yard && !this.viaje && this.player.health<=0 && this.respawnPlayer())return;
     if(this.inside&&gateEnter(this))return;

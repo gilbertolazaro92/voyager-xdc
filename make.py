@@ -458,8 +458,8 @@ def load_music_manifest():
         raise SystemExit(f"licencia de soundfont no permitida: {sf.get('license')}")
     if eng.get("license") not in ("Apache-2.0", "MIT", "BSD-3-Clause"):
         raise SystemExit(f"licencia de motor MIDI no permitida: {eng.get('license')}")
-    if len(tracks) != 12:
-        raise SystemExit(f"se esperaban 12 pistas MIDI, encontradas {len(tracks)}")
+    if len(tracks) != 13:
+        raise SystemExit(f"se esperaban 13 pistas MIDI, encontradas {len(tracks)}")
     def check_rel(rel):
         if not isinstance(rel, str) or not rel.startswith("assets/audio/") or ".." in rel.split("/"):
             raise SystemExit(f"ruta de música fuera de assets/audio/: {rel}")

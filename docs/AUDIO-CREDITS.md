@@ -2,7 +2,7 @@
 
 ## Estado
 
-Sexto lote integrado en la rama de trabajo (**140 recursos**: **114 de 114 cues nombrados**, **5 de 5 camas continuas** y **21 clips de tono directo**). **139** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`114/114`), camas (`5/5`) y clips de tono (`21/21`) se exportan en **mono** (WAV PCM16 para efectos/tonos, OGG Vorbis para camas; el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
+Séptimo lote integrado en la rama de trabajo (**146 recursos**: **120 de 120 cues nombrados**, **5 de 5 camas continuas** y **21 clips de tono directo**, más **13 archivos MIDI** con **`voyager-gm.sf2`** intacto). **145** recursos son **CC0 1.0 / dominio público** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`120/120`), camas (`5/5`) y clips de tono (`21/21`) se exportan en **mono** (WAV PCM16 para efectos/tonos, OGG Vorbis para camas; el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
 
 ## Kenney — Impact Sounds
 
@@ -66,6 +66,17 @@ Sexto lote integrado en la rama de trabajo (**140 recursos**: **114 de 114 cues 
   - `kenney-sci-fi-sounds.zip`: `Audio/forceField_002.ogg` → cama `drillBeam` (crossfade circular `80 ms`, familia `field`).
   - `kenney-rpg-audio.zip`: `kenney_rpgaudio/Audio/cloth1.ogg` → `mineAsh`.
   - `kenney-impact-sounds.zip`: `Audio/footstep_snow_001.ogg` → `mineSnow`; `Audio/impactMetal_light_001.ogg` → `mineCopper`; `Audio/impactMetal_heavy_001.ogg` → `mineIron`; `Audio/footstep_grass_001.ogg` → `minePlant`.
+
+## Transformación robótica Alondra ↔ Alcaudón y combate orbital (séptimo lote: CC0 1.0 / dominio público)
+
+- **`assets/audio/source/free-sfx-mech-cc0.zip`** (`404,693` B, SHA-256 `02b29bcd693648409b3363835be170b6c5cdd137fed88ea52e1fff4af51f4967`, subconjunto curado de [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library), rama `main`, colección `lavender-cc0-sounds`; incluye `LICENSE.txt` verbatim CC0 1.0 y `SOURCE-NOTES.md`) — 6 seleccionados:
+  - `Hydraulic4.ogg` (*MMRetroArcadeSoundsPack1_0_5*, **The Motion Monkey**, CC0 1.0) → `morphSeal` (acto 01: sellar cabina).
+  - `Hydraulic2.ogg` (*MMRetroArcadeSoundsPack1_0_5*, **The Motion Monkey**, CC0 1.0) → `morphWings` (acto 02: extender alas).
+  - `RatchetHarsh1.wav` (*bb - Smol Mechanisms (May 2021)*, **Ben Burnes**, dominio público) → `morphDrum` (acto 03: girar tambor).
+  - `SpringBlade1.wav` (*bb - Smol Mechanisms (May 2021)*, **Ben Burnes**, dominio público) → `morphRail` (acto 04: armar soporte).
+  - `Reload1.ogg` (*MMRetroArcadeSoundsPack1_0_5*, **The Motion Monkey**, CC0 1.0) → `morphLock` (cierre mecánico final y confirmación al omitir).
+  - `Hydraulic6.ogg` (*MMRetroArcadeSoundsPack1_0_5*, **The Motion Monkey**, CC0 1.0) → `morphFold` (repliegue Alcaudón → Alondra al salir del combate).
+- **Música de combate original (`COMBAT`, `assets/audio/runtime/music/combat.mid`, `4,991` B, `150 BPM`, `25,60 s` en loop):** generada por `scripts/generate_midis.mjs` usando únicamente los 10 programas GM ya recortados en `voyager-gm.sf2` (`Taiko Drum`, `Contrabass`, `String Ensemble 1`, `Warm Pad`, `Bowed Pad`, `Crystal`, `Glockenspiel`), con respaldo procedural equivalente en `src/game/biome_music.js`.
 
 ## Música — Fase C (prototipo MIDI/SF2 offline con respaldo procedural)
 

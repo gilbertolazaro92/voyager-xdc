@@ -17,6 +17,12 @@ const ui = new Set([
   "deny",
   "switchOn",
   "warpArrive",
+  "morphSeal",
+  "morphWings",
+  "morphDrum",
+  "morphRail",
+  "morphLock",
+  "morphFold",
 ]);
 const alarm = new Set(["acImpact","passAccept","passReject","relayReady","manifestSeal","dry", "reserve", "radarRisk", "shieldBreak", "suitHit", "toolReady"]);
 const bound = (x, min, max) => Math.max(min, Math.min(x, max));
@@ -301,6 +307,9 @@ export class AudioBus {
     // Un cambio de bioma o de cobertura no corta el viento, un aviso ni el propulsor.
     for (const v of this.voices) if (v.family === "weather") this.dispose(v, true, true);
   }
+  stopMorph() {
+    for (const v of [...this.voices]) if (v.id?.startsWith("morph")) this.dispose(v, true, true);
+  }
   play(id, level = 1, pan = 0, pitch = 1, overlay = false) {
     const family = soundFamily(id), particle = family === "weather";
     if (!CUES[id] || !this.hasLevel(family) || level <= 0.007) return false;
@@ -320,6 +329,7 @@ export class AudioBus {
       const variation = particle || rank === 3 || group === "ui" ? 1 : 1 + (((this.serial * 7) % 13) - 6) * 0.004;
       src.playbackRate.value = bound(pitch * variation, 0.6, 1.65);
       const v = this.graph(src, bound(level, 0, 1.3), pan, group, rank, family);
+      v.id = id;
       if (id === "jetOn" && this.jetRun) { // liberar también el arranque, no sólo el ruido sostenido
         v.burn = this.jetRun;
         v.burn.parts.add(v);

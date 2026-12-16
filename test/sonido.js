@@ -7,7 +7,8 @@ module.exports = ({ m, check }) => {
     ROOT = path.join(__dirname, "..");
   const bank = m["src/core/foley_bank.js"],
     { AudioBus, SOUND_PREF } = m["src/core/audio.js"],
-    e = m["src/game/sound_events.js"];
+    e = m["src/game/sound_events.js"],
+    score = m["src/game/encounter_score.js"];
   check("audio: los clips locales empaquetados son únicos, válidos, trazables y con licencia/hash verificados", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/manifest.json"), "utf8"));
     const effects = Object.entries(manifest.effects || {});
@@ -246,10 +247,18 @@ module.exports = ({ m, check }) => {
       [16, "vesperita", "mineVesperite"],
     ])
       A.equal(e.mineralCue({ tile, item }), id);
-    for (const id of ["minePlant", "waterSplash", "lavaSplash", "lavaBurn", "warpArrive"])
+    for (const id of ["minePlant", "waterSplash", "lavaSplash", "lavaBurn", "warpArrive", "morphSeal", "morphWings", "morphDrum", "morphRail", "morphLock", "morphFold"])
       A.ok(bank.CUES[id], `falta cue ${id}`);
     for (const id of ["drillBeam", "warpTravel"])
       A.ok(bank.BEDS[id], `falta bed ${id}`);
+    // Secuencia de transformación Alondra -> Alcaudón sincronizada a los 4 actos de RIG_TIME.
+    const morphPlayed = [];
+    const fakeBus = { play: (id) => morphPlayed.push(id) };
+    score.morphBeat(fakeBus, 0, 0.91, 3.6);
+    score.morphBeat(fakeBus, 0.91, 1.81, 3.6);
+    score.morphBeat(fakeBus, 1.81, 2.71, 3.6);
+    score.morphBeat(fakeBus, 2.71, 3.25, 3.6);
+    A.deepEqual(morphPlayed, ["morphWings", "morphDrum", "morphRail", "morphLock"]);
   });
   check("sonido: radar por cambio estable, no por lectura; no avisa de toma segura al encender", () => {
     const c = new e.RiskChime(),

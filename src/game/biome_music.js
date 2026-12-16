@@ -17,10 +17,13 @@ export const BIOME_MUSIC = Object.freeze({
   BARREN:     { style: "B", instruments: ["pad", "crystal"], root: 82.41, density: 0.25 },
 });
 export const CAVE_MUSIC = Object.freeze({ style: "CAVE", instruments: ["pad", "crystal"], root: 65.41, density: 0.27 });
+export const COMBAT_MUSIC = Object.freeze({ style: "COMBAT", instruments: ["strings", "percussion", "crystal"], root: 146.83, density: 0.94 });
 export const BIOME_MUSIC_FADE_SECONDS = 3;
 const BEAT = 0.72;
+const COMBAT_BEAT = 0.40;
 const SCALE = [0, 2, 3, 5, 7, 10, 12, 14, 15, 17, 19];
 const CAVE_SCALE = [0, 1, 3, 5, 6, 8, 10, 12, 13, 15, 17];
+const COMBAT_SCALE = [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17];
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 function seedOf(key) {
@@ -109,6 +112,23 @@ function tone(lane, freq, instrument, duration, amp = 0.34) {
 
 function playBeat(lane) {
   const profile = lane.profile, step = lane.step, rng = lane.rng;
+  if (lane.theme === "COMBAT") {
+    const bassProg = [0, 0, 0, 1, 0, 0, 3, 1, 5, 5, 3, 1, -2, -2, -1, 0];
+    const barStep = (lane.bar * 8 + step) % bassProg.length;
+    const semi = bassProg[barStep];
+    const bassHz = profile.root * 0.5 * Math.pow(2, semi / 12);
+    // Pulso de guerra (percusión + bajo + staccato de cuerdas en Frigio de Re)
+    if (step % 2 === 0) tone(lane, 68, "percussion", 0.24, step === 0 || step === 4 ? 0.52 : 0.34);
+    else if (step === 7) tone(lane, 92, "percussion", 0.16, 0.30);
+    tone(lane, bassHz, "strings", 0.24, 0.34);
+    const melSemi = COMBAT_SCALE[(step * 3 + (lane.bar & 3)) % COMBAT_SCALE.length];
+    if (step % 2 === 0 || rng() < 0.55) {
+      tone(lane, profile.root * Math.pow(2, melSemi / 12), step % 4 === 2 ? "crystal" : "strings", 0.28, 0.24);
+    }
+    lane.step = (step + 1) % 8;
+    if (lane.step === 0) { lane.bar++; lane.rng = makeRng(seedOf(`${lane.key}:${lane.bar}`)); }
+    return;
+  }
   const scale = lane.theme === "CAVE" ? CAVE_SCALE : SCALE;
   const degree = scale[(step * 2 + Math.floor(rng() * 4)) % scale.length];
   const octave = step % 8 === 0 ? 0.5 : 1;
@@ -181,13 +201,15 @@ export class BiomeMusic {
     }
     this.current = null;
   }
-  step(dt, biome, seed) {
+  step(dt, biome, seed, opts = {}) {
     const ctx = this.bus.context;
-    if (!biome || !this.bus.usable("world") || !this.bus.hasLevel("music") || !ctx || ctx.state !== "running") {
-      this.stop(0.18);
+    const group = opts.group || "world";
+    const fade = opts.fade ?? (biome === "COMBAT" ? 0.65 : BIOME_MUSIC_FADE_SECONDS);
+    if (!biome || !this.bus.usable(group) || !this.bus.hasLevel("music") || !ctx || ctx.state !== "running") {
+      this.stop(opts.stopFade ?? 0.18);
       return;
     }
-    const profile = biome === "CAVE" ? CAVE_MUSIC : BIOME_MUSIC[biome];
+    const profile = biome === "CAVE" ? CAVE_MUSIC : biome === "COMBAT" ? COMBAT_MUSIC : BIOME_MUSIC[biome];
     if (!profile) { this.stop(0.18); return; }
     const key = `${seed ?? 1}:${biome}`;
     if (this.midi) {
@@ -196,21 +218,22 @@ export class BiomeMusic {
         // Si veníamos del respaldo procedural, se apaga con el mismo fundido.
         if (this.current) {
           const old = this.current;
-          automate(old.gain.gain, 0, ctx.currentTime, BIOME_MUSIC_FADE_SECONDS);
-          old.retireTimer = globalThis.setTimeout(() => this.dispose(old), BIOME_MUSIC_FADE_SECONDS * 1000 + 80);
+          automate(old.gain.gain, 0, ctx.currentTime, fade);
+          old.retireTimer = globalThis.setTimeout(() => this.dispose(old), fade * 1000 + 80);
           this.current = null;
         }
-        this.midi.playBiome(key, biome, BIOME_MUSIC_FADE_SECONDS);
+        this.midi.playBiome(key, biome, fade, opts.gain);
         return;
       }
     }
-    if (this.current?.key !== key) this.crossfade(key, profile, seedOf(key));
+    if (this.current?.key !== key) this.crossfade(key, profile, seedOf(key), fade);
     const now = ctx.currentTime;
+    const beatLen = biome === "COMBAT" ? COMBAT_BEAT : BEAT;
     for (const lane of this.lanes) {
       if (lane !== this.current && lane.retireTimer) continue;
       if (now >= lane.nextBeat) {
         // No acumula compases si la pestaña estuvo dormida: reinicia el reloj al tiempo real.
-        lane.nextBeat = now + BEAT;
+        lane.nextBeat = now + beatLen;
         playBeat(lane);
       }
     }

@@ -314,6 +314,32 @@
         115
       ]
     },
+    "COMBAT": {
+      "path": "assets/audio/runtime/music/combat.mid",
+      "loop": true,
+      "durationSeconds": 25.6,
+      "noteCount": 508,
+      "bytes": 4991,
+      "sha256": "34554dd17a6160dfaa4d28080952eae3afcdcc99a3e5a84cae64b1c145444869",
+      "roles": [
+        "percussion",
+        "keel",
+        "strings",
+        "pad",
+        "veil",
+        "crystal",
+        "glass"
+      ],
+      "programs": [
+        116,
+        43,
+        48,
+        89,
+        92,
+        98,
+        9
+      ]
+    },
     "INTRO": {
       "path": "assets/audio/runtime/music/intro.mid",
       "loop": false,

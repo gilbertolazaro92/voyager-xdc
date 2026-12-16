@@ -8,7 +8,7 @@ export const MIX_DEFAULTS = Object.freeze({
 const byId = Object.create(null);
 for (const [family, ids] of Object.entries({
   wind: "windPass",
-  ship: "turbine reactorBurst acImpact acIncoming acSeeker acRay boardTransfer boardApproach boardClamp orePress rampMove hatchOpen hatchSeal ignition gearUp gearDown lampDeploy lampFold skids dock room warpTravel warpArrive",
+  ship: "turbine reactorBurst acImpact acIncoming acSeeker acRay boardTransfer boardApproach boardClamp orePress rampMove hatchOpen hatchSeal ignition gearUp gearDown lampDeploy lampFold skids dock room warpTravel warpArrive morphSeal morphWings morphDrum morphRail morphLock morphFold",
   jet: "jet jetOn jetOff jetDry",
   life: "bootSoil bootSand bootSnow bootRock bootMetal jump land wingsUp wingsRest hoof",
   field: "cavePlink pursuitServo gateWake robotBurst caveTap shieldHit shieldBreak suitHit wall mineSoil mineSand mineAsh mineSnow mineStone mineSandstone mineIce mineOre mineCopper mineIron mineGold mineCrystal mineThermoxite mineVesperite mineIolite minePlant drillBeam waterSplash lavaSplash lavaBurn kitMotor kitDrop kitLatch unfold struts pressure",

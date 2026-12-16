@@ -33,6 +33,21 @@ export class Soundscape {
     this.bus.setWorld(false);
     this.reset();
   }
+  flight(dt) {
+    const s = this.s, f = s.air, b = this.bus;
+    if (!f || !s.game.worldVisible || f.boardHold || f.saveError || f.phase === "hold") {
+      this.music.stop(0.28);
+      return;
+    }
+    b.setWorld(false);
+    if (f.phase === "morph" || f.phase === "fly" || f.phase === "boarding" || f.phase === "stationLanding") {
+      this.music.step(dt, "COMBAT", s.starId ?? s.cuerpo?.seed ?? 1, { group: "ui", fade: 0.65, gain: 1.25 });
+    } else if (f.phase === "result") {
+      this.music.stop(1.1);
+    } else {
+      this.music.stop(0.35);
+    }
+  }
   suit(id, k = 1, side = 0) {
     const s = this.s,
       b = this.bus;

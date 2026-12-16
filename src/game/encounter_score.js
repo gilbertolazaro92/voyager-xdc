@@ -13,6 +13,18 @@ export function boardingBeat(bus, prev, next, duration) {
     if (prev < at && next >= at) bus.play(id, level, pan);
   }
 }
+export function morphBeat(bus, prev, next, duration) {
+  const hits = [
+    [0.25, "morphWings", 0.82, 0.14],
+    [0.50, "morphDrum", 0.72, -0.10],
+    [0.75, "morphRail", 0.84, 0.08],
+    [0.885, "morphLock", 0.88, 0],
+  ];
+  for (const [frac, id, level, pan] of hits) {
+    const at = frac * duration;
+    if (prev < at && next >= at) bus.play(id, level, pan);
+  }
+}
 export function sortieSounds(bus, f, a, l, m, h, sh, down, dt) {
   if (l > a.laser) bus.play("acRay", 0.51, -0.32);
   if (m > a.missiles) bus.play("acSeeker", 0.65, -0.24);
