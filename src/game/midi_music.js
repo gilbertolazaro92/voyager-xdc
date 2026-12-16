@@ -126,7 +126,7 @@ export class MidiMusicEngine {
         await expectedCtx.audioWorklet.addModule(procUrl);
         if (this.context !== expectedCtx) return false;
         const sfRes = await this.fetcher(sfUrl);
-        if (!sfRes?.ok) throw new Error("no se pudo leer voyager-gm.sf2");
+        if (!sfRes?.ok) throw new Error("no se pudo leer el banco SF3/SF2");
         const sfBuf = await sfRes.arrayBuffer();
         if (!isRiffSf2(sfBuf)) throw new Error("cabecera SF2 inválida");
         if (this.context !== expectedCtx) return false;

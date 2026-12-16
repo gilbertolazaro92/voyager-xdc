@@ -26,7 +26,7 @@ class Run:
                 for asset in audio_root.rglob('*'):
                     if asset.is_file():
                         rel=asset.relative_to(path.parent).as_posix()
-                        mime='audio/wav' if asset.suffix=='.wav' else 'audio/ogg' if asset.suffix=='.ogg' else 'application/octet-stream'
+                        mime='audio/wav' if asset.suffix=='.wav' else 'audio/mpeg' if asset.suffix=='.mp3' else 'audio/ogg' if asset.suffix=='.ogg' else 'application/octet-stream'
                         local[base+rel]=(asset,mime)
             def reply(route):
                 asset=local.get(route.request.url)

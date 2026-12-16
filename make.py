@@ -445,7 +445,7 @@ def _sha256_file(rel):
 
 
 def load_music_manifest():
-    """Valida los 12 MIDI, el sub-banco SF2 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
+    """Valida los 13 MIDI, el sub-banco SF3 (MIT), spessasynth (Apache-2.0) y hashes SHA-256."""
     path = os.path.join(HERE, MUSIC_MANIFEST_PATH)
     if not os.path.isfile(path):
         raise SystemExit("falta el manifiesto de música: " + MUSIC_MANIFEST_PATH)

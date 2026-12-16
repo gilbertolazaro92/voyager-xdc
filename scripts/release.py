@@ -15,7 +15,7 @@ ROOT_FILES = [
     "art.py", "font.py", "font_extra.py", "make.py", "template.html",
 ]
 SOURCE_DIRS = ["src", "docs", "test", "scripts", "assets", "art", ".github"]
-ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".md", ".txt", ".html", ".toml", ".png", ".json", ".wav", ".ogg", ".mid", ".sf2", ".zip", ".yml", ".yaml", ".ttf", ".otf"}
+ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".md", ".txt", ".html", ".toml", ".png", ".json", ".wav", ".ogg", ".mp3", ".mid", ".sf2", ".sf3", ".zip", ".yml", ".yaml", ".ttf", ".otf"}
 ALLOWED_FILENAMES = {"LICENSE"}
 
 
@@ -51,7 +51,7 @@ def release(dest: Path) -> None:
         assert "voyager/docs/ROADMAP.md" in names
         assert "voyager/assets/audio/manifest.json" in names
         assert "voyager/assets/audio/music-manifest.json" in names
-        assert "voyager/assets/audio/runtime/music/voyager-gm.sf2" in names
+        assert "voyager/assets/audio/runtime/music/voyager-gm.sf3" in names
         assert "voyager/assets/audio/runtime/music/intro.mid" in names
         assert "voyager/assets/audio/vendor/spessasynth/LICENSE" in names
         assert not ({"voyager/index.html", "voyager/icon.png", "voyager/voyager.xdc"} & names)

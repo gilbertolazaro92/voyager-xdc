@@ -1,15 +1,15 @@
 {
   "version": 1,
   "soundfont": {
-    "path": "assets/audio/runtime/music/voyager-gm.sf2",
+    "path": "assets/audio/runtime/music/voyager-gm.sf3",
     "licensePath": "assets/audio/runtime/music/FLUIDR3-LICENSE.txt",
     "license": "MIT",
     "creator": "Frank Wen (FluidR3 GM 3.1-6)",
     "sourceRepo": "https://github.com/mineevgleb/data",
     "sourceFile": "FluidR3_GM.sf3",
     "sourceSha256": "9ab144686de1ac2e731fe3a385cdcf22f81d910862188168c51cc082d087e542",
-    "outputSha256": "d352e6f18ea63216629ee13597c7c600e7e010e96d61bd983c2828ab740d293b",
-    "bytes": 8340746,
+    "outputSha256": "23c649d5205032dcd884664708693c1c68b5022c1dd2b2914345541242fd8d26",
+    "bytes": 1238430,
     "sampleCount": 65,
     "presets": [
       {
@@ -63,7 +63,10 @@
         "name": "Taiko Drum"
       }
     ],
-    "processing": "Recortado a los 10 presets y teclas usadas por los 12 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano y empaquetadas como SF2 sin compresión."
+    "processing": "Recortado a los 10 presets y teclas usadas por los 12 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano y empaquetadas como SF2 sin compresión.",
+    "sf2Path": "assets/audio/runtime/music/voyager-gm.sf2",
+    "sf2OutputSha256": "d352e6f18ea63216629ee13597c7c600e7e010e96d61bd983c2828ab740d293b",
+    "format": "sf3"
   },
   "engine": {
     "name": "spessasynth_lib",

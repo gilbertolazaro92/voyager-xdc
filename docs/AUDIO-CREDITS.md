@@ -84,7 +84,14 @@ Séptimo lote integrado en la rama de trabajo (**146 recursos**: **120 de 120 cu
 
 - Autor/licencia: Frank Wen (`fluid-soundfont-gm 3.1-6`, Debian), **MIT** (`Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>`).
 - Origen utilizado para recorte reproducible (`scripts/trim_soundfont.mjs`): `FluidR3_GM.sf3` de [mineevgleb/data](https://github.com/mineevgleb/data) (SHA-256 `9ab144686de1ac2e731fe3a385cdcf22f81d910862188168c51cc082d087e542`), acompañado de `assets/audio/runtime/music/FLUIDR3-LICENSE.txt` verbatim.
-- Artefacto empaquetado: `assets/audio/runtime/music/voyager-gm.sf2` (`8.340.746` bytes / `7,95 MiB`), recortado a los **10 presets** y teclas usadas por las 12 piezas MIDI (`9` Glockenspiel, `12` Marimba, `43` Contrabass, `48` Strings, `73` Flute, `89` Warm Pad, `92` Bowed Glass, `98` Crystal, `115` Woodblock, `116` Taiko Drum), con las 65 muestras Ogg Vorbis decodificadas a PCM16 plano (delta máx. `0` frames) para evitar el bug SF3 de Chromium en `AudioWorklet`. Hashes y lista de presets en `assets/audio/music-manifest.json`.
+- Artefacto empaquetado: `assets/audio/runtime/music/voyager-gm.sf3` (`1.238.430` bytes / `1,18 MiB`), recortado a los **10 presets** y teclas usadas por las 13 piezas MIDI (`9` Glockenspiel, `12` Marimba, `43` Contrabass, `48` Strings, `73` Flute, `89` Warm Pad, `92` Bowed Glass, `98` Crystal, `115` Woodblock, `116` Taiko Drum) mediante `scripts/trim_soundfont.mjs` y recomprimido a **SF3 Ogg Vorbis** (`q=0.45`, `ifil=3.0`, `sampleType |= 0x10`) por `scripts/compress_sf3.py` (−85,2 % frente al SF2 PCM16 de `8.340.746` bytes). Las 65 muestras se decodifican dentro del `AudioWorklet` mediante el `stb_vorbis` WASM integrado en `spessasynth_processor.min.js` (sin depender del decodificador OGG del WebView en iOS). Hashes y lista de presets en `assets/audio/music-manifest.json`.
+
+### Compresión universal de recursos runtime (novena ronda)
+
+- Para compatibilidad total en iOS (incluido WKWebView), Android WebView y escritorio sin perder duración ni bucle:
+  - `effects` y `tones` (`141` clips): **MP3 mono** (`MPEG_LAYER_III`, `compression_level=0.5`, frecuencia original 44,1/48 kHz, techo pico pre-codificación `0.82` con re-atenuación automática si supera `0.94`), conservando `.wav` PCM16 cuando es más pequeño (`uiTick.wav` y `jetOff.wav`, `928 B` cada uno frente a `1.252 B` en MP3).
+  - `beds` (`5` bucles continuos): **MP3 mono** (`q=0.5`, cabeceras `Xing`/`Info` + `LAME` gapless verificadas en las 5 pistas; `209.672` B en total).
+  - Resultado total de `assets/audio/runtime/{effects,tones,beds}`: **`659.528` bytes** (frente a `3.385.552` bytes sin comprimir, −80,5 %), `voyager.xdc` **`2.888.292` bytes (`2,75 MiB`)** (frente a `12.012.448` bytes / `11,46 MiB`, −76,0 %).
 
 ### spessasynth_lib (síntesis MIDI/SF2 en navegador)
 
