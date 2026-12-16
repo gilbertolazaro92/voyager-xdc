@@ -18,31 +18,29 @@ Mantener el juego jugable offline en Webxdc, conservar generación, controles, p
 
 ## Fase B · Reemplazo de efectos y camas
 
-**Estado:** parcial.
+**Estado:** efectos y camas empaquetados (103/103); faltan los 51 tonos directos y pruebas en navegador/móvil.
 
-### Hecho en el lote inicial
-- Cargador offline y empaquetado de recursos con fallback a síntesis.
-- 17 de los 100 cues nombrados tienen muestra única CC0; tres camas continuas tienen loops CC0.
-- Manifiesto, hashes, fuentes y procedimiento de conversión documentados.
+### Hecho en los lotes B1–B4
+- Cargador offline y empaquetado de recursos con fallback a síntesis (`src/core/audio.js`, `make.py`).
+- **100 de 100 cues nombrados** y **3 de 3 camas continuas** tienen muestra única licenciada en mono (`102` CC0 1.0 + `1` CC-BY 4.0 `windPass`, `2.311.670` bytes en runtime, `clip=0`).
+- Manifiesto, hashes SHA-256, fuentes ZIP y procedimiento reproducible (`scripts/prepare_audio.py`) documentados en `docs/AUDIO-CREDITS.md`.
 
 ### Pendiente
-1. Auditar cada efecto restante y asignar clip distinto por ID cuando haya una fuente adecuada.
-2. Mantener provisionalmente sintetizados los IDs para los que no se encuentre fuente licenciada y apropiada; no forzar reemplazos.
-3. Resolver los 51 puntos de tono directo por función/contexto; pueden compartir clip cuando los eventos sean equivalentes, con clips específicos para herramientas, combate y navegación.
-4. Revisar clipping, loudness relativo, duraciones, variación, panorama, mezcla y transiciones sin alterar disparadores ni niveles de juego sin prueba.
-5. Probar el audio local dentro de Webxdc real, incluida carga en frío, offline, pausa, silencio, pérdida de foco y error de decodificación.
+1. Resolver los 51 puntos de tono directo (`audio.tone(...)`) por función/contexto; pueden compartir clip cuando los eventos sean equivalentes, con clips específicos para herramientas, combate y navegación.
+2. Escucha física en altavoces/móviles para afinar niveles, duraciones y transiciones de los nuevos clips de clima, viento, alas e interfaz sin alterar disparadores.
+3. Probar el audio local dentro de Webxdc real, incluida carga en frío, offline, pausa, silencio, pérdida de foco y error de decodificación.
 
-**Criterio de salida:** cada asset empaquetado tiene origen/autor/licencia, hash y transformación; IDs cubiertos están listados; huecos se mantienen sintetizados; build y pruebas pasan; validación web y en dispositivos objetivo se documenta sin exagerar resultados.
+**Criterio de salida:** cada asset empaquetado tiene origen/autor/licencia, hash y transformación; IDs cubiertos están listados; build y pruebas pasan; validación web y en dispositivos objetivo se documenta sin exagerar resultados.
 
 ## Fase C · Música MIDI y banco GM
 
-**Estado:** pendiente de implementación.
+**Estado:** prototipo offline integrado; falta validación real en navegador/Delta Chat y escucha física.
 
-- Seleccionar 12 archivos MIDI CC0 o CC-BY: diez biomas, cueva y presentación, cada uno acorde con la paleta actual.
-- Seleccionar y verificar un SF2 General MIDI de carácter clásico; revisar autoría de samples derivados y texto de licencia del archivo concreto.
-- Integrar un sintetizador MIDI local en tiempo real compatible con Web Audio/Webxdc. Registrar también licencia, NOTICE y dependencias del propio código del motor.
-- Conservar loop por contexto, fundidos cruzados de tres segundos, bus de Música, volumen, pausa y cues que ya se sincronizan con la presentación.
-- Medir memoria, arranque, decodificación, CPU y cortes en Webxdc/Android; el comportamiento fallback se decide tras esas mediciones.
+- 12 archivos MIDI generados de forma determinista (`scripts/generate_midis.mjs`: diez biomas, cueva y *Espacio profundo*, `7.157` bytes).
+- Sub-banco SF2 PCM16 recortado de `FluidR3 GM` MIT (`voyager-gm.sf2`, 10 presets / 65 muestras, `7,95 MiB`, `scripts/trim_soundfont.mjs`).
+- Motor `spessasynth_lib@4.4.13` (`Apache-2.0`) integrado en `src/game/midi_music.js` con respaldo automático a la síntesis Web Audio procedural y ganancias recalibradas (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`).
+- Conserva loop por contexto, fundido cruzado de tres segundos, bus de Música, volumen, pausa y sincronía con la presentación (`test/midi_music.mjs`).
+- **Pendiente:** probar `AudioWorklet`, memoria, arranque, CPU, posibles cortes al cambiar de bioma y el posible desfase de reloj de `spessasynth_lib` #39 en Chromium/Delta Chat Android, y confirmar si se conserva definitivamente el respaldo procedural.
 
 **Criterio de salida:** 12 MIDI reproducibles offline con el banco local, sin Web MIDI ni endpoints; licencias/atribuciones completas; bucles y cambios de bioma válidos; compatibilidad/rendimiento informados y suite de audio ejecutada en un Webxdc objetivo.
 

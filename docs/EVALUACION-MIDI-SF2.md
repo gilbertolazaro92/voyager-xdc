@@ -59,6 +59,12 @@ En la cuarta ronda se amplió `assets/audio/manifest.json` de **48 a 86 recursos
 
 ---
 
+## 1d. Cobertura total de cues/camas y mezcla a mono (Fase B, 103 archivos)
+
+En la quinta ronda se amplió `assets/audio/manifest.json` de **86 a 103 recursos** distintos (**100/100 cues nombrados + 3/3 camas continuas**; `102` CC0-1.0 + `1` CC-BY-4.0 `windPass`) y se añadió conversión automática a **mono** para los efectos puntuales en `scripts/prepare_audio.py` (el paneo estéreo se conserva intacto mediante `StereoPannerNode`). Resultado: **+17 recursos nuevos y `-448.932` bytes (-16,3 %)**, bajando el runtime SFX/beds de `2.760.602` a **`2.311.670` bytes** (`clip=0`, `non_mono=[]`, `dups=[]`, 18/18 cues de precipitación con `dur < 230 ms` y `lo < 0,08`, y `windPass` con `dur=1850 ms`, `wlo=0,0478` y bordes `edge3k=(0,102, 0,101)`). Fuentes incorporadas: `free-sfx-weather-cc0.zip` (5 CC0 de `Robj1925/free-sfx-library`), `ice-spells.zip` (2 CC0 de `bart`/OpenGameArt) y `quiet-lattice-weather.zip` (9 CC0 de Fantozzi y Corsica_S + 1 CC-BY 4.0 `wind_loop.ogg` de JC Sounds, atribución obligatoria en `docs/AUDIO-CREDITS.md`).
+
+---
+
 ## 2. Restricción de distribución en Delta Chat / chatmail
 
 - El límite duro de envío/recepción de `.xdc` se eliminó en `chatmail/core` (PRs #5268 y #5058), pero los relays **chatmail** aplican por defecto un límite de mensaje de **30 MiB en base64 ≈ 20 MiB binarios** ([foro Delta Chat](https://support.delta.chat/t/webxdc-how-big-is-too-big-20mb/5545)).
@@ -104,7 +110,7 @@ Datos consultados en `registry.npmjs.org` y repositorios upstream (16 de diciemb
 - **Sub-banco SF2 recortado (`scripts/trim_soundfont.mjs`):** `assets/audio/runtime/music/voyager-gm.sf2` = **`8.340.746` bytes (`7,95 MiB`)**, **10 presets / 65 muestras PCM16** (delta máx. `0` frames tras decodificar `FluidR3_GM.sf3` MIT SHA-256 `9ab14468...`). Cero muestras comprimidas, cero muestras silenciosas.
 - **Motor vendoreado sin deps runtime en npm:** `assets/audio/vendor/spessasynth/spessasynth_client.min.js` (`539,2 KB`, ESM tree-shaken `{ WorkletSynthesizer, Sequencer }`) + `spessasynth_processor.min.js` (`797 KB`) + `LICENSE` (Apache-2.0) + `NOTICE.txt`.
 - **Integración con respaldo automático (`src/game/midi_music.js`):** un solo `WorkletSynthesizer` compartido por `AudioBus` (~8 MB SF2 en RAM); hooks opcionales en `BiomeMusic` (`fade-out 1,5 s → cambio → fade-in 1,5 s` = `3 s`) e `IntroMusic`. Sin `AudioWorklet`, ante fallo de `addModule`/SF2 o si falla un `.mid`, cae de forma transparente a la síntesis procedural existente.
-- **Tamaño total de `voyager.xdc`:** **`10.808,8 KB` (`10,56 MiB`)** — ~53 % del límite práctico de ~20 MiB de relays chatmail (incluyendo juego, 86 SFX/beds, 12 MIDI, SF2, `spessasynth` y licencias).
+- **Tamaño total de `voyager.xdc`:** **`10.783,5 KB` (`10,53 MiB`)** — ~53 % del límite práctico de ~20 MiB de relays chatmail (incluyendo juego, 103 SFX/beds en mono, 12 MIDI, SF2, `spessasynth` y licencias).
 - **Prueba de render offline en Node.js (`SpessaSynthProcessor`, 44,1 kHz, efectos activos) y calibración de ganancia:** las 12 piezas (6 s c/u = 72 s de audio) se sintetizaron en `2,4 s` (~30× tiempo real) con RMS `0,0138–0,0231` en biomas, `0,0081` en `CAVE` y `0,0458` (`peak=0,1978`) en `INTRO`, sin errores ni clipping. Al comparar contra la síntesis procedural de referencia (`performIntro` 0–6 s: `rms=0,0712`, 32 s completo: `rms=0,0662`, `peak=0,2627`), la razón `0,0712 / 0,0458 = 1,55` llevó a ajustar `INTRO_MIDI_GAIN = 1.55` y `BIOME_MIDI_GAIN = 1.05` (antes `0,82` y `0,72`).
 
 **Pendiente antes de dar por cerrada la Fase C:**

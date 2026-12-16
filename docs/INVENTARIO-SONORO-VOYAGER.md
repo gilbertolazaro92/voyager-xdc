@@ -4,9 +4,9 @@
 
 Este inventario parte de la base de VOYAGER 1.7.57 y refleja el estado de trabajo del reemplazo sonoro. El juego no transmite audio ni depende de recursos de Internet: los archivos asignados se empaquetan con el Webxdc.
 
-El banco del código define **100 efectos breves con nombre**. Cuarenta y cinco ya tienen clips locales CC0 asignados en `assets/audio/runtime/effects/` (normalizados hacia el RMS activo de `synthFoley` y recortados de silencios); los 55 restantes (precipitación/clima fino, viento puntual, alas y señales tonales de interfaz) siguen con la síntesis Web Audio original hasta que haya fuentes adecuadas. El código conserva síntesis y caché como respaldo al cargar una muestra.
+El banco del código define **100 efectos breves con nombre**. Los **100 de 100** ya tienen clips locales licenciados y en **mono** asignados en `assets/audio/runtime/effects/` (`99` CC0 1.0 + `1` CC-BY 4.0 en `windPass` con atribución en `docs/AUDIO-CREDITS.md`, normalizados hacia el RMS activo de `synthFoley` y recortados de silencios). El código conserva síntesis y caché como respaldo si falla la carga de una muestra.
 
-Hay **3 fuentes continuas (beds)** —turbina, jetpack y habitación/cabina— con loops locales CC0 asignados en `assets/audio/runtime/beds/` y respuesta/fundidos controlados por el audio actual.
+Hay **3 fuentes continuas (beds)** —turbina, jetpack y habitación/cabina— con loops locales CC0 en mono asignados en `assets/audio/runtime/beds/` y respuesta/fundidos controlados por el audio actual.
 
 La música ya dispone de un prototipo offline de Fase C: 12 archivos MIDI (`assets/audio/runtime/music/*.mid`: diez biomas, cueva y *Espacio profundo*) generados por `scripts/generate_midis.mjs`, un sub-banco SF2 PCM16 recortado de `FluidR3 GM` (MIT, 10 presets/65 muestras, `7,95 MiB`) y el motor `spessasynth_lib` (`Apache-2.0`) integrados en `src/game/midi_music.js`. Cuando no hay `AudioWorklet` o falla la carga local, `src/game/biome_music.js` y `src/game/intro_score.js` conservan automáticamente la síntesis Web Audio procedural original como respaldo.
 - **51 puntos de llamada a tonos simples** (`audio.tone(...)`) en 12 módulos: pitidos y notas cortas de interfaz, herramienta, combate, navegación y objetos. Son osciladores de formas de onda `sine`, `triangle`, `square` o `sawtooth`, no archivos de audio.

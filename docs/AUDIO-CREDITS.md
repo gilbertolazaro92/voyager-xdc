@@ -2,7 +2,7 @@
 
 ## Estado
 
-Tercer lote de la Fase B integrado en la rama de trabajo (**86 recursos**: 83 efectos de 100 cues nombrados y 3 camas continuas). Todos los recursos actualmente seleccionados son CC0 1.0; no hay material CC-BY en este lote. El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, además del manifiesto de correspondencias y parámetros de procesado en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. El XDC lleva solo los clips runtime seleccionados, el manifiesto, la procedencia y este documento de créditos.
+Cuarto lote de la Fase B integrado en la rama de trabajo (**103 recursos**: **100 de 100 cues nombrados** y **3 de 3 camas continuas**). **102** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`100/100`) se exportan en **mono** WAV PCM16 (el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
 
 ## Kenney — Impact Sounds
 
@@ -36,6 +36,19 @@ Tercer lote de la Fase B integrado en la rama de trabajo (**86 recursos**: 83 ef
   - `rain-loop.ogg` (Kresiek The Furry, [amb-rain-loop-2](https://opengameart.org/content/amb-rain-loop-2), CC0 1.0) → `rainBeads` (segmento desde `1200 ms`, `110 ms`, pasa-altos suave `420 Hz`, fundidos `8/28 ms`, `lo=0,0468`).
   - `fishing-splash.ogg` (rubberduck, [40-cc0-water-splash-slime-sfx](https://opengameart.org/content/40-cc0-water-splash-slime-sfx), CC0 1.0) → `rainSplash` (`trim`, `maxMs=120 ms`, fundidos `4/25 ms`, `lo=0,0150`).
 
+## Precipitación, hielo y viento (cuarto lote: CC0 1.0 + 1 CC-BY 4.0)
+
+- **`assets/audio/source/free-sfx-weather-cc0.zip`** (SHA-256 `88b587ed6749c8c048f9dfd6251f453ebd6b4920b05743542ff4f49c73c4d083`, subconjunto curado de [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library), incluye `SOURCE.txt` y licencias verbatim `plinkfx-LICENSE-SOUNDS.txt` y `sfx-kit-LICENSE.txt`, **CC0 1.0**) — 5 seleccionados:
+  - `plinkfx/nature/rain-drop-1.ogg` (Maximilian Feix, `plinkfx`) → `rainPair`.
+  - `plinkfx/world/fire-crackle-1..3.ogg` (Maximilian Feix, `plinkfx`) → `ashFlake`, `ashSplit`, `ashTick` (cortes de `65–80 ms`, pasa-altos `900–950 Hz`).
+  - `sfx-kit/shimmers/shimmer-short-sparkle.wav` (Wyzowl, `sfx-kit`) → `icePearl` (`maxMs=70 ms`, pasa-altos `900 Hz`).
+- **`assets/audio/source/ice-spells.zip`** (SHA-256 `45f02a204fc7cc896a17487080376c521ac2e564fe3da4d24cffa0086f8d6a54`, `bart` en [OpenGameArt — Ice spells](https://opengameart.org/content/ice-spells), vía `sigco3111/assets-audio`, **CC0 1.0**) — 2 seleccionados:
+  - `coldsnap.wav` → `iceGlints` (`maxMs=85 ms`, pasa-altos `900 Hz`).
+  - `ice.wav` → `iceChip` (`startMs=146 ms`, `maxMs=65 ms`, pasa-altos `900 Hz`).
+- **`assets/audio/source/quiet-lattice-weather.zip`** (SHA-256 `a27f8b2f690e07b859c708cd5f9205d0c5f335f5318a445f83009ef8995ea07a`, subconjunto curado de [snowdamiz/quiet-lattice](https://github.com/snowdamiz/quiet-lattice), incluye `CREDITS-EXCERPT.md` verbatim) — 10 seleccionados:
+  - **CC0 1.0 (9):** `step_sand_1..3.ogg` (Fantozzi, vía `qubodup`, [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)) → `sandSkips`, `sandScatter`, `sandTap` (pasa-altos `500 Hz`, `55–95 ms`); `step_sand_4..6.ogg` (mismo autor y licencia) → `dustTouch`, `dustBrush`, `dustSkip` (pasa-altos `1100 Hz`, `55–80 ms`); `step_snow_1..3.ogg` (Corsica_S, vía `qubodup`, [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps)) → `snowFold`, `snowTouch`, `snowPair` (pasa-altos `950 Hz`, `55–85 ms`).
+  - **CC-BY 4.0 (1, atribución obligatoria):** **`windPass`** — derivado de `Weather_Desert Wind.flac` en *JC Sounds - Nature Ambient Pack Vol 1* (`sfx/wind_loop.ogg` en `quiet-lattice`) por **JC Sounds**, [OpenGameArt](https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios realizados en VOYAGER: corte desde `33300 ms` (`maxMs=1850 ms`), mezcla a mono, pasa-altos suave de fase cero `650 Hz`, fundidos `680/680 ms`, normalización RMS→`0,0389` (`peak=0,233`) y exportación WAV PCM16.
+
 ## Música — Fase C (prototipo MIDI/SF2 offline con respaldo procedural)
 
 ### FluidR3 GM (sub-banco SF2 recortado)
@@ -56,4 +69,4 @@ Tercer lote de la Fase B integrado en la rama de trabajo (**86 recursos**: 83 ef
 
 ## Nota de licencia
 
-CC0 no exige atribución; se conservan estos créditos y los ZIP originales para facilitar auditoría y trazabilidad. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` se incluyen dentro de `voyager.xdc`. Los 17 identificadores de efectos aún no cubiertos (`rainPair`, 15 partículas de arena/nieve/ceniza/hielo/polvo y `windPass`) mantienen provisionalmente sus sonidos sintetizados hasta contar con grabaciones licenciadas que encajen acústicamente sin retumbo grave.
+CC0 no exige atribución; se conservan estos créditos y los ZIP originales para auditoría y trazabilidad. Para **`windPass`** (**CC-BY 4.0**), este archivo incluye la atribución obligatoria (autor, título, enlace, licencia y modificaciones) y viaja empaquetado dentro de `voyager.xdc`. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` también se incluyen en `voyager.xdc`. Con este lote quedan cubiertos los **100 de 100 cues nombrados** y las **3 de 3 camas continuas**; solo restan los 51 puntos de tono directo (`audio.tone(...)`) pendientes de decisión/asignación.

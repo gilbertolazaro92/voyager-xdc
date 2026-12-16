@@ -118,6 +118,9 @@ def process(kind: str, key: str, record: dict) -> dict:
     residual_db: float | None = None
 
     if kind == "effects":
+        if record.get("mono", True) and audio.shape[1] > 1:
+            audio = audio.mean(axis=1, keepdims=True).astype(np.float32)
+            notes.append("mezcla a mono")
         start_ms = float(record.get("startMs", 0.0))
         if start_ms > 0:
             off = min(max(0, len(audio) - 1), round(sample_rate * start_ms / 1000))
