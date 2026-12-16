@@ -87,6 +87,18 @@ def crossfade_loop(data: np.ndarray, frames: int) -> np.ndarray:
     return np.concatenate((data[frames:-frames], seam), axis=0)
 
 
+def highpass(audio: np.ndarray, sample_rate: int, cutoff_hz: float) -> np.ndarray:
+    """Pasa-altos suave de fase cero en el dominio de la frecuencia para quitar retumbo grave."""
+    if cutoff_hz <= 0 or len(audio) < 8:
+        return audio
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / sample_rate)
+    t0 = cutoff_hz * 0.7
+    gain = np.clip((freqs - t0) / max(cutoff_hz - t0, 1.0), 0.0, 1.0)
+    gain = 0.5 - 0.5 * np.cos(np.pi * gain)
+    spec = np.fft.rfft(audio, axis=0) * gain[:, None]
+    return np.fft.irfft(spec, n=len(audio), axis=0).astype(np.float32)
+
+
 def process(kind: str, key: str, record: dict) -> dict:
     zip_path = ROOT / record["archive"]
     if not zip_path.is_file():
@@ -106,13 +118,12 @@ def process(kind: str, key: str, record: dict) -> dict:
     residual_db: float | None = None
 
     if kind == "effects":
-        max_ms = record.get("maxMs")
-        if max_ms is not None:
-            cap = max(1, round(sample_rate * float(max_ms) / 1000))
-            if cap < len(audio):
-                trimmed_trail_ms += round((len(audio) - cap) * 1000 / sample_rate, 1)
-                audio = audio[:cap]
-                notes.append(f"duración limitada a {max_ms} ms")
+        start_ms = float(record.get("startMs", 0.0))
+        if start_ms > 0:
+            off = min(max(0, len(audio) - 1), round(sample_rate * start_ms / 1000))
+            trimmed_lead_ms += round(off * 1000 / sample_rate, 1)
+            audio = audio[off:]
+            notes.append(f"inicio en {start_ms:g} ms")
         if record.get("trim", False):
             s, e = active_bounds(audio)
             lead_pad = round(sample_rate * 2 / 1000)
@@ -120,10 +131,21 @@ def process(kind: str, key: str, record: dict) -> dict:
             new_s = max(0, s - lead_pad)
             new_e = min(len(audio), e + trail_pad)
             if new_s > 0 or new_e < len(audio):
-                trimmed_lead_ms = round(new_s * 1000 / sample_rate, 1)
+                trimmed_lead_ms += round(new_s * 1000 / sample_rate, 1)
                 trimmed_trail_ms += round((len(audio) - new_e) * 1000 / sample_rate, 1)
                 audio = audio[new_s:new_e]
                 notes.append(f"recorte de silencios (-{trimmed_lead_ms:.1f} ms inicio, -{trimmed_trail_ms:.1f} ms final)")
+        max_ms = record.get("maxMs")
+        if max_ms is not None:
+            cap = max(1, round(sample_rate * float(max_ms) / 1000))
+            if cap < len(audio):
+                trimmed_trail_ms += round((len(audio) - cap) * 1000 / sample_rate, 1)
+                audio = audio[:cap]
+                notes.append(f"duración limitada a {max_ms} ms")
+        hp_hz = float(record.get("highpassHz", 0.0))
+        if hp_hz > 0:
+            audio = highpass(audio, sample_rate, hp_hz)
+            notes.append(f"pasa-altos suave {hp_hz:g} Hz")
         fade_in_ms = float(record.get("fadeInMs", 2.0 if trimmed_lead_ms > 0 else 0.0))
         fade_out_ms = float(record.get("fadeOutMs", 12.0 if trimmed_trail_ms > 0 or max_ms is not None else 4.0))
         if fade_in_ms > 0 or fade_out_ms > 0:
@@ -194,7 +216,7 @@ def process(kind: str, key: str, record: dict) -> dict:
         "achieved_active_rms": final_metrics["active_rms"] if kind == "effects" else final_metrics["rms"],
         "residual_db": residual_db,
         "peak": final_metrics["peak"],
-        "trimmed_lead_ms": trimmed_lead_ms,
+        "trimmed_lead_ms": round(trimmed_lead_ms, 1),
         "trimmed_trail_ms": round(trimmed_trail_ms, 1),
         "soft_limited_pct": soft_limited_pct,
         "processing": "; ".join(notes),

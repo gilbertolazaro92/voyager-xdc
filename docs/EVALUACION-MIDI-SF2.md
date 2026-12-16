@@ -53,6 +53,12 @@ En la segunda ronda se amplió `assets/audio/manifest.json` de **20 a 48 recurso
 
 ---
 
+## 1c. Ampliación con packs CC0 adicionales y lluvia real (Fase B, 86 archivos CC0)
+
+En la cuarta ronda se amplió `assets/audio/manifest.json` de **48 a 86 recursos** distintos (**83 de 100 cues nombrados + 3 camas continuas**; `2.760.602` bytes en runtime, `clip=0` en los 86/86) incorporando cuatro fuentes CC0-1.0 verificadas con `License.txt` / `SHA256SUMS.txt` verbatim: `kenney-digital-audio.zip` (11), `kenney-interface-sounds.zip` (21), `kenney-rpg-audio.zip` (4, incl. `bookFlip3.ogg` → `pageTurn`, `metalLatch.ogg` → `returnLatch`, `cloth2`/`cloth3` → `wingsUp`/`wingsRest`) y `openmmo-cc0-fishing-weather.zip` (2: `rain-loop.ogg` → `rainBeads` con corte `[1200, 1310]` ms y pasa-altos suave `420 Hz`, `lo=0,0468`; `fishing-splash.ogg` → `rainSplash`, `lo=0,0150`). `scripts/prepare_audio.py` ahora admite `startMs` y `highpassHz`, y aplica `trim` antes de `maxMs` (evitando truncar ataques tras silencios iniciales, como en `jump` y `pursuitServo`). Solo **17 cues** delicados (`rainPair`, 15 partículas de arena/nieve/ceniza/hielo/polvo y `windPass`) permanecen sintetizados porque no se hallaron grabaciones CC0/CC-BY equivalentes en hosts alcanzables.
+
+---
+
 ## 2. Restricción de distribución en Delta Chat / chatmail
 
 - El límite duro de envío/recepción de `.xdc` se eliminó en `chatmail/core` (PRs #5268 y #5058), pero los relays **chatmail** aplican por defecto un límite de mensaje de **30 MiB en base64 ≈ 20 MiB binarios** ([foro Delta Chat](https://support.delta.chat/t/webxdc-how-big-is-too-big-20mb/5545)).
@@ -98,10 +104,10 @@ Datos consultados en `registry.npmjs.org` y repositorios upstream (16 de diciemb
 - **Sub-banco SF2 recortado (`scripts/trim_soundfont.mjs`):** `assets/audio/runtime/music/voyager-gm.sf2` = **`8.340.746` bytes (`7,95 MiB`)**, **10 presets / 65 muestras PCM16** (delta máx. `0` frames tras decodificar `FluidR3_GM.sf3` MIT SHA-256 `9ab14468...`). Cero muestras comprimidas, cero muestras silenciosas.
 - **Motor vendoreado sin deps runtime en npm:** `assets/audio/vendor/spessasynth/spessasynth_client.min.js` (`539,2 KB`, ESM tree-shaken `{ WorkletSynthesizer, Sequencer }`) + `spessasynth_processor.min.js` (`797 KB`) + `LICENSE` (Apache-2.0) + `NOTICE.txt`.
 - **Integración con respaldo automático (`src/game/midi_music.js`):** un solo `WorkletSynthesizer` compartido por `AudioBus` (~8 MB SF2 en RAM); hooks opcionales en `BiomeMusic` (`fade-out 1,5 s → cambio → fade-in 1,5 s` = `3 s`) e `IntroMusic`. Sin `AudioWorklet`, ante fallo de `addModule`/SF2 o si falla un `.mid`, cae de forma transparente a la síntesis procedural existente.
-- **Tamaño total de `voyager.xdc`:** **`10.183,4 KB` (`9,94 MiB`)** — menos del **50 %** del límite práctico de ~20 MiB de relays chatmail (incluyendo juego, 48 SFX/beds, 12 MIDI, SF2, `spessasynth` y licencias).
-- **Prueba de render offline en Node.js (`SpessaSynthProcessor`, 44,1 kHz, efectos activos):** las 12 piezas (6 s c/u = 72 s de audio) se sintetizaron en `2,4 s` (~30× tiempo real) con RMS `0,0138–0,0231` en biomas, `0,0081` en `CAVE` y `0,0458` (`peak=0,1978`) en `INTRO`, sin errores ni clipping.
+- **Tamaño total de `voyager.xdc`:** **`10.808,8 KB` (`10,56 MiB`)** — ~53 % del límite práctico de ~20 MiB de relays chatmail (incluyendo juego, 86 SFX/beds, 12 MIDI, SF2, `spessasynth` y licencias).
+- **Prueba de render offline en Node.js (`SpessaSynthProcessor`, 44,1 kHz, efectos activos) y calibración de ganancia:** las 12 piezas (6 s c/u = 72 s de audio) se sintetizaron en `2,4 s` (~30× tiempo real) con RMS `0,0138–0,0231` en biomas, `0,0081` en `CAVE` y `0,0458` (`peak=0,1978`) en `INTRO`, sin errores ni clipping. Al comparar contra la síntesis procedural de referencia (`performIntro` 0–6 s: `rms=0,0712`, 32 s completo: `rms=0,0662`, `peak=0,2627`), la razón `0,0712 / 0,0458 = 1,55` llevó a ajustar `INTRO_MIDI_GAIN = 1.55` y `BIOME_MIDI_GAIN = 1.05` (antes `0,82` y `0,72`).
 
 **Pendiente antes de dar por cerrada la Fase C:**
-1. Probar en navegador real / Delta Chat móvil la carga de `import(clientPath)`, `audioWorklet.addModule(processorPath)`, RAM real, posibles cortes al cambiar de bioma y escucha comparativa de niveles (`BIOME_MIDI_GAIN = 0.72`, `INTRO_MIDI_GAIN = 0.82`).
+1. Probar en navegador real / Delta Chat móvil la carga de `import(clientPath)`, `audioWorklet.addModule(processorPath)`, RAM real, posibles cortes al cambiar de bioma y escucha comparativa de niveles (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`).
 2. Vigilar en Chromium el posible desfase de reloj de `WorkletSynthesizer` documentado en `spessasynth_lib` #39 durante la reproducción de `intro.mid` (el manejador lee `seq.currentHighResolutionTime`).
 3. Confirmar si se mantiene indefinidamente el respaldo procedural o se define una alternativa ligera tras medir dispositivos objetivo.

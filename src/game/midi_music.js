@@ -3,8 +3,8 @@
  * si no hay AudioWorklet, manifiesto o algún archivo falla, devuelve false y
  * BiomeMusic / IntroMusic continúan con la síntesis procedural como respaldo. */
 
-const BIOME_MIDI_GAIN = 0.72;
-const INTRO_MIDI_GAIN = 0.82;
+const BIOME_MIDI_GAIN = 1.05;
+const INTRO_MIDI_GAIN = 1.55;
 const engines = new WeakMap();
 
 function resolveUrl(rel) {

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Segundo lote de la Fase B integrado en la rama de trabajo (**48 recursos**: 45 efectos de 100 cues nombrados y 3 camas continuas). Todos los recursos actualmente seleccionados son CC0 1.0; no hay material CC-BY en este lote. El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, además del manifiesto de correspondencias y parámetros de procesado en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. El XDC lleva solo los clips runtime seleccionados, el manifiesto, la procedencia y este documento de créditos.
+Tercer lote de la Fase B integrado en la rama de trabajo (**86 recursos**: 83 efectos de 100 cues nombrados y 3 camas continuas). Todos los recursos actualmente seleccionados son CC0 1.0; no hay material CC-BY en este lote. El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, además del manifiesto de correspondencias y parámetros de procesado en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. El XDC lleva solo los clips runtime seleccionados, el manifiesto, la procedencia y este documento de créditos.
 
 ## Kenney — Impact Sounds
 
@@ -19,6 +19,22 @@ Segundo lote de la Fase B integrado en la rama de trabajo (**48 recursos**: 45 e
 - Archivo original conservado: `assets/audio/source/kenney-sci-fi-sounds.zip` (incluye `License.txt`).
 - Archivos seleccionados (22): `doorOpen_000.ogg` → `hatchOpen`; `doorClose_000.ogg` → `hatchSeal`; `doorOpen_002.ogg` → `rampMove`; `doorClose_002.ogg` → `unfold`; `laserRetro_000.ogg` → `acRay`; `laserLarge_000.ogg` → `acSeeker`; `laserSmall_000.ogg` → `acIncoming`; `explosionCrunch_000.ogg` → `acImpact`; `forceField_000.ogg` → `shieldHit`; `forceField_001.ogg` → `shieldBreak`; `explosionCrunch_001.ogg` → `robotBurst`; `lowFrequency_explosion_000.ogg` → `reactorBurst`; `lowFrequency_explosion_001.ogg` → `ignition`; `thrusterFire_001.ogg` → `jetOn`; `thrusterFire_000.ogg` → `pressure`; `spaceEngineSmall_000.ogg` → `kitMotor`; `impactMetal_000.ogg` → `dock`; `impactMetal_001.ogg` → `orePress`; `impactMetal_002.ogg` → `boardClamp`; `engineCircular_000.ogg` → cama `turbine`; `thrusterFire_002.ogg` → cama `jet`; `computerNoise_000.ogg` → cama `room`.
 - Adaptación reproducible (`scripts/prepare_audio.py`): efectos con recorte de silencios al 2 % del pico (límite explícito de duración y fundidos en `ignition` 460 ms, `kitMotor` 520 ms, `pressure` 650 ms y `jetOn` 200 ms), normalización de RMS activo hacia `synthFoley(id)` con techo de pico lineal 0,90 y exportación WAV PCM16. Para las tres camas continuas se preparó un loop OGG Vorbis con crossfade circular de 80 ms, normalización hacia `synthFoley(id)` (techo 0,83 previo a Vorbis y soft-limit suave sobre rodilla de 0,75×techo en `turbine` y `jet` para evitar clipping manteniendo picos inter-muestra controlados). Detalle exacto por archivo en `assets/audio/provenance.json`.
+
+## Kenney — Digital Audio, Interface Sounds y RPG Audio
+
+- Autor/distribuidor: Kenney — https://kenney.nl (CC0 1.0, `License.txt` verbatim conservado dentro de cada ZIP).
+- Archivos originales conservados en `assets/audio/source/` (obtenidos del espejo `sigco3111/assets-audio`):
+  - `kenney-digital-audio.zip` (SHA-256 `c2183bdfe3b3b36a07df799943ecadde5d2b69c02efb6e25841ed031258e2a37`, [Digital Audio](https://kenney.nl/assets/digital-audio)) — 11 seleccionados: `lowThreeTone.ogg` → `gateWake`; `tone1.ogg` → `relayReady`; `phaserUp5.ogg` → `pursuitServo`; `phaseJump1.ogg` → `boardApproach`; `twoTone1.ogg` → `boardTransfer`; `twoTone2.ogg` → `linkPair`; `phaseJump5.ogg` → `jump`; `pepSound2.ogg` → `reserve`; `highDown.ogg` → `dry`; `highUp.ogg` → `habReady`; `threeTone2.ogg` → `siteFound`.
+  - `kenney-interface-sounds.zip` (SHA-256 `937278be0d14917a3a290e7fc78bf4aac136c640d8d9259c1b8f409d8ba012cf`, [Interface Sounds](https://kenney.nl/assets/interface-sounds)) — 21 seleccionados: `select_006.ogg` → `logEntry`; `confirmation_001.ogg` → `passAccept`; `error_005.ogg` → `passReject`; `drop_003.ogg` → `chartStamp`; `confirmation_004.ogg` → `manifestSeal`; `glitch_004.ogg` → `radioCut`; `select_001.ogg` → `portalLatch`; `click_002.ogg` → `jetOff`; `error_004.ogg` → `jetDry`; `switch_006.ogg` → `lampDeploy`; `switch_007.ogg` → `lampFold`; `minimize_007.ogg` → `gearUp`; `maximize_007.ogg` → `gearDown`; `error_006.ogg` → `radarRisk`; `glass_001.ogg` → `radarSafe`; `select_005.ogg` → `toolReady`; `drop_004.ogg` → `send`; `bong_001.ogg` → `receive`; `drop_002.ogg` → `partial`; `back_002.ogg` → `deny`; `toggle_001.ogg` → `switchOn`.
+  - `kenney-rpg-audio.zip` (SHA-256 `4aa23e821281bdeeea8105511e47e08281f37141328b09405fcd512ecdb44786`, [RPG Audio](https://kenney.nl/assets/rpg-audio)) — 4 seleccionados: `bookFlip3.ogg` → `pageTurn`; `metalLatch.ogg` → `returnLatch`; `cloth2.ogg` → `wingsUp`; `cloth3.ogg` → `wingsRest`.
+- Adaptación reproducible (`scripts/prepare_audio.py`): recorte de silencios al 2 % del pico antes de aplicar `maxMs`, fundidos cortos, normalización de RMS activo hacia `synthFoley(id)` (techo de pico lineal 0,90) y WAV PCM16.
+
+## OpenMMO — Clima/lluvia (CC0 1.0)
+
+- Archivo original conservado: `assets/audio/source/openmmo-cc0-fishing-weather.zip` (SHA-256 `20cde494f15931e02424043c8289596fccbc29a173385cc733be6e28eca727e2`, `CC0-1.0.txt`, `CREDITS.md` y `SHA256SUMS.txt` verificados; origen `Julian-adv/OpenMMO@ab07210ab50918893228c9f4099db72aaba02e6a`, espejo `sigco3111/assets-audio`).
+- Archivos seleccionados (2):
+  - `rain-loop.ogg` (Kresiek The Furry, [amb-rain-loop-2](https://opengameart.org/content/amb-rain-loop-2), CC0 1.0) → `rainBeads` (segmento desde `1200 ms`, `110 ms`, pasa-altos suave `420 Hz`, fundidos `8/28 ms`, `lo=0,0468`).
+  - `fishing-splash.ogg` (rubberduck, [40-cc0-water-splash-slime-sfx](https://opengameart.org/content/40-cc0-water-splash-slime-sfx), CC0 1.0) → `rainSplash` (`trim`, `maxMs=120 ms`, fundidos `4/25 ms`, `lo=0,0150`).
 
 ## Música — Fase C (prototipo MIDI/SF2 offline con respaldo procedural)
 
@@ -40,4 +56,4 @@ Segundo lote de la Fase B integrado en la rama de trabajo (**48 recursos**: 45 e
 
 ## Nota de licencia
 
-CC0 no exige atribución; se conservan estos créditos y los ZIP originales para facilitar auditoría y trazabilidad. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` se incluyen dentro de `voyager.xdc`. Los 55 identificadores de efectos aún no cubiertos (precipitación/clima fino, alas, soplo de viento y señales tonales de interfaz) mantienen provisionalmente sus sonidos sintetizados hasta contar con fuentes licenciadas que encajen acústicamente.
+CC0 no exige atribución; se conservan estos créditos y los ZIP originales para facilitar auditoría y trazabilidad. Los textos de licencia MIT de `FluidR3 GM` y Apache-2.0 / `NOTICE` de `spessasynth_lib` se incluyen dentro de `voyager.xdc`. Los 17 identificadores de efectos aún no cubiertos (`rainPair`, 15 partículas de arena/nieve/ceniza/hielo/polvo y `windPass`) mantienen provisionalmente sus sonidos sintetizados hasta contar con grabaciones licenciadas que encajen acústicamente sin retumbo grave.
