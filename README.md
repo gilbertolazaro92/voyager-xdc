@@ -51,6 +51,7 @@ La ruta de salida debe estar fuera del repositorio. El script valida un build lo
 - [Contribuir](docs/CONTRIBUTING.md): flujo de cambios y reglas de calidad.
 - [Decisiones de diseño](docs/DECISIONES.md): restricciones funcionales/visuales y criterios vigentes.
 - [Inventario sonoro](docs/INVENTARIO-SONORO-VOYAGER.md): cues, música, reemplazos y estado.
+- [Evaluación MIDI/SF2 y lote actual](docs/EVALUACION-MIDI-SF2.md): auditoría RMS/silencios y comparativa de motores y bancos GM para Fase C.
 - [Créditos de audio](docs/AUDIO-CREDITS.md): procedencia, licencias y modificaciones de los recursos seleccionados.
 - [Licencia](LICENSE): MIT para el código del proyecto; los recursos de terceros conservan sus propias licencias y excepciones.
 

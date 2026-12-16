@@ -13,7 +13,7 @@ VISITS = ["RC08-LOTE-MIXTO", "D12-UMBRAL", "AC01-ULTIMA-SALVA"]
 
 def place(q, i):
     path = ["ruta/46.json", "vestigios/cupula.json", "alcaudon/contacto.json"][i]
-    v = json.loads((ROOT / "docs" / path).read_text())
+    v = json.loads((ROOT / "test/fixtures" / path).read_text())
     v["version"] = v["createdWith"] = q.r("g.version")
     v.pop("wiki", None)
     if i == 0:

@@ -40,9 +40,11 @@ Consulta `npm run` para la lista exacta vigente. Algunas pruebas crean capturas 
 
 ## Estado comprobado de la migración de audio
 
-En el lote inicial se ejecutaron con éxito `npm run build`, `npm run check`, `npm test`, `unzip -t voyager.xdc` y una revisión de que los 20 recursos del manifiesto aparecen dentro del XDC. Esto verifica estructura, sintaxis, suite headless y empaquetado.
+En la verificación actual se ejecutaron con éxito `make.py`, `npm run check`, `npm test` (incluye `test/sonido.js` y `test/audio_loader.mjs`), `scripts/prepare_audio.py --verify` y `unzip -t voyager.xdc`. El empaquetador y las pruebas comprueban que todos los recursos del manifiesto existen, son válidos, están declarados en `CUES`/`BEDS`, tienen procedencia y créditos y coinciden con sus hashes SHA-256.
 
-La ejecución de `npm run sonido` en ese entorno no arrancó: faltaba el módulo Python `playwright`. Por tanto están pendientes la verificación de `fetch` local/`decodeAudioData` en Webxdc, la escucha comparativa, los niveles, la pausa/retorno a primer plano y las mediciones en dispositivos móviles modestos. Ninguna de esas pruebas se considera aprobada por la prueba ZIP.
+`test/sonido_web.py` ahora extrae todos los archivos del XDC (no solo `index.html`) y añade una comprobación (`--suite assets`) sobre un origen virtual offline (`stable_origin=True` en `test/astillero_web.py`) para verificar que `fetch` local y `decodeAudioData` decodifican sin fallos; también se actualizaron las rutas a `test/fixtures/` en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`.
+
+La ejecución de `npm run sonido` continúa **pendiente** en este entorno porque no está instalado el módulo Python `playwright`. Por tanto siguen pendientes la verificación en navegador real/Webxdc, la escucha comparativa, el ajuste de niveles y las mediciones en dispositivos móviles modestos. Ninguna de esas pruebas se considera aprobada por las pruebas headless ni por el ZIP.
 
 ## Criterios de aceptación antes de una release
 

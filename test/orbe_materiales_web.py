@@ -14,7 +14,7 @@ from vestigios_web import raw
 
 
 def record(name):
-    return json.loads((ROOT/'docs'/(name+'.json')).read_text())
+    return json.loads((ROOT/'test/fixtures'/(name+'.json')).read_text())
 
 
 def balance(q):

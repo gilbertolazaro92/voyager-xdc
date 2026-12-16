@@ -37,10 +37,11 @@ export class AudioBus {
     this.visible = true;
     this.world = false;
     this.cache = new Map();
+    this.assetContext = null;
     this.assetBuffers = new Map();
     this.assetLoads = new Map();
     this.assetFailures = new Set();
-    this.assetsPrimed = false;
+    this.primedContext = null;
     this.voices = new Set();
     this.loops = new Map();
     this.tails = new Set();
@@ -154,34 +155,65 @@ export class AudioBus {
     this.mix = master;
     return master;
   }
+  syncAssetContext() {
+    if (this.assetContext === this.context) return;
+    this.assetContext = this.context;
+    this.assetBuffers.clear();
+    this.assetLoads.clear();
+    this.assetFailures.clear();
+    this.primedContext = null;
+  }
   primeAssets() {
-    if (this.assetsPrimed || !this.context) return;
-    this.assetsPrimed = true;
+    if (!this.context) return;
+    this.syncAssetContext();
+    if (this.primedContext === this.context) return;
+    this.primedContext = this.context;
     for (const id of Object.keys(AUDIO_ASSETS)) this.loadAsset(id);
   }
   loadAsset(id) {
+    this.syncAssetContext();
     const path = AUDIO_ASSETS[id], ctx = this.context;
-    if (!path || !ctx || typeof globalThis.fetch !== "function" || !ctx.decodeAudioData) return null;
+    if (!path || !ctx || typeof globalThis.fetch !== "function" || typeof ctx.decodeAudioData !== "function") return null;
     if (this.assetBuffers.has(id)) return Promise.resolve(this.assetBuffers.get(id));
+    if (this.assetFailures.has(id)) return null;
     if (this.assetLoads.has(id)) return this.assetLoads.get(id);
-    const pending = globalThis.fetch(path)
-      .then((response) => {
-        if (!response.ok) throw new Error(`audio ${id}: HTTP ${response.status}`);
-        return response.arrayBuffer();
-      })
-      .then((bytes) => ctx.decodeAudioData(bytes))
-      .then((buffer) => {
-        if (this.context === ctx) this.assetBuffers.set(id, buffer);
-        return buffer;
-      })
-      .catch(() => {
-        this.assetFailures.add(id);
-        return null; // fuente ausente/incompatible: se conserva la síntesis actual
-      });
+    let pending;
+    try {
+      pending = Promise.resolve(globalThis.fetch(path))
+        .then((response) => {
+          if (!response?.ok) throw new Error(`audio ${id}: HTTP ${response?.status}`);
+          return response.arrayBuffer();
+        })
+        .then((bytes) => ctx.decodeAudioData(bytes))
+        .then((buffer) => {
+          if (!buffer || !(buffer.length > 0) || !(buffer.duration > 0) || !Number.isFinite(buffer.duration)) {
+            throw new Error(`audio ${id}: invalid decoded buffer`);
+          }
+          if (this.context === ctx) {
+            this.assetBuffers.set(id, buffer);
+            this.assetFailures.delete(id);
+            this.assetLoads.delete(id);
+            return buffer;
+          }
+          return null;
+        })
+        .catch(() => {
+          if (this.context === ctx) {
+            this.assetFailures.add(id);
+            this.assetLoads.delete(id);
+          }
+          return null; // fuente ausente/incompatible: se conserva la síntesis actual
+        });
+    } catch {
+      this.assetFailures.add(id);
+      return null;
+    }
     this.assetLoads.set(id, pending);
     return pending;
   }
   buffer(id) {
+    if (!this.context) return null;
+    this.syncAssetContext();
     const external = this.assetBuffers.get(id);
     if (external) return external;
     this.loadAsset(id); // carga local asíncrona; la primera reproducción usa el sintetizador de respaldo
@@ -225,7 +257,7 @@ export class AudioBus {
     this.voices.delete(v);
     this.tails.delete(v);
     if (v.slot && this.loops.get(v.slot) === v) this.loops.delete(v.slot);
-    if (fade && stop && this.context.state === "running") {
+    if (fade && stop && this.context?.state === "running") {
       try {
         const t = this.context.currentTime,
           g = v.g.gain;
@@ -352,6 +384,10 @@ export class AudioBus {
     }
     try {
       const c = this.context, now = c.currentTime, pcm = this.buffer("jet");
+      if (!pcm || !(pcm.duration > 0) || !Number.isFinite(pcm.duration)) {
+        this.stopJet();
+        return;
+      }
       const ignite = !this.jetCommand;
       let run = this.jetRun;
       // Algunos anfitriones entregan los onended tarde al reanudar. No heredar su cola.
@@ -360,6 +396,7 @@ export class AudioBus {
       if (!run) this.jetRun = run = { parts:new Set(), next:now, end:now, offset:0 };
       run.next = Math.max(run.next, now);
       const speed = 0.77 + 0.42 * power, amp = 0.58 * power, span = JET_HOP + JET_FADE;
+      const clip = Math.min(span * speed, pcm.duration);
       // Programación hacia delante muy corta: como máximo 190 ms de audio confirmado.
       while (run.next <= now + JET_AHEAD) {
         const t = run.next, end = t + span, src = c.createBufferSource();
@@ -372,8 +409,8 @@ export class AudioBus {
         gain.linearRampToValueAtTime(amp, t + JET_FADE);
         gain.setValueAtTime(amp, t + JET_HOP);
         gain.linearRampToValueAtTime(0, end);
-        if (run.offset + span * speed >= pcm.duration) run.offset = 0;
-        src.start(t, run.offset, span * speed);
+        if (run.offset < 0 || !Number.isFinite(run.offset) || run.offset + clip >= pcm.duration) run.offset = 0;
+        src.start(t, run.offset, clip);
         run.offset += JET_HOP * speed;
         run.next = t + JET_HOP;
         run.end = end;
@@ -410,14 +447,16 @@ export class AudioBus {
       const externalReady = this.assetBuffers.has(id);
       if (v?.id !== id || (externalReady && !v.externalAsset)) {
         if (v) this.release(slot);
+        const buf = this.buffer(id);
+        if (!buf || !(buf.duration > 0) || !Number.isFinite(buf.duration)) return;
         const src = c.createBufferSource();
-        src.buffer = this.buffer(id);
+        src.buffer = buf;
         src.loop = true;
         v = this.graph(src, 0, pan, "world", 0, soundFamily(id));
         Object.assign(v, { id, slot, externalAsset: externalReady });
         this.loops.set(slot, v);
         src.playbackRate.value = rate;
-        src.start(0, slot === "motorR" ? 0.439 : 0);
+        src.start(0, slot === "motorR" ? (0.439 % buf.duration) : 0);
       }
       // Reutilizar nodos y no acumular automatizaciones idénticas a 60 Hz.
       const amp = Math.round(bound(level, 0, 1) * 160) / 160,

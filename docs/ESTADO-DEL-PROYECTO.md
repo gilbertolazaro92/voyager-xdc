@@ -1,6 +1,6 @@
 # Estado del proyecto VOYAGER
 
-**Corte documental:** 18 de noviembre de 2026.  
+**Corte documental:** 16 de diciembre de 2026.  
 **Versión de referencia del código:** 1.7.57.  
 **Destino:** Webxdc offline, principalmente Delta Chat.  
 **Fase:** proyecto jugable en mantenimiento/evolución; migración de audio en curso y todavía no versionada como release.
@@ -39,18 +39,23 @@ Este lote no ha sido aprobado mediante prueba auditiva de todos sus cues ni prue
 
 ## Verificación registrada
 
-La última pasada automatizada de la base y del primer lote ejecutó correctamente:
+La última pasada automatizada en el entorno de desarrollo (Python 3.11 + `.venv`, Node 22) ejecutó correctamente:
 
 ```sh
-npm run build
+python3 make.py
 npm run check
 npm test
+python3 scripts/prepare_audio.py --verify
 unzip -t voyager.xdc
 ```
 
-El XDC de trabajo incluyó 20 recursos de audio, manifiesto, procedencia y créditos; el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
+El XDC de trabajo incluyó 20 recursos de audio, manifiesto, procedencia y créditos; `make.py` y `test/sonido.js` verifican ahora la correspondencia de IDs, licencias y hashes SHA-256 reales de salida, `test/audio_loader.mjs` cubre la carga asíncrona, fallos, reemplazo de contexto y protección de `bed`/`driveJet`, y el archivo ZIP pasó la comprobación estructural. Esto verifica compilación, sintaxis, suite headless y contenido del paquete, no la calidad del audio en altavoces físicos.
 
-La prueba de navegador `npm run sonido` no pudo arrancar en el entorno de trabajo porque no estaba instalado el módulo Python `playwright`. No se midió rendimiento móvil ni se confirmó la carga/decodificación de las muestras en Delta Chat. Los resultados deben quedar marcados como **pendientes**, no como aprobados.
+También se corrigieron rutas obsoletas a `docs/` (ahora `test/fixtures/`) en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`, y se actualizó `test/sonido_web.py` + `test/astillero_web.py` para extraer y servir los archivos `assets/audio/runtime/` dentro del origen virtual offline.
+
+La prueba de navegador `npm run sonido` sigue **pendiente** en este entorno porque no está instalado el módulo Python `playwright` ni sus navegadores. Tampoco se midió rendimiento móvil ni se confirmó la carga/decodificación de las muestras en Delta Chat.
+
+La auditoría cuantitativa de los 20 clips actuales (desbalance de RMS activo y colas silenciosas) y la evaluación inicial de motores MIDI/SF2 para la Fase C se documentan en [Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md).
 
 ## Riesgos y límites conocidos
 

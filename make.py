@@ -4,6 +4,7 @@
 El empaquetado sigue el contrato del Terminator 2D Engine: un unico HTML con
 el arte inyectado como JSON y el codigo empaquetado, mas manifest.toml e icon.
 """
+import hashlib
 import io
 import json
 import os
@@ -261,6 +262,7 @@ SOURCES = [
 # El modulo de arranque se ejecuta al final, no se registra.
 ENTRY = "src/main.js"
 AUDIO_MANIFEST_PATH = "assets/audio/manifest.json"
+AUDIO_PROVENANCE_PATH = "assets/audio/provenance.json"
 AUDIO_CREDITS_PATH = "docs/AUDIO-CREDITS.md"
 
 IMPORT_RE = re.compile(r'^\s*import\s+(?P<clause>\{[^}]+\})\s+from\s+["\'](?P<spec>[^"\']+)["\'];?\s*$', re.M)
@@ -371,23 +373,64 @@ def check_js(code):
 
 
 def load_audio_manifest():
-    """Valida el manifiesto de audio y devuelve los recursos destinados al runtime."""
+    """Valida el manifiesto, procedencia, hashes y créditos de los recursos de audio."""
     path = os.path.join(HERE, AUDIO_MANIFEST_PATH)
     if not os.path.isfile(path):
         raise SystemExit("falta el manifiesto de audio: " + AUDIO_MANIFEST_PATH)
     with io.open(path, encoding="utf-8") as f:
         manifest = json.load(f)
+    prov_path = os.path.join(HERE, AUDIO_PROVENANCE_PATH)
+    if not os.path.isfile(prov_path):
+        raise SystemExit("falta la procedencia de audio: " + AUDIO_PROVENANCE_PATH)
+    with io.open(prov_path, encoding="utf-8") as f:
+        provenance_list = json.load(f)
+    provenance = {}
+    for entry in provenance_list:
+        ident = entry.get("id")
+        if not ident or ident in provenance:
+            raise SystemExit(f"entrada de procedencia inválida o duplicada: {ident}")
+        provenance[ident] = entry
+    credits_path = os.path.join(HERE, AUDIO_CREDITS_PATH)
+    if not os.path.isfile(credits_path) or os.path.getsize(credits_path) == 0:
+        raise SystemExit("falta o está vacío el archivo de créditos: " + AUDIO_CREDITS_PATH)
     runtime = {}
+    seen_sources = set()
+    seen_paths = set()
     for family in ("effects", "beds"):
         for ident, record in manifest.get(family, {}).items():
+            if not ident or ident in runtime:
+                raise SystemExit(f"id de audio inválido o duplicado: {family}.{ident}")
             rel = record.get("path", "")
             if not rel.startswith("assets/audio/runtime/") or ".." in rel.split("/"):
                 raise SystemExit(f"ruta de audio fuera del runtime: {ident}: {rel}")
-            if rel in runtime.values():
+            if rel in seen_paths:
                 raise SystemExit("ruta de audio duplicada: " + rel)
             if record.get("license") not in ("CC0-1.0", "CC-BY-4.0"):
                 raise SystemExit(f"licencia no permitida: {ident}: {record.get('license')}")
+            source_id = (record.get("archive"), record.get("source"))
+            if not all(source_id) or source_id in seen_sources:
+                raise SystemExit(f"origen de audio inválido o duplicado: {ident}: {source_id}")
+            full = os.path.join(HERE, rel)
+            if not os.path.isfile(full) or os.path.getsize(full) == 0:
+                raise SystemExit(f"falta o está vacío el recurso de audio: {ident}: {rel}")
+            prov = provenance.get(ident)
+            if not prov:
+                raise SystemExit(f"falta procedencia para el recurso de audio: {ident}")
+            if (prov.get("kind") != family or prov.get("path") != rel
+                    or prov.get("license") != record.get("license")
+                    or prov.get("source_archive") != record.get("archive")
+                    or prov.get("source_file") != record.get("source")):
+                raise SystemExit(f"procedencia desfasada para {ident}; regenera provenance.json")
+            with open(full, "rb") as af:
+                digest = hashlib.sha256(af.read()).hexdigest()
+            if prov.get("output_sha256") != digest:
+                raise SystemExit(f"hash SHA-256 inválido para {ident} ({rel})")
+            seen_paths.add(rel)
+            seen_sources.add(source_id)
             runtime[ident] = rel
+    extra = sorted(set(provenance) - set(runtime))
+    if extra:
+        raise SystemExit("procedencia con entradas huérfanas: " + ", ".join(extra))
     return manifest, runtime
 
 
@@ -434,7 +477,7 @@ def build_xdc():
     _, audio_runtime = load_audio_manifest()
     files = [
         "index.html", "icon.png", "manifest.toml", AUDIO_MANIFEST_PATH,
-        "assets/audio/provenance.json", AUDIO_CREDITS_PATH,
+        AUDIO_PROVENANCE_PATH, AUDIO_CREDITS_PATH,
         *sorted(set(audio_runtime.values())),
     ]
     # Fechas y permisos constantes: dos builds con las mismas herramientas son comparables byte a byte.

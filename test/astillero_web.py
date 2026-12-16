@@ -21,6 +21,13 @@ class Run:
         if stable_origin:
             base='https://voyager.invalid/'
             self.url=base+'index.html'; local={self.url:(path,'text/html; charset=utf-8'),base+'webxdc.js':(path.with_name('webxdc.js'),'application/javascript')}
+            audio_root=path.parent/'assets'/'audio'/'runtime'
+            if audio_root.is_dir():
+                for asset in audio_root.rglob('*'):
+                    if asset.is_file():
+                        rel=asset.relative_to(path.parent).as_posix()
+                        mime='audio/wav' if asset.suffix=='.wav' else 'audio/ogg' if asset.suffix=='.ogg' else 'application/octet-stream'
+                        local[base+rel]=(asset,mime)
             def reply(route):
                 asset=local.get(route.request.url)
                 if not asset: return route.abort()

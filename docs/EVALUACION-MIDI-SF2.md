@@ -1,0 +1,90 @@
+# Evaluación técnica de audio: lote actual (Fase B) y música MIDI/SF2 (Fase C)
+
+**Fecha:** 16 de diciembre de 2026  
+**Base evaluada:** VOYAGER `1.7.57` (`voyager.xdc` = **1.729,4 KB / ~1,7 MB**).
+
+Este documento recoge mediciones locales del primer lote de audio integrado y una comparativa verificada de motores MIDI + bancos General MIDI SF2/SF3 para decidir la arquitectura de la **Fase C** antes de integrar código o archivos pesados.
+
+---
+
+## 1. Auditoría cuantitativa del lote actual (20 archivos CC0)
+
+Medido directamente con `python3 scripts/prepare_audio.py --verify` sobre `assets/audio/runtime/` frente a la referencia procedural `synthFoley(id)` (silencio recortado al umbral de 2 % del pico para calcular RMS activo):
+
+| Tipo | ID | Dur. total (ms) | Dur. activa (ms) | Cola silenciosa (ms) | Pico WAV/OGG | RMS activo clip | RMS synth | Diferencia aprox. |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| effect | `acRay` | 235,4 | 228,6 | 6,7 | 0,905 | 0,429 | 0,089 | **+13,7 dB** |
+| effect | `shieldHit` | 954,0 | 613,2 | 336,3 | 0,902 | 0,331 | 0,076 | **+12,8 dB** |
+| effect | `shieldBreak` | 953,4 | 612,3 | 336,4 | 0,901 | 0,329 | 0,120 | **+8,8 dB** |
+| effect | `robotBurst` | 1356,8 | 1316,1 | 40,6 | 0,894 | 0,255 | 0,141 | **+5,1 dB** |
+| effect | `acImpact` | 777,5 | 732,4 | 45,0 | 0,896 | 0,211 | 0,128 | **+4,3 dB** |
+| effect | `acSeeker` | 676,6 | 425,7 | 250,9 | 0,898 | 0,174 | 0,085 | **+6,2 dB** |
+| effect | `reactorBurst` | 2000,0 | 999,7 | **975,7** | 0,902 | 0,178 | 0,147 | +1,7 dB |
+| effect | `bootRock` | 105,9 | 40,7 | 65,1 | 0,899 | 0,144 | 0,096 | +3,5 dB |
+| effect | `bootSoil` | 777,6 | 40,7 | **736,8** | 0,885 | 0,140 | 0,119 | +1,4 dB |
+| effect | `bootSnow` | 374,2 | 159,8 | 214,0 | 0,904 | 0,117 | 0,116 | +0,1 dB |
+| effect | `wall` | 351,5 | 161,3 | 190,2 | 0,895 | 0,135 | 0,114 | +1,5 dB |
+| effect | `hatchOpen` | 531,6 | 499,4 | 32,1 | 0,898 | 0,136 | 0,152 | -1,0 dB |
+| effect | `hatchSeal` | 531,6 | 499,0 | 0,0 | 0,906 | 0,136 | 0,126 | +0,7 dB |
+| effect | `mineStone` | 937,4 | 495,4 | **442,0** | 0,885 | 0,129 | 0,135 | -0,4 dB |
+| effect | `mineOre` | 167,7 | 89,9 | 77,8 | 0,899 | 0,128 | 0,100 | +2,1 dB |
+| effect | `mineCrystal` | 241,2 | 220,3 | 20,9 | 0,883 | 0,079 | 0,110 | -2,9 dB |
+| effect | `acIncoming` | 239,2 | 239,2 | 0,0 | 0,522 | 0,083 | 0,073 | +1,1 dB |
+| bed | `room` | 4920,0 | 4920,0 | 0,0 | 0,874 | 0,416 | 0,114 | **+11,2 dB** |
+| bed | `turbine` | 4920,0 | 4920,0 | 0,0 | 0,860 | 0,182 | 0,273 | **-3,5 dB** |
+| bed | `jet` | 4920,0 | 4920,0 | 0,0 | 0,919 | 0,114 | 0,421 | **-11,3 dB** |
+
+**Hallazgos clave (sin modificar los clips todavía, pendiente de escucha):**
+- No hay clipping (`clip=0` en los 20 archivos) y todos los hashes SHA-256 de origen y salida coinciden.
+- Hay un desbalance de **~25 dB** entre extremos (`acRay` +13,7 dB y `room` +11,2 dB frente a `jet` -11,3 dB). Conviene normalizar o aplicar ganancia por clip en `prepare_audio.py` tras prueba auditiva.
+- Varios efectos arrastran colas largas bajo el 2 % del pico (`bootSoil` 737 ms, `reactorBurst` 976 ms, `mineStone` 442 ms) que conviene recortar en Fase B para reducir tamaño WAV y evitar solapes innecesarios.
+- En los ZIP locales ya incluidos todavía quedan **123 `.ogg` sin usar** en `kenney-impact-sounds.zip` y **60 `.ogg` sin usar** en `kenney-sci-fi-sounds.zip`.
+
+---
+
+## 2. Restricción de distribución en Delta Chat / chatmail
+
+- El límite duro de envío/recepción de `.xdc` se eliminó en `chatmail/core` (PRs #5268 y #5058), pero los relays **chatmail** aplican por defecto un límite de mensaje de **30 MiB en base64 ≈ 20 MiB binarios** ([foro Delta Chat](https://support.delta.chat/t/webxdc-how-big-is-too-big-20mb/5545)).
+- Hoy `voyager.xdc` pesa **~1,7 MB**. Si se quiere seguir enviando el juego por relays chatmail estándar, el paquete total (juego + efectos + motor MIDI + banco GM + 12 MIDIs) debe mantenerse cómodamente **por debajo de ~20 MiB**.
+
+---
+
+## 3. Comparativa de motores MIDI/SF2 offline
+
+Datos consultados en `registry.npmjs.org` y repositorios upstream (16 de diciembre de 2026):
+
+| Motor | Versión | Licencia | Tamaño relevante (sin comprimir) | Dependencias runtime | Formatos | Ejecución en Webxdc / notas |
+|---|---|---|---|---|---|---|
+| **`spessasynth_lib`** (`spessasynth_core`) | `4.4.13` (`core 4.4.16`) | **Apache-2.0** | `spessasynth_processor.min.js`: **796 KB**; `index.js`: **110 KB** (tarball 1.224 KB) | `spessasynth_core` → `fflate@0.8.3`, `stb-vorbis` | SF2, SF3, DLS, MIDI 0/1/2 | Compatible con **AudioWorklet** y **Web Worker**. El propio autor documenta un fallo de Chromium en AudioWorklet con archivos **SF3** ([issue #172](https://github.com/spessasus/SpessaSynth/issues/172)); en SF2 plano o en modo Worker funciona sin ese fallo. |
+| **`spessasynth_core`** | `4.4.16` | **Apache-2.0** | `dist/index.js`: **1.637 KB** (tarball 1.175 KB) | `fflate@0.8.3`, `stb-vorbis` | SF2, SF3, DLS, MIDI 0/1/2 | Motor puro JS desacoplado de Web Audio; útil si se controla manualmente el worklet/buffer de render. |
+| **`js-synthesizer`** (`libfluidsynth`) | `1.13.0` | **BSD-3-Clause** (wrapper) + **LGPL-2.1** (`libfluidsynth`) | SF2: **558 KB**; SF2+SF3 (`with-libsndfile`): **2.315 KB**; `js-synthesizer.min.js`: **32 KB**; worklet min: **29 KB** | 0 npm deps | SF2 (y SF3 con `libsndfile`) | Emscripten/WASM maduro (FluidSynth 2.4.6). Exige separar/documentar la licencia **LGPL-2.1** de `libfluidsynth`. No permite cargar `.wasm` suelto directo en AudioWorklet (usa el bundle JS embebido). |
+| **`rustysynth`** (`sinshu/rustysynth`) | crate Rust | **MIT** | Depende de compilación `wasm32` propia | `std` de Rust | SF2, SMF | Muy limpio en licencia (MIT) y determinista, pero requiere toolchain Rust/WASM en build y no trae SF3 de serie (solo en forks). |
+| **`webaudio-tinysynth`** | `1.1.3` | **Apache-2.0** | `webaudio-tinysynth.min.js`: **41 KB** (36 KB sin GUI en fork) | 0 | MIDI SMF (**sin SF2**) | Síntesis algorítmica GM tipo FM/oscilador (sin muestras). No cumple el requisito de banco SF2 GM clásico; **solo candidato a fallback** ligero si un dispositivo no tolera SF2/WASM. |
+| **`@logue/sf2synth`** | `0.9.0` | **MIT** | Unpacked **69.337 KB** | `bootstrap`, `@logue/reverb` | SF2 (sin chorus/portamento) | Demasiado pesado por dependencias UI y diseño heredado de WebMidiLink. **Descartado**. |
+
+---
+
+## 4. Comparativa de bancos General MIDI (SF2 / SF3)
+
+| Banco | Tamaño | Licencia | Compatibilidad con chatmail (~20 MiB) | Observaciones |
+|---|---:|---|---|---|
+| **Sub-banco SF2 recortado** (derivado de `FluidR3_GM.sf2` o `MuseScore_General.sf2`) | ~2–8 MB (estimado según presets de los 12 MIDI) | **MIT** | **Sí** (margen amplio) | Solo incluye los instrumentos GM usados por las 12 piezas. Evita el bug SF3 de Chromium, conserva SF2 puro y licencia MIT sin ambigüedad. Requiere script reproducible de recorte. |
+| **`FluidR3Mono_GM.sf3`** (MuseScore 2.0–2.1) | **13,8 MB** | **MIT** | **Ajustado** (~16–18 MB XDC total) | Banco GM completo comprimido en Ogg Vorbis; licencia MIT limpia. Obliga a usar SF3 (evitar AudioWorklet en Chromium o usar Worker / FluidSynth WASM). |
+| **`TimGM6mb.sf2`** (Tim Brechbill) | **5,7 MB** | **GPL-2.0** | **Sí** (~7,5–9 MB XDC total) | Muestras cortas y sin variaciones, carácter GM compacto. Exige revisar implicaciones de redistribución **GPL-2.0** junto con un repositorio MIT. |
+| **`GeneralUser GS 2.0.3`** (S. Christian Collins) | **32,3 MB** (~30,8 MiB) | Licencia propia permisiva (con nota de origen incierto en muestras heredadas) | **No** (supera ~20 MiB en SF2 puro) | Muy buena calidad/tamaño para apps de escritorio. No cabe en relays chatmail estándar sin recortarlo o comprimirlo a SF3, y su licencia advierte que no se garantiza el 100 % del origen de muestras antiguas. |
+| **`FluidR3_GM.sf2`** / **`MuseScore_General.sf2`** completos | **148 MB** / **208 MB** | **MIT** | **No** | Inviables sin comprimir o recortar para Webxdc/chatmail. |
+| **Arachno** / **bancos SC-55 o Microsoft GS** | 136 MB+ | No comercial / muestras Roland sin permiso | **Excluidos** | No aptos para redistribuir en el paquete. |
+
+---
+
+## 5. Recomendación para Fase C (pendiente de aprobar y medir)
+
+1. **Primera prueba de banco (prototipo medible):**
+   - Evaluar **`spessasynth_lib` (Apache-2.0)** en modo **AudioWorklet** con un **sub-banco SF2 recortado (MIT)** — o con `TimGM6mb.sf2` únicamente para pruebas si se aprueba la licencia GPL-2.0 — frente a **`js-synthesizer` + `libfluidsynth-2.4.6-with-libsndfile.js` (BSD-3 + LGPL-2.1)** con `FluidR3Mono_GM.sf3` (MIT).
+   - No comprometer todavía un banco de >20 MiB ni implementar un fallback sin medir.
+2. **Métricas obligatorias antes de fijar motor y fallback:**
+   - Tiempo de arranque y decodificación en frío (Android WebView modesto, Desktop Chromium y WebKit).
+   - Consumo de memoria RAM del banco cargado y cortes de audio al jugar y cambiar de bioma con fundido de 3 segundos.
+   - Tamaño final de `voyager.xdc` frente al margen práctico de **~20 MiB** en chatmail.
+3. **Verificación de `make.py` / `NOTICE`:**
+   - Al elegir motor + banco, registrar su licencia y `NOTICE` exactos dentro del XDC y añadir validación de hashes en `make.py` igual que ya ocurre con `assets/audio/manifest.json` y `provenance.json`.
