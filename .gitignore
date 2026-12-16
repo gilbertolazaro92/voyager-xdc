@@ -16,7 +16,7 @@ node_modules/
 # Generated build/release artifacts
 build/
 index.html
-icon.png
+/icon.png
 voyager.xdc
 *.xdc
 *.zip.tmp
