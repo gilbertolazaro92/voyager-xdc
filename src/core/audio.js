@@ -16,6 +16,7 @@ const ui = new Set([
   "partial",
   "deny",
   "switchOn",
+  "warpArrive",
 ]);
 const alarm = new Set(["acImpact","passAccept","passReject","relayReady","manifestSeal","dry", "reserve", "radarRisk", "shieldBreak", "suitHit", "toolReady"]);
 const bound = (x, min, max) => Math.max(min, Math.min(x, max));
@@ -450,10 +451,10 @@ export class AudioBus {
       this.dispose(v);
     }
   }
-  bed(slot, id, level = 0, rate = 1, pan = 0) {
+  bed(slot, id, level = 0, rate = 1, pan = 0, group = "world") {
     let v = this.loops.get(slot);
     if (id === "jet") return; // driveJet es la única ruta al chorro del traje; nunca crear un loop para él
-    if (!this.usable("world") || !BEDS[id] || !this.hasLevel(soundFamily(id)) || level < 0.002) {
+    if (!this.usable(group) || !BEDS[id] || !this.hasLevel(soundFamily(id)) || level < 0.002) {
       if (v) this.release(slot);
       return;
     }
@@ -468,7 +469,7 @@ export class AudioBus {
         const src = c.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-        v = this.graph(src, 0, pan, "world", 0, soundFamily(id));
+        v = this.graph(src, 0, pan, group, 0, soundFamily(id));
         Object.assign(v, { id, slot, externalAsset: externalReady });
         this.loops.set(slot, v);
         src.playbackRate.value = rate;

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Quinto lote de la Fase B integrado en la rama de trabajo (**124 recursos**: **100 de 100 cues nombrados**, **3 de 3 camas continuas** y **21 clips de tono directo**). **123** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`100/100`) y clips de tono (`21/21`) se exportan en **mono** WAV PCM16 (el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
+Sexto lote integrado en la rama de trabajo (**140 recursos**: **114 de 114 cues nombrados**, **5 de 5 camas continuas** y **21 clips de tono directo**). **139** recursos son **CC0 1.0** y **1** (`windPass`) es **CC-BY 4.0** (atribución obligatoria detallada abajo). El proyecto fuente conserva los ZIP originales en `assets/audio/source/`, el manifiesto de correspondencias y parámetros en `assets/audio/manifest.json` y hashes/métricas finales en `assets/audio/provenance.json`. Todos los efectos puntuales (`114/114`), camas (`5/5`) y clips de tono (`21/21`) se exportan en **mono** (WAV PCM16 para efectos/tonos, OGG Vorbis para camas; el paneo espacial lo aplica `StereoPannerNode` en runtime). El XDC lleva solo los clips runtime seleccionados, manifiestos, procedencia y este documento de créditos.
 
 ## Kenney — Impact Sounds
 
@@ -48,6 +48,24 @@ Quinto lote de la Fase B integrado en la rama de trabajo (**124 recursos**: **10
 - **`assets/audio/source/quiet-lattice-weather.zip`** (SHA-256 `a27f8b2f690e07b859c708cd5f9205d0c5f335f5318a445f83009ef8995ea07a`, subconjunto curado de [snowdamiz/quiet-lattice](https://github.com/snowdamiz/quiet-lattice), incluye `CREDITS-EXCERPT.md` verbatim) — 10 seleccionados:
   - **CC0 1.0 (9):** `step_sand_1..3.ogg` (Fantozzi, vía `qubodup`, [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)) → `sandSkips`, `sandScatter`, `sandTap` (pasa-altos `500 Hz`, `55–95 ms`); `step_sand_4..6.ogg` (mismo autor y licencia) → `dustTouch`, `dustBrush`, `dustSkip` (pasa-altos `1100 Hz`, `55–80 ms`); `step_snow_1..3.ogg` (Corsica_S, vía `qubodup`, [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps)) → `snowFold`, `snowTouch`, `snowPair` (pasa-altos `950 Hz`, `55–85 ms`).
   - **CC-BY 4.0 (1, atribución obligatoria):** **`windPass`** — derivado de `Weather_Desert Wind.flac` en *JC Sounds - Nature Ambient Pack Vol 1* (`sfx/wind_loop.ogg` en `quiet-lattice`) por **JC Sounds**, [OpenGameArt](https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios realizados en VOYAGER: corte desde `33300 ms` (`maxMs=1850 ms`), mezcla a mono, pasa-altos suave de fase cero `650 Hz`, fundidos `680/680 ms`, normalización RMS→`0,0389` (`peak=0,233`) y exportación WAV PCM16.
+
+## Minería diferenciada, líquidos y viaje rápido (sexto lote: CC0 1.0)
+
+- **`assets/audio/source/free-sfx-gameplay-cc0.zip`** (`362,548` B, SHA-256 `593564cf9214131bd38d61c5dccb6786d03aaea21eaf5ebb2afcbd01d81cba6c`, subconjunto curado de [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library), rama `main`, colección `lavender-cc0-sounds`; incluye `LICENSE.txt` verbatim CC0 1.0 y `SOURCE-NOTES.md`, **CC0 1.0**) — 10 seleccionados:
+  - `sfx100v2_air_01.ogg` (`100-cc0-sfx-2`) → `mineSand`.
+  - `sfx100v2_stones_01.ogg` (`100-cc0-sfx-2`) → `mineSandstone`.
+  - `item_coins_02.ogg` (`80-CC0-RPG-SFX`) → `mineGold`.
+  - `spell_fire_01.ogg` (`80-CC0-RPG-SFX`) → `mineThermoxite`.
+  - `item_gem_02.ogg` (`80-CC0-RPG-SFX`) → `mineVesperite`.
+  - `splash_02.ogg` (`40-cc0-water-splash-slime-sfx`) → `waterSplash`.
+  - `slime_09.ogg` (`40-cc0-water-splash-slime-sfx`) → `lavaSplash`.
+  - `Hiss1.ogg` (*MMRetroArcadeSoundsPack1_0_5*, **The Motion Monkey**, CC0 1.0) → `lavaBurn`.
+  - `loop_machine_02.ogg` (`50-cc0-sci-fi-sfx`) → cama `warpTravel` (mezcla a mono, crossfade circular `120 ms`, grupo `ui`, familia `ship`).
+  - `teleport_01.ogg` (`50-cc0-sci-fi-sfx`) → `warpArrive`.
+- **Reutilización adicional de ZIPs Kenney ya incluidos (CC0 1.0, 6):**
+  - `kenney-sci-fi-sounds.zip`: `Audio/forceField_002.ogg` → cama `drillBeam` (crossfade circular `80 ms`, familia `field`).
+  - `kenney-rpg-audio.zip`: `kenney_rpgaudio/Audio/cloth1.ogg` → `mineAsh`.
+  - `kenney-impact-sounds.zip`: `Audio/footstep_snow_001.ogg` → `mineSnow`; `Audio/impactMetal_light_001.ogg` → `mineCopper`; `Audio/impactMetal_heavy_001.ogg` → `mineIron`; `Audio/footstep_grass_001.ogg` → `minePlant`.
 
 ## Música — Fase C (prototipo MIDI/SF2 offline con respaldo procedural)
 

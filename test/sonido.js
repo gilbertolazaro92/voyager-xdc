@@ -230,13 +230,26 @@ module.exports = ({ m, check }) => {
       for (const tile of tiles) A.equal(e.bootCue(tile), id);
     for (const [tile, item, id] of [
       [1, "dirt", "mineSoil"],
+      [2, "dirt", "mineSoil"],
       [3, "stone", "mineStone"],
+      [4, "sand", "mineSand"],
+      [5, "stone", "mineSandstone"],
+      [6, "snow", "mineSnow"],
       [7, "stone", "mineIce"],
-      [10, "stone", "mineOre"],
+      [8, "ash", "mineAsh"],
+      [10, "copper", "mineCopper"],
+      [11, "iron", "mineIron"],
+      [12, "gold", "mineGold"],
       [13, "crystal", "mineCrystal"],
       [14, "iolite", "mineIolite"],
+      [15, "termoxita", "mineThermoxite"],
+      [16, "vesperita", "mineVesperite"],
     ])
       A.equal(e.mineralCue({ tile, item }), id);
+    for (const id of ["minePlant", "waterSplash", "lavaSplash", "lavaBurn", "warpArrive"])
+      A.ok(bank.CUES[id], `falta cue ${id}`);
+    for (const id of ["drillBeam", "warpTravel"])
+      A.ok(bank.BEDS[id], `falta bed ${id}`);
   });
   check("sonido: radar por cambio estable, no por lectura; no avisa de toma segura al encender", () => {
     const c = new e.RiskChime(),

@@ -125,6 +125,7 @@ export function engageDrive(s, id) {
     s.galView = null;
     s.game.touch.setActive(false);
     s.game.audio.tone(180, 0.32, "sine", 0.18, "ui", "ship", "jumpCharge");
+    s.game.audio.bed("warp", "warpTravel", 0.36, 0.78, 0, "ui");
     return true;
   }
   const rec = arrivalRecord(s, star, q);
@@ -146,6 +147,7 @@ export function engageDrive(s, id) {
   };
   s.game.touch.setActive(false);
   s.game.audio.tone(540, 0.46, "triangle", 0.14, "ui", "ship", "jumpLaunch");
+  s.game.audio.bed("warp", "warpTravel", 0.36, 0.78, 0, "ui");
   return true;
 }
 
@@ -164,6 +166,8 @@ export function finishCrewJump(s) {
     return false;
   }
   s.pendingSave = rec;
+  s.game.audio.release("warp");
+  s.game.audio.play("warpArrive", 0.78);
   s.game.engine.setScene("play");
   s.abrirMapa();
   s.game.touch.setActive(false);

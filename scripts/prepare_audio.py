@@ -156,6 +156,9 @@ def process(kind: str, key: str, record: dict) -> dict:
             audio = apply_fades(audio, sample_rate, fade_in_ms, fade_out_ms)
             notes.append(f"fundidos {fade_in_ms:g}/{fade_out_ms:g} ms")
     elif kind == "beds":
+        if record.get("mono", False) and audio.shape[1] > 1:
+            audio = audio.mean(axis=1, keepdims=True).astype(np.float32)
+            notes.append("mezcla a mono")
         loop_ms = record.get("loopCrossfadeMs", 80)
         fade_frames = max(1, round(sample_rate * loop_ms / 1000))
         audio = crossfade_loop(audio, fade_frames)
@@ -169,10 +172,10 @@ def process(kind: str, key: str, record: dict) -> dict:
         cur_rms = active_rms(audio) if is_effect else float(np.sqrt(np.mean(audio.mean(axis=1) ** 2)))
         peak = float(np.max(np.abs(audio)))
         if cur_rms > 1e-6 and peak > 1e-6:
-            desired = max(MIN_GAIN, min(MAX_GAIN, float(target_rms) / cur_rms))
+            max_gain = float(record.get("maxGain", MAX_GAIN))
+            desired = max(MIN_GAIN, min(max_gain, float(target_rms) / cur_rms))
             if record.get("softLimit", False):
                 # Aplicar soft-limit suave sobre la ganancia deseada (tope opcional maxGain)
-                desired = min(desired, float(record.get("maxGain", MAX_GAIN)))
                 audio = audio * desired
                 audio, soft_limited_pct = soft_limit(audio, ceiling)
                 notes.append(f"RMS→{target_rms} con soft-limit ({soft_limited_pct:.2f}% muestras)")

@@ -179,6 +179,10 @@ export class GameScene {
     this.pack=freshPack();this.packPointer.reset();
     this.mapaAbierto = false;
     this.viaje = null;
+    this.audioInWater = null;
+    this.audioLavaSizzle = 0;
+    this.audioLavaFlip = 0;
+    this.audioSwimStroke = 0;
     const entry=save?.entry?.v===1?save.entry:null;
     // 1.6.3 · Una partida guardada dentro de la fortaleza se reanuda allí; la órbita es el resto.
     this.fortVisitResume = save?.fortVisit && save?.cuerpo
@@ -297,6 +301,9 @@ export class GameScene {
     this.field.refuge=(x,y)=>shelter(this,x,y);
     this.sia.interrupt();this.sia.padAim=null;this.game.touch.siaRect=null;
     this.clearDrill();
+    this.audioInWater = null;
+    this.audioLavaSizzle = 0;
+    this.audioSwimStroke = 0;
     this.visited = new Uint8Array(this.planet.widthTiles);
     this.orbitReached = false;
     this.cam = { x: this.player.x - 160, y: this.player.y - 90 };
@@ -364,7 +371,7 @@ export class GameScene {
     if (fases) this.progreso[cuerpo.id] = { ...this.progreso[cuerpo.id], cleared: fases };
   }
 
-  exit() {this.game.touch.lampRect=this.hud.lampRect=null;this.game.settings?.close();this.game.controls.resetJetHold();this.ear.leave();this.game.audio.clear();this.game.touch.yardKeys=this.game.touch.yardButtons=null;this.game.touch.siaRect=null;this.game.touch.fireTouch=false;this.sia?.interrupt();this.clearDrill();}
+  exit() {this.game.touch.lampRect=this.hud.lampRect=null;this.game.settings?.close();this.game.controls.resetJetHold();this.ear.leave();this.game.audio.clear();this.game.touch.yardKeys=this.game.touch.yardButtons=null;this.game.touch.siaRect=null;this.game.touch.fireTouch=false;this.sia?.interrupt();this.clearDrill();this.audioInWater=null;this.audioLavaSizzle=0;}
 
   /** La pantalla cambio de tamano: el clima dibuja con estas medidas. */
   resize(w, h) {
@@ -927,8 +934,40 @@ export class GameScene {
     const wasEmergency=ship.emergency;
     ship.update(dt,player,{x:c.moveX(),y:c.moveY()});
     if(ship.phase==='touchdown'||ship.phase==='landed'){if(this.landfall===1)g.audio.play('chartStamp',.36);this.landfall=2;}
-    if(ship.spaceBlend<1 && player.heatStep(dt,ship.free?this.swing:null)){
-      this.hud.toast(g.i18n.t('lavaContact'),'#ffac66',2);g.audio.tone(178,.11,'triangle',.26,'world','field','hazardBurn');
+    if(ship.spaceBlend<1){
+      const lavaEntry = player.heatStep(dt,ship.free?this.swing:null);
+      if(lavaEntry){
+        this.hud.toast(g.i18n.t('lavaContact'),'#ffac66',2);
+        g.audio.play('lavaSplash',0.88,0,0.94);
+        g.audio.play('lavaBurn',0.86,0,1);
+        this.audioLavaSizzle=0.65;
+      } else if(player.inLava){
+        this.audioLavaSizzle=(this.audioLavaSizzle||0)-dt;
+        if(this.audioLavaSizzle<=0){
+          this.audioLavaSizzle=0.65;
+          this.audioLavaFlip^=1;
+          g.audio.play('lavaBurn',0.52,0,this.audioLavaFlip?0.93:1.07);
+        }
+      } else this.audioLavaSizzle=0;
+      const inWater = ship.free && !player.aboard && (player.medium?.water||0) > 0;
+      if(this.audioInWater===null){
+        this.audioInWater=inWater;
+        this.audioSwimStroke=Math.floor((player.stroke||0)/Math.PI);
+      } else if(inWater!==this.audioInWater){
+        const spd=Math.abs(player.vy||0);
+        if(inWater)g.audio.play('waterSplash',clamp(0.42+spd/170,0.42,0.95),0,clamp(1.06-spd/420,0.85,1.08));
+        else g.audio.play('waterSplash',0.26,0,1.22);
+        this.audioInWater=inWater;
+        this.audioSwimStroke=Math.floor((player.stroke||0)/Math.PI);
+      } else if(inWater && player.swimCarry){
+        const sk=Math.floor((player.stroke||0)/Math.PI);
+        if(sk!==this.audioSwimStroke){
+          this.audioSwimStroke=sk;
+          g.audio.play('waterSplash',0.18,0,1.08+(sk&1)*0.08);
+        }
+      }
+    } else {
+      this.audioLavaSizzle=0;
     }
     // Las balas existentes avanzan antes del tiro nuevo. Se toma la mano después de mover al actor.
     // Validar el aviso contra el encuadre que verá el jugador, no contra el del fotograma
@@ -1105,7 +1144,7 @@ export class GameScene {
   drillYield(item) {
     return item==='termoxita' ? HEAT_YIELD : item==='iolite' ? amountOfVein(this.cuerpo) : item==='vesperita' ? VESPERITE_YIELD : 1;
   }
-  clearDrill() { this.drillRun=this.minando=this.rayo=null; }
+  clearDrill() { this.drillRun=this.minando=this.rayo=null; this.game?.audio?.release?.("drillBeam"); }
   // Primero el bloque señalado. Las facetas son parte del propio bloque aunque sobresalgan; plantas/árboles no encadenan.
   drillPoint(wx,wy,player,turn=false) {
     const p=this.planet, direct=tileEnPunto(p,wx,wy);
@@ -1238,7 +1277,7 @@ export class GameScene {
     }
     const fire=held && !!goal?.item && goal.cerca;
     this.rayo=goal ? {...goal,disparando:fire} : null;
-    if (!fire) {this.minando=null;return;}
+    if (!fire) {this.minando=null;this.game.audio?.release?.("drillBeam");return;}
     run.target=goal;
     const dx=wrapDelta(player.x,(goal.tx+.5)*TILE,p.width);
     if (Math.abs(dx)>4 && Math.abs(c.moveX())<.15) player.facing=Math.sign(dx);
@@ -1247,8 +1286,7 @@ export class GameScene {
     const duracion=goal.clase==='tile' ? tiempoPicado(goal.item,!!run.last,mineFactor) : tiempoRecoleccion(goal.item);
     this.minando.progreso+=dt/duracion;
     this.swing=Math.min(1,this.swing+dt*5);
-    this.ruidoBroca=(this.ruidoBroca||0)+dt;
-    if (this.ruidoBroca>.11) {this.ruidoBroca=0;this.game.audio.tone(620+Math.random()*220,.03,'square',.05,'world','field','drillTick');}
+    this.game.audio?.bed?.("drillBeam","drillBeam",0.36,0.90+0.28*clamp(this.minando.progreso,0,1),clamp(dx/70,-0.45,0.45));
     if (this.minando.progreso<1) return;
     this.minando=null;run.target=null;
     if (goal.clase==='tile' && this.romperTile(goal,player)) run.last={tx:goal.tx,ty:goal.ty};
@@ -1339,7 +1377,7 @@ export class GameScene {
     }
     p.talado = 1;
     this.soltarFlyer({ tx: Math.floor(p.x / TILE), ty: Math.floor(p.y / TILE) - 1 }, itemColor(p.drop));
-    this.game.audio.tone(520, 0.06, "triangle", 0.14,'world','field','pickupItem');
+    this.game.audio.play(p.drop === "crystal" ? "mineCrystal" : "minePlant", 0.88);
     return true;
   }
 
@@ -1592,19 +1630,33 @@ export class GameScene {
     if(!issueTicket(this,destino))return;
     if(this.game.crew?.active&&!this.viaje.ticket&&!this.game.crew.seal(true)){this.viaje=null;this.abrirMapa();return;}
     this.game.audio.tone(300, 0.5, "sawtooth", 0.16, "ui", "ship", "jumpLaunch");
+    this.game.audio.bed("warp", "warpTravel", 0.36, 0.78, 0, "ui");
   }
 
   updateViaje(dt) {
     const v=this.viaje;if(!v || this.air)return;
-    if(v.crewStar){v.t=Math.min(v.dur,v.t+dt);if(v.t>=v.dur)finishCrewJump(this);return;}
+    if(v.crewStar){
+      v.t=Math.min(v.dur,v.t+dt);
+      const prog=clamp(v.t/Math.max(0.01,v.dur),0,1);
+      this.game.audio.bed("warp","warpTravel",prog>0.85?0.36*(1-(prog-0.85)/0.15):0.36,0.78+0.60*prog,0,"ui");
+      if(v.t>=v.dur)finishCrewJump(this);
+      return;
+    }
     v.t+=dt;const k=v.ticket;
+    const warpProg=clamp(v.t/Math.max(0.01,v.dur),0,1);
     if(k?.contact&&!k.settled&&v.t>=.55){
+      this.game.audio.release("warp");
       v.t=.55;const f=makeContact(this);this.sia.interrupt();bindFlight(this,false);
       if(!f.stock.laser&&!f.stock.missiles&&f.stock.hull>0){beginBoarding(this);return;}
       syncFlight(this);
       this.game.audio.tone(465,.14,'triangle',.16,'ui','ship','robotAlert');return;
     }
-    if(v.t<v.dur)return;
+    if(v.t<v.dur){
+      this.game.audio.bed("warp","warpTravel",warpProg>0.85?0.36*(1-(warpProg-0.85)/0.15):0.36,0.78+0.60*warpProg,0,"ui");
+      return;
+    }
+    this.game.audio.release("warp");
+    this.game.audio.play("warpArrive", 0.78);
     this.viaje=null;this.legBase=null;
     if(v.interstellar){if(v.newEdge)this.game.audio.play('chartStamp',.40);this.abrirMapa();this.game.touch.setActive(false);return;}
     const outcome=k?.settled, en=this.game.i18n.language==='en', stationLanding=k?.landFortress===true&&outcome==='won'&&k.siege?.key==='guns'&&k.siege.body===v.destino?.id&&v.destino?.fortress===true;
