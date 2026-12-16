@@ -2,7 +2,7 @@
 
 ## Alcance y estado actual
 
-Este inventario parte de la base de VOYAGER 1.7.57 y refleja el estado de trabajo del reemplazo sonoro. El juego no transmite audio ni depende de recursos de Internet: los archivos asignados se empaquetan con el Webxdc.
+Este inventario corresponde a VOYAGER **1.8.0** (partiendo de la base 1.7.57) y refleja el reemplazo sonoro empaquetado. El juego no transmite audio ni depende de recursos de Internet: los archivos asignados se empaquetan con el Webxdc.
 
 El banco del código define **100 efectos breves con nombre**. Los **100 de 100** ya tienen clips locales licenciados y en **mono** asignados en `assets/audio/runtime/effects/` (`99` CC0 1.0 + `1` CC-BY 4.0 en `windPass` con atribución en `docs/AUDIO-CREDITS.md`, normalizados hacia el RMS activo de `synthFoley` y recortados de silencios). El código conserva síntesis y caché como respaldo si falla la carga de una muestra.
 

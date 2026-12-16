@@ -21,11 +21,11 @@ with open(os.path.join(HERE, "package.json"), encoding="utf-8") as _pkg:
     _semver = json.load(_pkg)["version"]
 _pre = re.fullmatch(r"1\.0\.0-pre\.(0|[1-9]\d{0,5})", _semver)
 VERSION = ("pre-1.0" + ("." + _pre[1] if _pre[1] != "0" else "")) if _pre else _semver
-UPDATE_NAME = "1.7"
+UPDATE_NAME = "1.8"
 APP_NAME = f"Voyager: {UPDATE_NAME}"
 
 MANIFEST = f'''name = "{APP_NAME}"
-description = "Cielos astronómicos y nubes pixel-art individuales por capas de parallax. / Astronomical skies and individual pixel-art clouds across parallax layers."
+description = "Exploración espacial en pixel art con audio licenciado y música MIDI/SF2 offline. / Pixel-art space exploration with licensed audio and offline MIDI/SF2 music."
 version = "{VERSION}"
 '''
 

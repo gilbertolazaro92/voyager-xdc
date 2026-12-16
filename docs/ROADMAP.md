@@ -1,6 +1,6 @@
 # Roadmap VOYAGER
 
-Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión de referencia continúa siendo 1.7.57 hasta que se apruebe una entrega numerada.
+Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.0** (`Voyager: 1.8`).
 
 ## Objetivo vigente
 

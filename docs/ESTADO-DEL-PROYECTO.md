@@ -1,28 +1,28 @@
 # Estado del proyecto VOYAGER
 
 **Corte documental:** 16 de diciembre de 2026.  
-**Versión de referencia del código:** 1.7.57.  
+**Versión vigente:** 1.8.0 (`Voyager: 1.8`).  
 **Destino:** Webxdc offline, principalmente Delta Chat.  
-**Fase:** proyecto jugable en mantenimiento/evolución; migración de audio en curso y todavía no versionada como release.
+**Fase:** entrega `1.8.0` empaquetada (`124/124` recursos SFX/beds/tones + 12 MIDI/SF2 offline); pendientes pruebas en navegador real / Delta Chat móvil y escucha en altavoces físicos.
 
 ## Resumen ejecutivo
 
 VOYAGER es un juego espacial en pixel art con exploración de mundos generados por semilla, sistemas de vuelo y navegación, supervivencia, minería, estaciones e interiores, combate y modos de expedición compartida. El proyecto genera un archivo Webxdc con sus recursos incluidos. La documentación histórica se consolidó para que esta página, el roadmap y las guías del índice sean la referencia actual.
 
-La base 1.7.57 ya incluye mejoras de simulación, estabilidad, renderizado, calidad configurable, astillero y sistemas de F0, además de controles y persistencia. El trabajo de audio que está en el árbol de trabajo añade un cargador offline y un primer lote de recursos libres, pero **no equivale a sustituir todo el audio ni a una release probada en dispositivos físicos**.
+La versión **1.8.0** incorpora sobre la base 1.7.57 el cargador offline endurecido, **124 recursos de audio licenciados en mono** (**100/100** cues nombrados, **3/3** camas continuas y **21/21** clips que cubren las **50/50** llamadas activas a `audio.tone()` en 13 módulos) y **12 piezas MIDI** reproducidas localmente con `voyager-gm.sf2` (MIT) y `spessasynth_lib` (Apache-2.0) con respaldo procedural. Las verificaciones automatizadas sin navegador pasan; **no equivalen a pruebas de `AudioWorklet` en Delta Chat móvil ni a escucha en altavoces físicos**.
 
 ## Estado por área
 
 | Área | Estado | Observación verificable |
 |---|---|---|
-| Juego Webxdc y empaquetador | Operativo en la base 1.7.57 | `make.py` genera un HTML autocontenido y un XDC. Los recursos runtime seleccionados se añaden al ZIP del XDC. |
+| Juego Webxdc y empaquetador | Operativo en **1.8.0** | `make.py` genera un HTML autocontenido y `voyager.xdc` (`Voyager: 1.8`, `version = "1.8.0"`). Los recursos runtime seleccionados se añaden al ZIP del XDC. |
 | Exploración, generación y semillas | Implementado | Planetas, cuerpos, sectores, biomas y escenarios usan estado/semillas del juego. No debe mezclarse azar cosmético con generación o botín. |
 | Simulación, controles y persistencia | Implementado | Partidas individuales, visitas y guardados tienen modelos y pruebas de regresión. Las capacidades de la expedición compartida dependen del host Webxdc. |
 | Render y calidad | Implementado | Presets y controles de presentación existentes; el preset superior se llama «Original». Las optimizaciones deben conservar la salida visual y medirse. |
-| Sonido de efectos | Parcial | 45 de 100 cues nombrados tienen audio local individual (normalizado hacia `synthFoley` y recortado de silencios); los 55 restantes y los 51 sitios de tono simple aún no se han migrado. |
-| Ambientes continuos | Parcialmente migrado | Tres recursos CC0 están asignados a turbina, jet y habitación (normalizados con crossfade circular de 80 ms). Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y escucha comparativa. |
-| Música | Prototipo Fase C integrado | 12 archivos MIDI (`7.157 B`), sub-banco `voyager-gm.sf2` (`7,95 MiB`, MIT, 10 presets/65 muestras PCM16) y `spessasynth_lib` (`Apache-2.0`) integrados con carga perezosa offline (`src/game/midi_music.js`) y respaldo automático a síntesis procedural. Pendientes pruebas de `AudioWorklet` en Delta Chat real y ajuste auditivo de ganancia. |
-| Licencias/procedencia de audio | Documentado y verificado por hash | Los 48 SFX/beds CC0 (Kenney) y los recursos de música (`FluidR3 GM` MIT + `spessasynth_lib` Apache-2.0 + `fflate` MIT + `stb-vorbis` Apache-2.0) incluyen URL/origen, textos de licencia/`NOTICE` y SHA-256 verificados por `make.py` y tests. |
+| Sonido de efectos y tonos | Empaquetado (100 % en mono) | **100/100** cues nombrados y **21/21** clips de tono directo (cubriendo **50/50** llamadas `.tone(..., cue)` activas en 13 módulos) en mono WAV PCM16 (`clip=0`); se conserva respaldo al oscilador/síntesis en frío o sin `cue`. |
+| Ambientes continuos | Empaquetado (3/3) | Tres recursos CC0 (`turbine`, `jet`, `room`) normalizados con crossfade circular de 80 ms. Carga offline con fundido; faltan pruebas de reproducción en Webxdc real y escucha comparativa. |
+| Música | Integrada (Fase C) | 12 archivos MIDI (`7.157 B`), sub-banco `voyager-gm.sf2` (`7,95 MiB`, MIT, 10 presets/65 muestras PCM16) y `spessasynth_lib` (`Apache-2.0`) integrados con carga perezosa offline (`src/game/midi_music.js`) y respaldo automático a síntesis procedural. Pendientes pruebas de `AudioWorklet` en Delta Chat real y ajuste auditivo de ganancia. |
+| Licencias/procedencia de audio | Documentado y verificado por hash | Los **124** SFX/beds/tones (**123** CC0-1.0 + **1** CC-BY-4.0 `windPass`) y los recursos de música (`FluidR3 GM` MIT + `spessasynth_lib` Apache-2.0 + `fflate` MIT + `stb-vorbis` Apache-2.0) incluyen URL/origen, textos de licencia/`NOTICE` y SHA-256 verificados por `make.py` y tests. |
 | GitHub | Preparación editorial | Se añadió licencia MIT para el código, guías actuales, `.gitignore`, CI y documentación. Existe rama de trabajo con PR #1 en GitHub. |
 
 ## Trabajo de audio actualmente en el árbol
