@@ -3,9 +3,9 @@ import { SaveSystem } from "../src/game/saves.js";
 import { saveAge } from "../src/game/save_file.js";
 import { FirstOpening } from "../src/game/intro_state.js";
 
-const VERSION = "1.8.1";
-const OLD = "1.8.0";
-const FUTURE = "1.8.2";
+const VERSION = "1.8.2";
+const OLD = "1.8.1";
+const FUTURE = "1.8.3";
 const KEY = "voyager.atlas.saves.v3";
 
 function disk() {

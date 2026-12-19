@@ -5,6 +5,23 @@
 
 export const CHANGELOG = [
   {
+    version: "1.8.2",
+    name: { es: "Correcciones de botín, guardados y presentación", en: "Harvest, Save & Intro Fixes" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "La recolección de flora y la excavación comprueban la capacidad conjunta antes de mutar el mundo: si no caben todos los recursos, no se tala, recoge ni excava.",
+        "Continuar selecciona sólo partidas compatibles, sin que versiones futuras o inválidas oculten una válida. Los nuevos guardados no heredan relojes futuros y conservan el orden de escrituras en el mismo milisegundo.",
+        "La música de introducción usa el respaldo procedural ante fallos de carga o reproducción MIDI, manteniendo el avance de la presentación.",
+      ],
+      en: [
+        "Flora harvesting and excavation check shared capacity before mutating the world: if every resource does not fit, nothing is chopped, gathered, or excavated.",
+        "Continue only selects compatible saves, without future or invalid versions hiding a valid one. New saves do not inherit future clocks and preserve same-millisecond write ordering.",
+        "Intro music uses procedural fallback after MIDI loading or playback failures while the presentation keeps advancing.",
+      ],
+    },
+  },
+  {
     version: "1.8.1",
     name: { es: "Audio de jugabilidad, transformación y compresión universal", en: "Gameplay Audio, Morph Sequence & Universal Compression" },
     date: "16 Dec 2026",
