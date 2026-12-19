@@ -19,6 +19,10 @@ const STORAGE_KEY = "voyager.atlas.saves.v3";
 const blank=()=>[null,null,null], pos=i=>Number.isInteger(i)&&i>=0&&i<6;
 const isRec=r=>r && typeof r==='object' && !Array.isArray(r) && Number.isFinite(r.seed);
 function bank(raw,imports){if(raw==null)return blank();const a=JSON.parse(raw);if(!Array.isArray(a)||a.length!==3||!a.every(r=>r===null||(imports?isRec(r?.record)&&Number.isFinite(r.played):isRec(r))))throw Error('invalid');return a;}
+// Un timestamp futuro es un dato corrupto para ordenar, no una fecha que deba
+// propagarse a la siguiente escritura. No se modifica el registro original.
+function timeValue(value,now){return Number.isFinite(value)&&value>=0&&value<=now?value:0;}
+function orderValue(r){return Number.isSafeInteger(r?.saveOrder)&&r.saveOrder>=0?r.saveOrder:0;}
 
 
 function bytesToBase64(bytes) {
@@ -121,9 +125,17 @@ export class SaveSystem {
     }
   }
   nextStamp() {
-    const s = stamp();
-    s.ts = Math.max(s.ts, 1 + (this.resumeRecord()?.ts || 0));
-    return s;
+    // `ts` siempre describe el reloj real. `saveOrder` sólo desempata escrituras
+    // en el mismo milisegundo y no hereda timestamps futuros de otra partida.
+    return { ...stamp(), saveOrder:this.nextOrder() };
+  }
+  nextOrder() {
+    let max=0;
+    const offer=r=>{max=Math.max(max,orderValue(r));};
+    for(const r of this.slots)offer(r);
+    for(const r of this.imports)offer(r?.record);
+    offer(this.cross);offer(this.auto);
+    return max<Number.MAX_SAFE_INTEGER?max+1:Number.MAX_SAFE_INTEGER;
   }
   /** 1.6.6 · La partida del autoguardado, o null si no hay o es de otra edición. */
   autoRecord() {
@@ -131,13 +143,30 @@ export class SaveSystem {
     if (!r || ['invalid', 'future'].includes(saveAge(r, this.version))) return null;
     return r;
   }
+  resumable(r) {
+    return !!r && !['invalid','future'].includes(saveAge(r,this.version));
+  }
   resumeRecord() {
-    const manual = this.get(this.latest()), auto = this.autoRecord();
-    let best=this.cross&&(!manual||this.cross.ts>manual.ts)?this.cross:manual;
-    if(auto&&(!best||auto.ts>best.ts))best=auto;
-    let ts=best?.ts||0;
-    for(const r of this.imports)if(r?.played>ts){best=r.record;ts=r.played;}
-    return best||this.imports.find(Boolean)?.record||null;
+    const now=Date.now();
+    let best=null;
+    const offer=(record,played)=>{
+      if(!this.resumable(record))return;
+      const imported=played!==undefined;
+      const raw=imported?played:record?.ts;
+      const ts=timeValue(raw,now);
+      // Al importar, played=0 significa que todavía no se ha escrito en este
+      // banco: no debe heredar la prioridad temporal del archivo de origen.
+      const order=imported&&ts===0?0:orderValue(record);
+      const candidate={record,ts,order};
+      // En empates completos se conserva la prioridad histórica: la primera
+      // ranura local, el cruce, el automático y después las importadas.
+      if(!best||candidate.ts>best.ts||(candidate.ts===best.ts&&candidate.order>best.order))best=candidate;
+    };
+    for(const r of this.slots)offer(r);
+    offer(this.cross);
+    offer(this.autoRecord());
+    for(const r of this.imports)offer(r?.record,r?.played);
+    return best?.record||null;
   }
   get(i){return i===AUTO_INDEX?this.autoRecord():!pos(i)?null:i<3?this.slots[i]:this.imports[i-3]?.record||null;}
   /** La miniatura del autoguardado, si la hay. */
@@ -190,8 +219,8 @@ export class SaveSystem {
   thumbOf(i) {
     return this.thumbs[i] || null;
   }
-  /** ¿Hay algo guardado en algún sitio, contando el automático? */
-  hasAnySave() { return this.hasAny() || !!this.autoRecord(); }
+  /** ¿Hay algo guardado en algún sitio, contando el automático y el cruce? */
+  hasAnySave() { return this.hasAny() || !!this.autoRecord() || !!this.cross; }
 }
 
 function makeThumbImage(src) {

@@ -196,6 +196,29 @@ export class Inventory {
     return Math.floor(n) - porMeter;
   }
 
+  /**
+   * Comprueba una recogida completa sin modificar el saco. La simulación
+   * comparte los huecos entre materiales: sumar los `room()` de cada uno por
+   * separado podría prometer el mismo hueco libre dos veces.
+   */
+  canAddAll(drops, protect = false) {
+    if (!Array.isArray(drops)) return false;
+    const copy = new Inventory(null, this.size);
+    copy.slots = this.slots.map((s) => (s ? { ...s } : null));
+    for (const drop of drops) {
+      if (!drop || !Number.isSafeInteger(drop.n) || drop.n <= 0 ||
+          copy.add(drop.id, drop.n, protect) !== drop.n) return false;
+    }
+    return true;
+  }
+
+  /** Añade una recogida sólo si cabe entera; devuelve false sin tocar el saco. */
+  addAll(drops, protect = false) {
+    if (!this.canAddAll(drops, protect)) return false;
+    for (const drop of drops) this.add(drop.id, drop.n, protect);
+    return true;
+  }
+
   /** Mover dentro del mismo contenedor; sólo se permutan dos pilas completas. */
   move(from, to, qty) {
     const slots = this.slots;

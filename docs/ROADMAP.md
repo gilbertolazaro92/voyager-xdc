@@ -1,6 +1,6 @@
 # Roadmap VOYAGER
 
-Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.1** (`Voyager: 1.8`).
+Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.2** (`Voyager: 1.8`).
 
 ## Objetivo vigente
 
@@ -46,12 +46,12 @@ Mantener el juego jugable offline en Webxdc, conservar generación, controles, p
 
 ## Fase D · Integración y release
 
-**Estado:** `1.8.0` publicada en GitHub Releases (`v1.8.0`, con `voyager-1.8.0.xdc` y `.sha256`). **`1.8.1`** preparada en PR #2 para publicarse vía GitHub Releases (`v1.8.1`, con `voyager-1.8.1.xdc` y `.sha256` generados automáticamente por `.github/workflows/release.yml`, que ahora verifica que el tag coincida con `package.json` y admite `workflow_dispatch`); pendientes las pruebas en navegador/móvil y escucha real.
+**Estado:** `1.8.0` y `1.8.1` publicadas en GitHub Releases con su XDC y SHA-256. La entrega **`1.8.2`** reúne correcciones de botín, guardados y respaldo musical de la intro; se distribuye mediante `.github/workflows/release.yml`, que verifica que el tag coincida con `package.json` y adjunta `voyager-1.8.2.xdc` y `.sha256`. Siguen pendientes las pruebas en navegador/móvil y escucha real.
 
 1. Versionado `1.8.0` (`Voyager: 1.8`) consolidado en `package.json`, `make.py`, `src/game/changelog.js`, `test/smoke.js`, `README.md` y docs.
 2. `build`, sintaxis, suite headless, `test/sonido.js`, `unzip -t` y CI `build-and-test` / `release-xdc` ejecutados en verde; falta correr `npm run sonido` (Playwright/Chromium) y pruebas manuales en Delta Chat / móvil.
 3. Reprobar en dispositivo objetivo: nueva partida, semillas, guardar/cargar, importar/exportar, modos compartidos, input teclado/tacto/mando, controles de sonido, pausa, pantalla pequeña, host sin audio y recursos offline.
-4. Tamaño del XDC (`11.350.587` B / `11.084,6 KB`) y SHA-256 publicados junto con fuentes/licencias reproducibles; `scripts/release.py` incluye `.mid`, `.sf2` y `LICENSE`.
+4. El tamaño del XDC y su SHA-256 se publican junto con fuentes/licencias reproducibles; `scripts/release.py` incluye `.mid`, `.sf3` y `LICENSE`.
 5. **Distribución:** todo se mantiene en **GitHub** (no subir artefactos a Google Drive salvo petición expresa del usuario).
 
 ## No objetivos sin nueva decisión
