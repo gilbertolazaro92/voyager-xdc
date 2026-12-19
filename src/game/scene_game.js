@@ -109,6 +109,38 @@ import { renderInventory, inventorySummary } from "./inv_ui.js";
 const GOLD = "#ffcf6b";
 const CYAN = "#7ee7ef";
 
+/** Flora que perdería su apoyo al excavar una celda y botín que soltaría. */
+function floraPlan(scene, tx, ty) {
+  const p = scene.planet;
+  const trees = (p.treesInColumn(tx) || []).filter(
+    (t) => Math.floor(t.y / TILE) === ty,
+  );
+  const column = wrap(tx, p.widthTiles);
+  const plants = (p.plants || []).filter(
+    (q) => !q.talado && Math.floor(q.x / TILE) === column &&
+      Math.floor(q.y / TILE) === ty,
+  );
+  return {
+    tx, ty, trees, plants,
+    drops: [
+      ...trees.map(() => ({ id: "wood", n: 2 })),
+      ...plants.filter((q) => q.drop).map((q) => ({ id: q.drop, n: 1 })),
+    ],
+  };
+}
+
+/** Efectos de una flora cuyo botín ya ha sido entregado por la transacción. */
+function applyFloraPlan(scene, plan) {
+  for (const t of plan.trees) {
+    beginTreeBreak(t, scene.time, scene.player.facing);
+    scene.soltarFlyer({ tx: plan.tx, ty: plan.ty - 1 }, itemColor("wood"));
+  }
+  for (const q of plan.plants) {
+    q.talado = 1;
+    if (q.drop) scene.soltarFlyer({ tx: plan.tx, ty: plan.ty - 1 }, itemColor(q.drop));
+  }
+}
+
 export class GameScene {
   constructor(game) {
     this.game = game;
@@ -1053,19 +1085,25 @@ export class GameScene {
     if (!player.onGround) return false;
     // con el puntero se apunta a un arbol concreto; si no, el de al lado
     const t = objetivo || treeInReach(this.planet, player.x, 20);
-    if (!t) return false;
+    if (!t || t.talado) return false;
     const inv = player.inventory;
-    if (inv && inv.room("wood") > 0) {
-      const madera = t.kind === "seco" || t.kind === "muerto" ? 1 : 2;
-      inv.add("wood", t.kind === "cactus" ? 1 : madera);
-      // y de paso suelta semillas, mas cuantos mas bloques mida el arbol
-      const semillas = Math.random() < 0.65 ? 1 + (t.bloques >= 5 ? 1 : 0) : 0;
-      if (semillas) inv.add("seeds", semillas);
-      this.hud.toast(this.game.i18n.t("chopped"), GOLD, 1.6);
-    } else {
+    const madera = t.kind === "cactus" || t.kind === "seco" || t.kind === "muerto" ? 1 : 2;
+    // No consumas el azar de las semillas si ni siquiera cabe la madera.
+    if (!inv || inv.room("wood") < madera) {
       this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
+      return false;
+    }
+    // y de paso suelta semillas, mas cuantos mas bloques mida el arbol
+    const semillas = Math.random() < 0.65 ? 1 + (t.bloques >= 5 ? 1 : 0) : 0;
+    const drops = [{ id: "wood", n: madera }];
+    if (semillas) drops.push({ id: "seeds", n: semillas });
+    // La tala es irreversible: madera y semillas deben caber juntas.
+    if (!inv.addAll(drops)) {
+      this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
+      return false;
     }
     beginTreeBreak(t, this.time, player.facing);
+    this.hud.toast(this.game.i18n.t("chopped"), GOLD, 1.6);
     this.game.audio.tone(180, 0.12, "square", 0.22,'world','field','treeChop');
     return true;
   }
@@ -1094,7 +1132,11 @@ export class GameScene {
     if(buriedFoot(this,objetivo.tx,objetivo.ty)){this.hud.toast(this.game.i18n.t('habProtected'),'#efb182',1.6);return false;}
     if(objetivo.tile!=null && this.planet.tileAt(objetivo.tx,objetivo.ty)!==objetivo.tile)return false;
     const units=this.drillYield(objetivo.item);
-    if (!inv || inv.room(objetivo.item) < units) {
+    // Reserva el premio del tile y el de la flora que perderá su apoyo antes
+    // de modificar el terreno; no se puede comprobar cada material por separado.
+    const flora = floraPlan(this, objetivo.tx, objetivo.ty);
+    const drops = [{ id: objetivo.item, n: units }, ...flora.drops];
+    if (!inv || !inv.canAddAll(drops)) {
       if (this.time > this.avisoLlenoEn) {
         this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
         this.game.audio.play('deny');
@@ -1111,7 +1153,7 @@ export class GameScene {
     ));
     if (this.blockBursts.length > 24) this.blockBursts.shift();
 
-    inv.add(objetivo.item, units);
+    inv.addAll(drops);
     this.soltarFlyer(objetivo, itemColor(objetivo.item));
     this.swing = 1;
     this.game.audio.play(mineralCue(objetivo),.94);
@@ -1121,7 +1163,7 @@ export class GameScene {
       if(this.drillRun)this.drillRun.stopped=true;
       this.hud.toast(this.game.i18n.t('bFound'),'#a8e7fc',2.6);
     }
-    this.derribarSinSuelo(objetivo.tx, objetivo.ty);
+    this.derribarSinSuelo(objetivo.tx, objetivo.ty, { plan: flora, dropsAdded: true });
     return true;
   }
 
@@ -1366,16 +1408,16 @@ export class GameScene {
   /** Recoge la planta al alcance: da fibra, cristal o nada, segun la clase. */
   recogerPlanta(player, objetivo = null) {
     const p = objetivo || plantInReach(this.planet, player.x, 20);
-    if (!p) return false;
+    if (!p || p.talado || !p.drop) return false;
     const inv = player.inventory;
-    if (inv && inv.room(p.drop) > 0) {
-      inv.add(p.drop, 1);
-      const regla = (ITEMS[p.drop] || {})[this.game.i18n.language] || p.drop;
-      this.hud.toast(this.game.i18n.t("picked", { item: regla }), CYAN, 1.2);
-    } else {
+    const drops = [{ id: p.drop, n: 1 }];
+    if (!inv || !inv.addAll(drops)) {
       this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
+      return false;
     }
     p.talado = 1;
+    const regla = (ITEMS[p.drop] || {})[this.game.i18n.language] || p.drop;
+    this.hud.toast(this.game.i18n.t("picked", { item: regla }), CYAN, 1.2);
     this.soltarFlyer({ tx: Math.floor(p.x / TILE), ty: Math.floor(p.y / TILE) - 1 }, itemColor(p.drop));
     this.game.audio.play(p.drop === "crystal" ? "mineCrystal" : "minePlant", 0.88);
     return true;
@@ -1408,24 +1450,19 @@ export class GameScene {
    * Si al excavar se quita la tierra que sostenia un arbol, el arbol se cae
    * (y suelta su madera) en lugar de quedarse flotando.
    */
-  derribarSinSuelo(tx, ty) {
-    for (const t of this.planet.treesInColumn(tx)) {
-      if (Math.floor(t.y/TILE)!==ty) continue; // una galería profunda no tala un árbol en la superficie
-      beginTreeBreak(t, this.time, this.player.facing);
-      this.player.inventory.add("wood", 2);
-      this.soltarFlyer({ tx, ty: ty - 1 }, itemColor("wood"));
-    }
-    // lo mismo con las matas: si se quita la tierra que las sujetaba, se
-    // arrancan (y sueltan lo que dieran) en vez de quedarse en el aire
-    for (const q of this.planet.plants || []) {
-      if (q.talado || Math.floor(q.x / TILE) !== wrap(tx, this.planet.widthTiles)) continue;
-      if (Math.floor(q.y/TILE)!==ty) continue; // sólo se retiró el apoyo si se rompió su propia celda
-      q.talado = 1;
-      if (q.drop) {
-        this.player.inventory.add(q.drop, 1);
-        this.soltarFlyer({ tx, ty: ty - 1 }, itemColor(q.drop));
+  derribarSinSuelo(tx, ty, prepared = null) {
+    const plan = prepared?.plan || floraPlan(this, tx, ty);
+    const inv = this.player.inventory;
+    // `prepared` es la reserva ya realizada por romperTileLocal, que incluye
+    // también el material del tile. La llamada normal hace su propia reserva.
+    if (!prepared?.dropsAdded && plan.drops.length) {
+      if (!inv || !inv.addAll(plan.drops)) {
+        this.hud.toast(this.game.i18n.t("inventoryFull"), "#ff8f6b", 1.8);
+        return false;
       }
     }
+    applyFloraPlan(this, plan);
+    return true;
   }
 
   /** Material que sale del bloque roto y vuela hasta el resumen del saco. */
