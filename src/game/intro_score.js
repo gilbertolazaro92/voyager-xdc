@@ -194,20 +194,47 @@ export class IntroMusic {
       return Math.min(32, t + dt);
     }
     if (this.midi) {
-      this.midi.ensureReady(ctx);
-      if (this.midi.isReadyFor(ctx)) this.midi.loadMidi("INTRO");
+      try {
+        // La carga es oportunista: la síntesis procedural no espera al SF2/MIDI.
+        const ready = this.midi.ensureReady(ctx);
+        ready?.catch?.(() => {});
+        if (this.midi.isReadyFor(ctx)) {
+          const loading = this.midi.loadMidi("INTRO");
+          loading?.catch?.(() => {});
+        }
+      } catch {}
     }
     if (!this.track && t < 31.97) {
+      let track = null;
       try {
-        this.track = this.midi?.startIntro(t) || performIntro(ctx, t, this.audio.channel("music"));
+        track = this.midi?.startIntro(t);
       } catch {
-        this.stop();
+        // No dejar una inicialización MIDI a medias sobre la alternativa.
+        try { this.midi?.stop?.("intro", 0.05); } catch {}
       }
+      if (!track) {
+        try {
+          track = performIntro(ctx, t, this.audio.channel("music"));
+        } catch {
+          this.stop();
+        }
+      }
+      this.track = track || null;
     }
-    return this.track ? Math.max(t, this.track.position()) : Math.min(32, t + dt);
+    if (this.track) {
+      try {
+        const position = this.track.position();
+        if (Number.isFinite(position)) return Math.max(t, Math.min(32, position));
+      } catch {}
+      // Un handle MIDI roto no debe congelar el filme ni repetirse cada frame.
+      const broken = this.track;
+      this.stop();
+      if (broken?.engine === "midi") this.midi = null;
+    }
+    return Math.min(32, t + dt);
   }
   stop() {
-    this.track?.stop();
+    try { this.track?.stop(); } catch {}
     this.track = null;
   }
 }
