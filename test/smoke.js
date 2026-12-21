@@ -192,7 +192,7 @@ check("banco secreto: cinco clics rápidos en la nave, sólo en la portada", () 
 check("banco oculto: no ofrece picado ×1,5 y puede iniciar una partida de prueba F0", () => {
   const title = game.title, mouse = game.mouse;
   title.mode = "root";
-  if (global.VOYAGER_VERSION !== "1.8.2") throw new Error("versión del bundle desactualizada");
+  if (global.VOYAGER_VERSION !== "1.8.3") throw new Error("versión del bundle desactualizada");
   game.input.pressed.clear();
   game.touch.buttonEdges.clear();
   game.touch.buttons.B.down = false;

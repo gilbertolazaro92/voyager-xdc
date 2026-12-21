@@ -1,9 +1,27 @@
 /**
- * Historial de versiones y registro de cambios (Changelog) de VOYAGER.
- * Accesible desde el menu principal en espanol e ingles.
+ * Historial editable de versiones de VOYAGER, conservado como referencia y para
+ * pruebas de compatibilidad. En 1.8.3 no se incluye en make.py SOURCES ni se
+ * muestra en el menú; las entradas históricas no describen el paquete actual.
  */
 
 export const CHANGELOG = [
+  {
+    version: "1.8.3",
+    name: { es: "Robustez MIDI, pruebas web y documentación", en: "MIDI Robustness, Web Tests & Documentation" },
+    date: "21 Dec 2026",
+    changes: {
+      es: [
+        "La intro coordina la carga asíncrona MIDI, reinicia su estado al repetir, invalida cargas al cambiar de AudioContext y calcula posición y fundido con AudioContext.currentTime; los fallos conservan el respaldo procedural.",
+        "compress_sf3.py registra el SF3 final, su hash, calidad y el SF2 intermedio. Cuatro arneses web extraen el XDC completo y sirven sus assets relativos offline, incluido el iframe aislado.",
+        "Documentación y créditos actualizados a 146 recursos, 13 MIDI y SF3. Se retiran dos informes y nueve utilidades/pruebas 0.x aprobadas, conservando ZIP fuente, fixtures y compatibilidad histórica.",
+      ],
+      en: [
+        "The intro coordinates asynchronous MIDI loading, resets when replaying, invalidates loads across AudioContext changes, and uses AudioContext.currentTime for position and fades; failures retain procedural fallback.",
+        "compress_sf3.py records the final SF3, its hash, quality, and the intermediate SF2. Four web harnesses extract the complete XDC and serve relative assets offline, including the sandboxed iframe.",
+        "Documentation and credits updated for 146 assets, 13 MIDI tracks, and SF3. Two reports and nine approved 0.x utilities/tests were removed while preserving source ZIPs, fixtures, and historical compatibility.",
+      ],
+    },
+  },
   {
     version: "1.8.2",
     name: { es: "Correcciones de botín, guardados y presentación", en: "Harvest, Save & Intro Fixes" },

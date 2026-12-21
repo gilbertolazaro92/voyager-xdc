@@ -6,7 +6,7 @@ export const BEACON_BEAT = 21;
 // [pulso, nota MIDI, duración en pulsos, velocidad, instrumento, panorama]
 const rows = [];
 function note(t, n, d, v, voice, pan = 0) {
-  rows.push(Object.freeze([t, n, Math.min(d, 32 - t), v, voice, pan]));
+  rows.push(Object.freeze([t, n, Math.min(d, FILM_SECONDS - t), v, voice, pan]));
 }
 // Quinta abierta que se convierte en un acorde extendido. El bajo se mueve sólo al cambiar el plano.
 for (const [i, bass, mid, hi] of [
@@ -110,7 +110,7 @@ export function performIntro(ctx, from = 0, destination = ctx.destination, lead 
     master = ctx.createGain(),
     oscs = [],
     parts = [];
-  const end = at + 32 - from;
+  const end = at + FILM_SECONDS - from;
   master.gain.setValueAtTime(0, ctx.currentTime);
   master.gain.linearRampToValueAtTime(0.66, Math.min(end, at + 0.025));
   master.gain.setValueAtTime(0.66, Math.max(at + 0.025, end - 0.65));
@@ -159,7 +159,7 @@ export function performIntro(ctx, from = 0, destination = ctx.destination, lead 
     at,
     master,
     position() {
-      return Math.min(32, from + Math.max(0, ctx.currentTime - at));
+      return Math.min(FILM_SECONDS, from + Math.max(0, ctx.currentTime - at));
     },
     stop() {
       if (stopped) return;
@@ -181,36 +181,103 @@ export class IntroMusic {
     this.audio = audio;
     this.track = null;
     this.midi = getMidiMusicEngine(audio);
+    this.pending = null;
+    this.pendingContext = null;
+    this.midiReady = false;
+    this.midiFailed = false;
+    this.generation = 0;
   }
   unlock() {
     try {
       this.audio.unlock();
     } catch {}
   }
+  reset() {
+    this.stop();
+    this.generation++;
+    this.pending = null;
+    this.pendingContext = null;
+    this.midiReady = false;
+    this.midiFailed = false;
+    if (!this.midi) this.midi = getMidiMusicEngine(this.audio);
+  }
+  prepare(ctx) {
+    if (this.pending || this.midiReady || this.midiFailed || !this.midi) return;
+    const engine = this.midi,
+      generation = this.generation,
+      loadingContext = ctx;
+    try {
+      const ready = engine.ensureReady(ctx);
+      // La API real es asíncrona. Una implementación síncrona que no pudo
+      // iniciar antes usa el respaldo sin dejar la película bloqueada.
+      if (!ready || typeof ready.then !== "function") {
+        this.midiFailed = true;
+        return;
+      }
+      const loading = Promise.resolve(ready)
+        .then((ok) => {
+          if (generation !== this.generation || engine !== this.midi || this.audio.context !== ctx) return null;
+          if (!ok || !engine.isReadyFor(ctx)) return null;
+          return engine.loadMidi("INTRO");
+        })
+        .then((buf) => !!buf);
+      this.pendingContext = loadingContext;
+      this.pending = loading.then(
+        (ok) => {
+          if (generation !== this.generation || engine !== this.midi || this.audio.context !== loadingContext) return;
+          this.pending = null;
+          this.pendingContext = null;
+          this.midiReady = ok;
+          this.midiFailed = !ok;
+        },
+        () => {
+          if (generation !== this.generation || engine !== this.midi || this.audio.context !== loadingContext) return;
+          this.pending = null;
+          this.pendingContext = null;
+          this.midiReady = false;
+          this.midiFailed = true;
+        },
+      );
+    } catch {
+      this.midiReady = false;
+      this.midiFailed = true;
+    }
+  }
   tick(t, dt, muted) {
     const ctx = this.audio.context;
     if (muted || !this.audio.hasLevel("music") || !ctx || ctx.state !== "running") {
       this.stop();
-      return Math.min(32, t + dt);
+      return Math.min(FILM_SECONDS, t + dt);
     }
-    if (this.midi) {
-      try {
-        // La carga es oportunista: la síntesis procedural no espera al SF2/MIDI.
-        const ready = this.midi.ensureReady(ctx);
-        ready?.catch?.(() => {});
-        if (this.midi.isReadyFor(ctx)) {
-          const loading = this.midi.loadMidi("INTRO");
-          loading?.catch?.(() => {});
-        }
-      } catch {}
+    if (this.pending && this.pendingContext !== ctx) {
+      // Una carga del contexto anterior no debe congelar ni reactivar el nuevo.
+      this.generation++;
+      this.pending = null;
+      this.pendingContext = null;
+      this.midiReady = false;
+      this.midiFailed = false;
     }
-    if (!this.track && t < 31.97) {
+    if (!this.track && t < FILM_SECONDS - 0.03) {
       let track = null;
-      try {
-        track = this.midi?.startIntro(t);
-      } catch {
-        // No dejar una inicialización MIDI a medias sobre la alternativa.
-        try { this.midi?.stop?.("intro", 0.05); } catch {}
+      if (this.midi && !this.midiFailed) {
+        if (!this.pending) {
+          try {
+            track = this.midi.startIntro(t, FILM_SECONDS);
+            if (track) this.midiReady = true;
+            else if (this.midiReady) this.midiFailed = true;
+          } catch {
+            // No dejar una inicialización MIDI a medias sobre la alternativa.
+            try { this.midi.stop?.("intro", 0.05); } catch {}
+            this.midiReady = false;
+            this.midiFailed = true;
+          }
+        }
+        if (!track && !this.midiFailed) {
+          this.prepare(ctx);
+          // El video no avanza mientras se prepara el tema nuevo. Así el primer
+          // arranque y una repetición empiezan en el mismo pulso musical.
+          if (this.pending) return Math.min(FILM_SECONDS, t);
+        }
       }
       if (!track) {
         try {
@@ -224,14 +291,20 @@ export class IntroMusic {
     if (this.track) {
       try {
         const position = this.track.position();
-        if (Number.isFinite(position)) return Math.max(t, Math.min(32, position));
+        if (Number.isFinite(position)) return Math.max(t, Math.min(FILM_SECONDS, position));
       } catch {}
       // Un handle MIDI roto no debe congelar el filme ni repetirse cada frame.
       const broken = this.track;
       this.stop();
-      if (broken?.engine === "midi") this.midi = null;
+      if (broken?.engine === "midi") {
+        this.midi = null;
+        this.pending = null;
+        this.pendingContext = null;
+        this.midiReady = false;
+        this.midiFailed = true;
+      }
     }
-    return Math.min(32, t + dt);
+    return Math.min(FILM_SECONDS, t + dt);
   }
   stop() {
     try { this.track?.stop(); } catch {}

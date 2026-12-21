@@ -2,46 +2,53 @@
 
 ## Producto y distribución
 
-- VOYAGER se distribuye como Webxdc y los adjuntos deben poder jugarse sin depender de una conexión de Internet.
-- La experiencia compartida se limita a las APIs Webxdc del host; no introducir un backend externo en este paquete.
-- El lema español de portada es **«Descubre el universo»** (inglés: **“Discover the universe”**).
-- Todo el código, releases y artefactos se mantienen en **GitHub** (`v1.8.0` y `.github/workflows/release.yml`); no se sube nada a Google Drive salvo petición expresa del usuario.
+- VOYAGER se distribuye como Webxdc offline; no introduce backend, CDN ni streaming en runtime.
+- La experiencia compartida usa sólo las APIs del host y respeta el aislamiento de cada adjunto.
+- El lema es **«Descubre el universo»** / **“Discover the universe”**.
+- El código y las releases se mantienen en GitHub. No se suben artefactos a Google Drive u otros servicios salvo petición expresa; una subida anterior autorizada no cambia esta regla.
+- Una limpieza documental, por sí sola, no implica cambiar `package.json`, crear commit/tag ni publicar; toda release requiere una petición expresa.
 
 ## Gráficos
 
-- Preservar pixel art nítido, contenido, densidad, capas, animación y efectos visuales.
-- Se aceptan cachés que consuman más memoria si aceleran el juego, siempre con límite e invalidación correcta.
-- No afirmar una mejora de rendimiento sin medirla y documentar método/entorno.
-- El preset de máxima calidad se denomina **Original**, conserva su aspecto actual y no se añade un preset adicional.
-- En presets inferiores, no modificar la salida visual sin consultarlo; priorizar optimizaciones internas visualmente equivalentes.
+- Preservar pixel art, contenido, densidad, capas, animación y efectos.
+- Se puede aceptar más memoria en cachés si acelera el juego, siempre con límite, claves completas, invalidación correcta y una mejora medida.
+- No afirmar mejoras de rendimiento sin método, entorno y medición.
+- **Original** es el preset máximo y conserva su aspecto; no se añade otro.
+- En presets inferiores se prefieren optimizaciones visualmente equivalentes; cualquier cambio visible se consulta.
 
 ## Audio: alcance y lógica
 
-- Reemplazo aprobado para efectos, tonos directos, camas ambientales y música.
-- Efectos descargados con carácter retro/pixelado; una muestra distinta por ID de cue siempre que la fuente encaje y la licencia se verifique.
-- Los 53 renglones / 54 llamadas originales de tonos simples en 13 módulos se agruparon según función/contexto en 21 clips CC0-1.0 (50 llamadas activas), conservando muestras específicas para herramientas, combate y navegación.
-- Reemplazar turbina, jet y ambiente de habitación por loops, conservando la respuesta dinámica de turbina/jet al estado/potencia.
-- Mantener disparadores, sincronía, distancia, paneo, variación, buses, niveles, pausa y transiciones. Cambiar la fuente, no la mecánica.
-- Si no se encuentra un recurso con licencia adecuada que encaje, dejar el cue sintetizado temporalmente.
+- Se mantienen disparadores, sincronía, distancia, paneo, variación, buses, niveles, pausa y transiciones; cambiar la fuente no cambia la mecánica.
+- Los efectos conservan una estética retro/pixelada y una muestra distinta por ID cuando la fuente encaja y su licencia está verificada. Si no hay una fuente adecuada, el cue sintetizado permanece. Los tonos directos se consolidan por función/contexto en 21 clips; `cue` es opcional y conserva el oscilador de respaldo.
+- Las camas `turbine` y `jet` conservan su respuesta dinámica al estado/potencia; no se sustituyen por un loop de volumen fijo.
+- El lote actual tiene **146 recursos mono**: 120 efectos, 5 camas y 21 tonos. Son 144 MP3 más `uiTick.wav` y `jetOff.wav`, elegidos por tamaño.
+- Hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`) con atribución empaquetada.
+- Si una carga falla o el buffer aún no está listo, se conserva la síntesis/oscilador de respaldo; no se reintenta indefinidamente.
+- Los 11 ZIP fuente se conservan en Git porque `prepare_audio.py` los necesita para regenerar y auditar los recursos.
 
-## Música (Fase C en prototipo medible)
+## Música
 
-- Doce archivos MIDI generados de forma determinista: diez biomas, cuevas y presentación.
-- Arquitectura actualizada en `1.8.1` ([Evaluación MIDI/SF2](EVALUACION-MIDI-SF2.md)): **`spessasynth_lib` (Apache-2.0)** + **sub-banco SF3 recortado (MIT)** (`voyager-gm.sf3`, 10 presets / 65 muestras Ogg Vorbis `q=0.45`, `1,18 MiB`, decodificadas con el `stb_vorbis` WASM integrado en `spessasynth_processor.min.js`, sin depender del decodificador OGG de iOS WKWebView), reduciendo `voyager.xdc` de `11,46 MiB` a **`2,76 MiB`**.
-- Efectos puntuales, tonos directos y camas ambientales en **mono** MP3 (`MPEG_LAYER_III`, `q=0.5`, cabeceras `Xing`/`Info` + `LAME` gapless en las 5 camas; se conservan `uiTick.wav` y `jetOff.wav` por ser más pequeños) para compatibilidad total iOS/Android/escritorio (`146` recursos = `659.528` bytes en runtime); `145` CC0-1.0/dominio público y `1` CC-BY-4.0 (`windPass`, atribución en `docs/AUDIO-CREDITS.md`).
-- Tonos directos (`AudioBus.tone(..., cue)`): los 53 renglones / 54 llamadas originales en **13 módulos** (se consolidaron 4 capas osciladoras redundantes) quedan cubiertos al **100 %** (**50/50 llamadas activas** mapeadas a **21 clips CC0-1.0** reutilizando los ZIP ya presentes). El 7.º parámetro `cue` es opcional y conserva el respaldo automático al oscilador cuando falta o el buffer aún no ha cargado, manteniendo intacto `test/ajustes_web.py`.
-- Síntesis MIDI en tiempo real con recursos locales (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`); no Web MIDI ni servicios externos.
-- Loop por contexto y transición de tres segundos al cambiar de tema (`fade-out 1,5 s → swap → fade-in 1,5 s` sobre un único `WorkletSynthesizer`).
-- Respaldo procedural de música (`biome_music.js`, `intro_score.js`): permanece activo en `1.8.0`, pero **se planea retirarlo** una vez validados `AudioWorklet`, rendimiento y `spessasynth_lib` #39 en navegador real y Delta Chat móvil.
+- Hay **13 MIDI deterministas**: diez biomas, cueva, combate e intro.
+- El paquete usa SpessaSynth Apache-2.0 y `voyager-gm.sf3` MIT, con 10 presets/65 muestras Ogg Vorbis y decodificación local en AudioWorklet. Las ganancias actuales son `BIOME_MIDI_GAIN = 1.05` e `INTRO_MIDI_GAIN = 1.55`; ajustarlas requiere escucha y no altera la mecánica.
+- El SF2 PCM16 es sólo un intermedio de regeneración, no el artefacto empaquetado. `compress_sf3.py` genera el SF3 y actualiza los metadatos con las rutas por defecto.
+- `FluidR3_GM.sf3` es una dependencia externa identificada por SHA-256 y `spessasynth_core` por su versión 4.4.16; no se promete regeneración autocontenida sin ellas.
+- La intro usa el reloj de `AudioContext` para la posición MIDI y admite carga asíncrona antes del primer pulso. No se mezclan relojes para afirmar sincronía.
+- El respaldo procedural permanece. Retirarlo sólo se decidirá después de validar AudioWorklet, rendimiento, escucha y Delta Chat.
 
-## Formatos y licencias de audio
+## Formatos y licencias
 
-- Enfoque mixto: WAV PCM para efectos cortos; OGG Vorbis para beds; MIDI para música. Validar todo dentro del Webxdc.
-- Se aceptan CC0 y CC-BY; atribución/documentación para CC-BY en un archivo del proyecto.
-- Se autorizan recorte de silencios, normalización, pitch/velocidad, fundidos y edición de loops si se conservan originales y se registran cambios.
-- Sin tope de tamaño fijado; informar tamaño de una selección antes de decidir otra cosa.
+- Formato vigente: MP3/WAV mono para efectos, tonos y camas; MIDI+SF3 para música. WAV se conserva sólo en dos clips; OGG y SF2 como salidas generales pertenecen a etapas históricas o al intermedio de regeneración.
+- Nuevas muestras se aceptan bajo CC0 o CC-BY con procedencia verificable. Las excepciones MIT/Apache-2.0 ya integradas conservan licencia y `NOTICE`; cualquier nueva excepción requiere revisión expresa.
+- Se autorizan recorte de silencios, normalización, pitch/velocidad, filtros, fundidos y edición de loops si se conservan originales, hashes y cambios en manifiesto/procedencia/créditos.
+- No hay un tope de tamaño fijado; se informa el tamaño antes de otra conversión.
+
+## Pruebas y limpieza
+
+- Las golden masters y migraciones 0.x/pre-1.0/1.5–1.6 se conservan con sus bases y fixtures; no se reescriben como si fueran pruebas actuales. Las decisiones históricas ya aplicadas no se presentan como nuevas decisiones pendientes de aprobación.
+- Las suites preparadas para el XDC actual extraen todos sus recursos y los sirven offline; no exigen un ZIP de sólo tres archivos.
+- Todo borrado nuevo de documentación, scripts, fixtures o assets se consulta con una lista exacta y una recomendación explícita.
+- Los artefactos ignorados no se confunden con fuentes. Se pueden limpiar cachés desechables conservando el entorno y las salidas necesarias para validar.
 
 ## Licencia del repositorio
 
-- El usuario eligió MIT para el código, con titular indicado como **VOYAGER contributors**.
-- Las licencias del audio y otros recursos de terceros continúan siendo sus propias licencias; MIT no reemplaza ni amplía permisos de terceros.
+El código original usa MIT con titular **VOYAGER contributors**. Las licencias de audio, bancos, tipografías y bibliotecas de terceros continúan siendo las suyas; MIT no reemplaza ni amplía esos permisos.

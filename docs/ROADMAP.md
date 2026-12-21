@@ -1,62 +1,73 @@
 # Roadmap VOYAGER
 
-Este roadmap separa funciones ya disponibles de trabajo pendiente. No es una promesa de fechas; cada fase pasa a «completada» sólo después de implementar, probar y documentar su salida. La versión vigente es **1.8.2** (`Voyager: 1.8`).
+La versión de la fuente es **1.8.3** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
 
 ## Objetivo vigente
 
-Mantener el juego jugable offline en Webxdc, conservar generación, controles, persistencia, gameplay y presentación visual; completar la migración de audio bajo las decisiones confirmadas por el usuario. Después, cerrar pruebas de compatibilidad, empaquetar la release y publicar el repositorio por el usuario.
+Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, persistencia, gameplay y presentación, y validar el audio integrado en navegadores y hosts objetivo antes de declarar compatibilidad o retirar respaldos.
 
-## Fase A · Documentación y estructura GitHub
+## A · Documentación y estructura del proyecto
 
-**Estado:** preparada en el paquete actual.
+**Estado:** documentación consolidada en 1.8.3.
 
-- README, arquitectura, estado, funcionalidades, pruebas, contribución, decisiones y roadmap consolidados.
-- Retirar de la documentación vigente los informes/guías de tareas antiguas ya implementadas que no son imprescindibles como referencia.
-- Mantener fixtures históricos que requieren pruebas bajo `test/fixtures`, no mezclados con documentación de producto.
-- MIT para código con titular «VOYAGER contributors»; excepciones y créditos de activos en sus manifiestos.
-- ZIP listo para importar a GitHub; no se crea repositorio remoto ni se publica automáticamente.
+- README y documentos vigentes describen SF3/MP3, 146 recursos y 13 MIDI, sin enlaces a informes eliminados.
+- Se conservan licencias, créditos, procedencia, fixtures vivos y verificadores de compatibilidad.
+- Se eliminaron sólo `EVALUACION-MIDI-SF2.md`, `INVENTARIO-SONORO-VOYAGER.md` y las nueve utilidades/pruebas 0.x aprobadas expresamente; su trazabilidad permanece en Git.
+- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.3.
 
-## Fase B · Reemplazo de efectos y camas
+## B · Efectos, tonos y camas
 
-**Estado:** efectos, camas y tonos empaquetados (**124/124**); pendientes pruebas en navegador/móvil y escucha real.
+**Estado:** 146 recursos mono integrados y verificados por hash; validación real pendiente.
 
-### Hecho en los lotes B1–B5
-- Cargador offline y empaquetado de recursos con fallback a síntesis (`src/core/audio.js`, `make.py`).
-- **100 de 100 cues nombrados**, **3 de 3 camas continuas** y **21 clips de tono directo** (cubriendo las **50/50 llamadas `.tone(..., cue)` activas en 13 módulos** tras consolidar 4 capas osciladoras redundantes de los 53 renglones / 54 llamadas originales) tienen muestra licenciada en mono (`123` CC0 1.0 + `1` CC-BY 4.0 `windPass`, `2.658.168` bytes en runtime, `clip=0`).
-- Manifiesto, hashes SHA-256, fuentes ZIP y procedimiento reproducible (`scripts/prepare_audio.py`) documentados en `docs/AUDIO-CREDITS.md`.
+- 120 efectos, 5 camas y 21 tonos; 144 MP3 y dos WAV, con respaldo procedural.
+- Los 11 ZIP fuente, manifiesto, procedencia y créditos permiten auditar y regenerar las muestras.
 
-### Pendiente
-1. Escucha física en altavoces/móviles para afinar niveles, duraciones y transiciones de los nuevos clips (incluidos los 17 de R5, los 21 de R6 y el balance `BIOME_MIDI_GAIN=1.05` / `INTRO_MIDI_GAIN=1.55`) sin alterar disparadores.
-2. Probar el audio local dentro de Webxdc real, incluida carga en frío, offline, pausa, silencio, pérdida de foco, error de decodificación y desfase de reloj `spessasynth_lib` #39 en Chromium 154/155.
-3. Ejecutar `npm run sonido` en un entorno con Playwright/Chromium.
+**Pendiente:**
 
-**Criterio de salida:** cada asset empaquetado tiene origen/autor/licencia, hash y transformación; IDs cubiertos están listados; build y pruebas pasan; validación web y en dispositivos objetivo se documenta sin exagerar resultados.
+1. Escuchar niveles, duraciones, loops y transiciones en altavoces y dispositivos objetivo.
+2. Probar carga en frío, offline, pausa, silencio, pérdida de foco, error de decodificación y cambio de contexto en Webxdc real.
+3. Ejecutar las cuatro suites actualizadas y `npm run sonido` en un entorno con Playwright y navegadores; el mapeo actual de `sonido_web.py` no cubre por sí solo MIDI/SF3.
 
-## Fase C · Música MIDI y banco GM
+**Criterio de salida:** origen/autor/licencia/hash/transformación documentados; build y pruebas headless verdes; comportamiento offline y escucha validados sin cambiar disparadores ni mecánica.
 
-**Estado:** prototipo offline integrado; falta validación real en navegador/Delta Chat y escucha física.
+## C · Música MIDI/SF3
 
-- 12 archivos MIDI generados de forma determinista (`scripts/generate_midis.mjs`: diez biomas, cueva y *Espacio profundo*, `7.157` bytes).
-- Sub-banco SF2 PCM16 recortado de `FluidR3 GM` MIT (`voyager-gm.sf2`, 10 presets / 65 muestras, `7,95 MiB`, `scripts/trim_soundfont.mjs`).
-- Motor `spessasynth_lib@4.4.13` (`Apache-2.0`) integrado en `src/game/midi_music.js` con respaldo automático a la síntesis Web Audio procedural y ganancias recalibradas (`BIOME_MIDI_GAIN = 1.05`, `INTRO_MIDI_GAIN = 1.55`).
-- Conserva loop por contexto, fundido cruzado de tres segundos, bus de Música, volumen, pausa y sincronía con la presentación (`test/midi_music.mjs`).
-- **Pendiente:** probar `AudioWorklet`, memoria, arranque, CPU, posibles cortes al cambiar de bioma y el posible desfase de reloj de `spessasynth_lib` #39 en Chromium/Delta Chat Android. Tras validar la música MIDI/SF2 en dispositivos reales, se planea retirar el respaldo procedural (`biome_music.js`, `intro_score.js`).
+**Estado:** integrada en la fuente; no certificada en navegador/Delta Chat.
 
-**Criterio de salida:** 12 MIDI reproducibles offline con el banco local, sin Web MIDI ni endpoints; licencias/atribuciones completas; bucles y cambios de bioma válidos; compatibilidad/rendimiento informados y suite de audio ejecutada en un Webxdc objetivo.
+- 13 partituras: diez biomas, cueva, combate e intro.
+- SpessaSynth local y `voyager-gm.sf3` recortado, con licencias y avisos empaquetados.
+- Loops, transiciones, reloj de intro, invalidación de cargas y respaldo procedural cubiertos por pruebas headless.
 
-## Fase D · Integración y release
+**Pendiente:**
 
-**Estado:** `1.8.0` y `1.8.1` publicadas en GitHub Releases con su XDC y SHA-256. La entrega **`1.8.2`** reúne correcciones de botín, guardados y respaldo musical de la intro; se distribuye mediante `.github/workflows/release.yml`, que verifica que el tag coincida con `package.json` y adjunta `voyager-1.8.2.xdc` y `.sha256`. Siguen pendientes las pruebas en navegador/móvil y escucha real.
+1. Validar AudioWorklet, decodificación SF3, arranque asíncrono, seek, pausa/reanudación y cambio de contexto en Chromium, WebKit y Delta Chat.
+2. Medir memoria/CPU y escuchar loops, fundidos, combate e intro en dispositivos modestos.
+3. Documentar cualquier limitación del motor con versión y reproducción; no ocultar fallos detrás del respaldo.
 
-1. Versionado `1.8.0` (`Voyager: 1.8`) consolidado en `package.json`, `make.py`, `src/game/changelog.js`, `test/smoke.js`, `README.md` y docs.
-2. `build`, sintaxis, suite headless, `test/sonido.js`, `unzip -t` y CI `build-and-test` / `release-xdc` ejecutados en verde; falta correr `npm run sonido` (Playwright/Chromium) y pruebas manuales en Delta Chat / móvil.
-3. Reprobar en dispositivo objetivo: nueva partida, semillas, guardar/cargar, importar/exportar, modos compartidos, input teclado/tacto/mando, controles de sonido, pausa, pantalla pequeña, host sin audio y recursos offline.
-4. El tamaño del XDC y su SHA-256 se publican junto con fuentes/licencias reproducibles; `scripts/release.py` incluye `.mid`, `.sf3` y `LICENSE`.
-5. **Distribución:** todo se mantiene en **GitHub** (no subir artefactos a Google Drive salvo petición expresa del usuario).
+**Criterio de salida:** reproducción offline y sincronía validadas en hosts objetivo, licencias completas y resultados de rendimiento/escucha registrados. Retirar `biome_music.js` o `intro_score.js` como respaldo requiere una decisión expresa después de esa validación.
 
-## No objetivos sin nueva decisión
+## D · Integración, compatibilidad y publicación
 
-- No bajar resolución, densidad, cantidad de objetos, efectos, capas, animaciones o contenido de juego para resolver problemas de rendimiento.
-- No cambiar los seis presets ni la apariencia del perfil superior «Original».
-- No cambiar lógica de gameplay, semillas, guardados, input o generación como efecto secundario del reemplazo de sonido.
-- No depender de audio online dentro de la partida.
+**Estado:** proceso de release disponible para 1.8.3.
+
+- CI ejecuta build, sintaxis, pruebas headless e integridad ZIP; no ejecuta Playwright.
+- El workflow de release exige tag=versión de `package.json` y publica XDC+SHA-256 en GitHub Releases.
+- Un build local, una CI verde o un tag no certifican navegador, escucha ni comportamiento en dispositivos.
+
+**Pendiente:**
+
+1. Ejecutar las cuatro suites actuales modernizadas y las pruebas históricas con sus bases concretas cuando sean pertinentes.
+2. Reprobar nueva partida, semillas, guardar/cargar, importar/exportar, modo compartido, entradas, audio, pausa y pantallas pequeñas en dispositivos objetivo.
+3. Conservar la correspondencia entre versión, tag y artefacto en futuras entregas; toda publicación requiere una petición expresa.
+
+## Límites de cambios no autorizados
+
+Una revisión documental no autoriza por sí misma:
+
+- Cambiar resolución, densidad, objetos, efectos, capas, animaciones, presets o la apariencia de **Original**.
+- Alterar gameplay, semillas, guardados, input o generación.
+- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.3.
+- Añadir dependencias online en runtime.
+- Crear commit, tag o publicación.
+
+Cualquier cambio de ese alcance requeriría una petición y una decisión específicas.

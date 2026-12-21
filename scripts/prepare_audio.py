@@ -2,11 +2,13 @@
 """Reproduce los recursos de audio licenciados desde los ZIP originales.
 
 No inventa ni descarga fuentes; sólo procesa entradas fijadas en
-assets/audio/manifest.json:
-- Efectos: recorte opcional de silencios/duración, fundidos cortos de borde,
-  normalización de RMS activo hacia targetRms con techo de pico y WAV PCM16.
-- Beds: fundido cruzado circular (loopCrossfadeMs), normalización opcional
-  con techo de pico (o soft-limit explícito) y codificación OGG Vorbis.
+assets/audio/manifest.json y en los ZIP de assets/audio/source/:
+- Efectos y tonos: mezcla a mono, recorte opcional de silencios/duración,
+  fundidos, filtros y normalización de RMS activo hacia targetRms con techo de pico.
+- Beds: fundido cruzado circular (loopCrossfadeMs) y normalización opcional
+  con techo de pico o soft-limit explícito.
+- El formato final lo determina record.path: MP3, WAV PCM16 u OGG Vorbis.
+  El lote actual usa 144 MP3 y dos WAV (uiTick y jetOff); --verify no reescribe nada.
 """
 from __future__ import annotations
 

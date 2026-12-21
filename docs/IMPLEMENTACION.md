@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Documento funcional de VOYAGER **1.8.2**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
+Documento funcional de VOYAGER **1.8.3**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
 
 ## Exploración
 
@@ -41,8 +41,8 @@ Documento funcional de VOYAGER **1.8.2**. Describe sistemas presentes en el proy
 
 - Canvas 2D, pixel art con suavizado controlado, ajustes gráficos y cachés de renderer.
 - El preset superior de máxima calidad se denomina **Original**; conserva sus parámetros visuales.
-- Sonidos de efectos y ambientes proceden de Web Audio y/o muestras locales incluidas; el primer lote de sustitución se detalla en [Inventario sonoro](INVENTARIO-SONORO-VOYAGER.md).
-- La música actual de biomas/cuevas y presentación permanece procedural. La reproducción MIDI/SF2 está planificada, no se lista como implementada.
+- Efectos, tonos y camas usan muestras locales mono incluidas en el XDC —146 recursos: 144 MP3 y 2 WAV— con respaldo procedural durante la carga o ante fallos. Autores, licencias y transformaciones están en [Créditos de audio](AUDIO-CREDITS.md).
+- Biomas, cueva, combate y presentación tienen 13 partituras MIDI reproducidas offline mediante SpessaSynth y `voyager-gm.sf3`; existe respaldo procedural. La integración está implementada, pero AudioWorklet real, escucha y compatibilidad en Delta Chat siguen pendientes de validación.
 
 ## Puntos de entrada técnicos
 
@@ -52,5 +52,5 @@ Documento funcional de VOYAGER **1.8.2**. Describe sistemas presentes en el proy
 | Mundo y ambiente | `src/game/world.js`, `environment.js`, `weather.js`, `water_field.js`, `grotto_field.js`, módulos de bioma y relieve |
 | Jugador y nave | `src/game/player.js`, `ship.js`, `flight_model.js`, `flight_scene.js`, `alcaudon_model.js` |
 | Inventario/guardados | `src/game/inventory.js`, `saves.js`, `save_file.js`, `return_ledger.js` |
-| Audio | `src/core/audio.js`, `foley_bank.js`, `mixer.js`, `src/game/soundscape.js`, `sound_events.js`, `biome_music.js`, `intro_score.js` |
+| Audio | `src/core/audio.js`, `foley_bank.js`, `mixer.js`, `src/game/soundscape.js`, `sound_events.js`, `biome_music.js`, `midi_music.js`, `intro_score.js`, `scene_intro.js` |
 | Webxdc/arranque | `src/main.js`, `template.html`, `make.py` |

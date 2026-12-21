@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Prueba el XDC compilado (sin servidor), con Chromium y eventos reales. --shots guarda PNG."""
-import argparse, json, tempfile, tomllib
+"""Prueba el XDC compilado en un origen virtual offline, con Chromium y eventos reales. --shots guarda PNG."""
+import argparse, tempfile
 from pathlib import Path
 from veterano import VETERAN
-from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 from selene_web import mission
 from chart_web import chart
 from pad_web import play_pad
+from xdc_web import DEFAULT_ORIGIN, OfflineSite, extract_xdc
 
 ROOT=Path(__file__).resolve().parents[1]
 import sys
@@ -83,23 +83,33 @@ def mobile(ctx,url):
     pos=point('({x:((ox-s.cam.x+s.planet.width)%s.planet.width)*g.renderer.width/g.renderer.worldW,y:(s.site.ore.ty*16-5-s.cam.y)*g.renderer.height/g.renderer.worldH})');send('touchStart',pos);until(pg,'!s.site.hasVein()',96);send('touchEnd');tick(pg,4);require(pg,'s.inventario.has("crystal") && !s.site.hasVein()');
     pg.evaluate('s.player.putOnSurface(s.site.terminalX);s.hora=23');tick(pg,80);tap('g.touch.buttons.B');require(pg,'s.site.online && s.inventario.count("crystal")===0 && s.ship.free');shot(pg,'21-movil-selene');chart(pg,tick,key,require,shot,touch=True);print('Táctil 844×390: vuelo, toma, salida, faceta de cristal con toque sostenido y B en la consola. OK.');pg.close()
 
-def isolated(ctx,html):
-    pg=ctx.new_page();pg.set_content('<iframe id="isolated" sandbox="allow-scripts" style="width:850px;height:440px"></iframe>');pg.locator('iframe').evaluate('(el,doc)=>el.srcdoc=doc',html.replace('<script src="webxdc.js"></script>',''));f=pg.frames[-1];f.wait_for_function('!!window.VOYAGER');f.evaluate('''window.g=VOYAGER;g.state.seed=123456789;g.startGame();steps(20);window.s=g.play;window.dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));steps(2);window.dispatchEvent(new KeyboardEvent('keyup',{key:'e'}));until(()=>s.ship.phase==='ready');''');require(f,'s.ship.aboard && !g.webxdc.available');print('iframe de origen opaco sin almacenamiento, Gamepad API ni puente: cabina accesible. OK.');pg.close()
+def isolated(ctx,url):
+    pg=ctx.new_page();pg.set_content('<iframe id="isolated" sandbox="allow-scripts" style="width:850px;height:440px"></iframe>')
+    # Cargar por URL, no con srcdoc sobre about:blank: los assets relativos deben
+    # resolver contra el XDC. Sin allow-same-origin el origen sigue siendo opaco.
+    with pg.expect_event('framenavigated',predicate=lambda frame:frame.url==url) as navigated:
+        pg.locator('iframe').evaluate('(el,src)=>el.src=src',url)
+    f=navigated.value;f.wait_for_function('!!window.VOYAGER')
+    require(f,"fetch('assets/audio/manifest.json').then(r=>r.ok)")
+    require(f,"(()=>{try{void localStorage;return false;}catch(e){return e.name==='SecurityError';}})()")
+    f.evaluate('''window.g=VOYAGER;g.state.seed=123456789;g.startGame();steps(20);window.s=g.play;window.dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));steps(2);window.dispatchEvent(new KeyboardEvent('keyup',{key:'e'}));until(()=>s.ship.phase==='ready');''');require(f,'s.ship.aboard && !g.webxdc.available && navigator.getGamepads().length===0');print('iframe de origen opaco: asset relativo accesible, almacenamiento bloqueado, sin puente ni mandos; cabina accesible. OK.');pg.close()
 
-with tempfile.TemporaryDirectory() as tmp, ZipFile(args.xdc) as z, sync_playwright() as pw:
-    assert set(z.namelist())=={'index.html','icon.png','manifest.toml'} and z.testzip() is None
-    manifest=tomllib.loads(z.read('manifest.toml').decode());assert manifest['version']==make.VERSION;z.extractall(tmp);path=Path(tmp);(path/'webxdc.js').write_text(BRIDGE);html=(path/'index.html').read_text();url=(path/'index.html').as_uri();errs=[];network=[]
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    path=Path(tmp);manifest=extract_xdc(args.xdc,path,BRIDGE);assert manifest['version']==make.VERSION
+    html=(path/'index.html').read_text();isolated_html=html.replace('<script src="webxdc.js"></script>','');assert isolated_html!=html
+    (path/'isolated.html').write_text(isolated_html,encoding='utf-8');url=DEFAULT_ORIGIN+'index.html';isolated_url=DEFAULT_ORIGIN+'isolated.html';errs=[];network=[]
     b=pw.chromium.launch();print('Chromium',b.version,manifest['name'])
     def instrument(c):
-        c.add_init_script(VETERAN+CLOCK);c.on('page',lambda p:p.on('pageerror',lambda e:errs.append(str(e))));c.on('request',lambda r:network.append(r.url) if r.url.startswith(('https:','http:')) else None);return c
+        site=OfflineSite(c,path)
+        c.add_init_script(VETERAN+CLOCK);c.on('page',lambda p:p.on('pageerror',lambda e:errs.append(str(e))));c.on('request',lambda r:network.append(r.url) if site.is_external(r.url) else None);return c
     desk=instrument(b.new_context(offline=True,viewport={'width':1120,'height':630}))
     if args.pad_only:
         pg=desk.new_page();play_pad(pg,url,tick,until,require,shot);pg.close()
     elif args.mission_only:
         pg=desk.new_page();pg.goto(url);tick(pg,2);pg.evaluate('window.g=VOYAGER;window.s=g.play;');mission(pg,tick,key,until,require,shot);pg.close()
     else:
-        desktop(desk,url);isolated(desk,html)
+        desktop(desk,url);isolated(desk,isolated_url)
         pad_ctx=instrument(b.new_context(offline=True,viewport={'width':1120,'height':630}));pg=pad_ctx.new_page();play_pad(pg,url,tick,until,require,shot);pad_ctx.close()
         mob=instrument(b.new_context(offline=True,is_mobile=True,has_touch=True,viewport={'width':844,'height':390},device_scale_factor=1));mobile(mob,url);mob.close()
     desk.close();b.close()
-    print('Peticiones HTTP(S):',len(network),'Excepciones JavaScript:',errs);assert not errs and not network
+    print('Peticiones HTTP(S) externas:',len(network),'Excepciones JavaScript:',errs);assert not errs and not network

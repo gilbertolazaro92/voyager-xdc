@@ -1,5 +1,5 @@
-/** Motor MIDI/SF2 offline opcional basado en spessasynth_lib (Apache-2.0) y un
- * sub-banco SF2 recortado (MIT). Carga perezosamente recursos locales del XDC;
+/** Motor MIDI/SF3 offline opcional basado en spessasynth_lib (Apache-2.0) y un
+ * sub-banco SF3 recortado (MIT). Carga perezosamente recursos locales del XDC;
  * si no hay AudioWorklet, manifiesto o algún archivo falla, devuelve false y
  * BiomeMusic / IntroMusic continúan con la síntesis procedural como respaldo. */
 
@@ -15,6 +15,7 @@ function resolveUrl(rel) {
   return `./${rel}`;
 }
 
+// SF2 y SF3 comparten el contenedor RIFF/sfbk; la versión ifil se comprueba en las pruebas.
 function isRiffSf2(buf) {
   if (!buf || buf.byteLength < 12) return false;
   const b = new Uint8Array(buf, 0, 12);
@@ -126,9 +127,9 @@ export class MidiMusicEngine {
         await expectedCtx.audioWorklet.addModule(procUrl);
         if (this.context !== expectedCtx) return false;
         const sfRes = await this.fetcher(sfUrl);
-        if (!sfRes?.ok) throw new Error("no se pudo leer el banco SF3/SF2");
+        if (!sfRes?.ok) throw new Error("no se pudo leer el banco SF3");
         const sfBuf = await sfRes.arrayBuffer();
-        if (!isRiffSf2(sfBuf)) throw new Error("cabecera SF2 inválida");
+        if (!isRiffSf2(sfBuf)) throw new Error("cabecera RIFF/sfbk inválida");
         if (this.context !== expectedCtx) return false;
         const synth = new mod.WorkletSynthesizer(expectedCtx);
         await synth.soundBankManager.addSoundBank(sfBuf.slice(0), "main");
@@ -238,44 +239,52 @@ export class MidiMusicEngine {
     return true;
   }
 
-  /** Inicia la pieza «Espacio profundo» si el SF2 y el MIDI ya están en caché. */
-  startIntro(from = 0) {
-    const ctx = this.context;
+  /** Inicia «Espacio profundo» con el mismo origen y duración que la película. */
+  startIntro(from = 0, duration = 32) {
+    const ctx = this.bus.context ?? this.context;
     if (!this.isReadyFor(ctx)) return null;
     const buf = this.midiCache.get("INTRO");
     if (!buf) {
       this.loadMidi("INTRO");
       return null;
     }
+    const length = Number.isFinite(duration) && duration > 0 ? duration : 32,
+      offset = Math.max(0, Math.min(length, Number.isFinite(from) ? from : 0));
     if (this.stopTimer) { globalThis.clearTimeout(this.stopTimer); this.stopTimer = null; }
     if (this.swapTimer) { globalThis.clearTimeout(this.swapTimer); this.swapTimer = null; }
-    const gen = ++this.seqGen;
+    const gen = ++this.seqGen,
+      at = ctx.currentTime;
     try {
       this.seq.loadNewSongList([{ binary: buf.slice(0), fileName: "intro.mid" }]);
       this.seq.loopCount = 0;
-      this.seq.currentTime = Math.max(0, Math.min(31.95, from));
+      this.seq.currentTime = Math.max(0, Math.min(Math.max(0, length - 0.05), offset));
       this.seq.play();
-      const now = ctx.currentTime;
-      ramp(this.gain.gain, INTRO_MIDI_GAIN, now, 0.04);
+      const remaining = Math.max(0, length - offset),
+        end = at + remaining,
+        attack = Math.min(0.04, remaining),
+        fadeStart = Math.max(at + attack, end - 0.65);
+      ramp(this.gain.gain, INTRO_MIDI_GAIN, at, attack);
+      this.gain.gain.setValueAtTime(INTRO_MIDI_GAIN, fadeStart);
+      this.gain.gain.linearRampToValueAtTime(0, end);
       this.activeOwner = "intro";
       this.activeKey = "INTRO";
       this.activeTrackId = "INTRO";
     } catch {
       return null;
     }
-    const at = ctx.currentTime;
     let stopped = false;
     return {
       ctx,
-      from,
+      from: offset,
+      duration: length,
       at,
       master: this.gain,
       engine: "midi",
       position: () => {
-        if (stopped || this.activeOwner !== "intro") return Math.min(32, from);
-        const s = Number(this.seq?.currentHighResolutionTime ?? this.seq?.currentTime);
-        if (Number.isFinite(s) && s >= 0) return Math.min(32, s);
-        return Math.min(32, from + Math.max(0, (this.context?.currentTime ?? at) - at));
+        if (stopped || this.activeOwner !== "intro") return Math.min(length, offset);
+        // synth.currentTime y AudioContext comparten reloj. No usar
+        // currentHighResolutionTime: mezclar performance.now() puede desfasar el filme.
+        return Math.min(length, offset + Math.max(0, ctx.currentTime - at));
       },
       stop: () => {
         if (stopped) return;

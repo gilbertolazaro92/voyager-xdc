@@ -1,15 +1,22 @@
 # Pruebas y verificación
 
-## Alcance
+## Niveles de validación
 
-Las comprobaciones se dividen en cuatro niveles. Un build y una suite headless correctos no equivalen a una validación visual en WebView ni a una certificación en un teléfono físico. Cada informe debe nombrar el entorno y la ruta ejecutada.
+Un build, una prueba headless o un ZIP íntegro no equivalen a una validación visual, auditiva o en Delta Chat. Toda ejecución debe registrar comando, entorno, XDC/base utilizado y limitaciones. `package.json` inventaria comandos; **no implica que todas las suites acepten el paquete actual**.
 
 ## Requisitos
 
 - Node.js 20+.
-- Python 3.10+ y dependencias de `requirements.txt` para construir.
-- Playwright Python y navegadores instalados para las pruebas web; ver `requirements-test.txt`.
-- SoundFile/NumPy de `requirements-audio.txt` sólo para regenerar recursos sonoros.
+- Python 3.10+ y `requirements.txt` para construir.
+- NumPy/SoundFile de `requirements-audio.txt` para verificar o regenerar audio.
+- Para navegador: `requirements-test.txt` y los binarios de Playwright:
+
+```sh
+python3 -m pip install -r requirements-test.txt
+python3 -m playwright install chromium webkit
+```
+
+Playwright es opcional para compilar, pero obligatorio para las suites web. En el entorno de esta limpieza no está instalado; por eso ésas no se declaran ejecutadas.
 
 ## Comprobaciones básicas
 
@@ -21,38 +28,75 @@ npm test
 unzip -t voyager.xdc
 ```
 
-- `npm run build`: valida arte, sintaxis del bundle y crea HTML/XDC con recursos locales.
-- `npm run check`: comprueba sintaxis de los módulos fuente.
-- `npm test`: pruebas headless de humo y modelos; requiere que el build haya generado datos de `build/`.
-- `unzip -t`: verifica el contenedor ZIP, no el funcionamiento del runtime dentro de Delta Chat.
+- `build`: valida arte, módulos, manifiestos, licencias y hashes; genera HTML/XDC.
+- `check`: comprueba sintaxis de los JavaScript fuente, incluido el historial no empaquetado.
+- `test`: ejecuta después del build las pruebas de guardados, intro, botín, humo, estación, carga de audio y MIDI con DOM/Web Audio simulados; algunos modelos leen datos generados en `build/`.
+- `unzip -t`: comprueba el contenedor, no el runtime.
 
-## Pruebas web
+Para audio, sin reescribir recursos:
 
-Los nombres de scripts disponibles están centralizados en `package.json`. En general:
+```sh
+python3 scripts/prepare_audio.py --verify
+```
 
-- `npm run webview`: ciclo básico en navegador.
-- `npm run sonido`: escenarios Web Audio y paisaje sonoro.
-- `npm run presentacion`, `npm run ajustes`, `npm run interfaz`, `npm run astillero`, `npm run linterna`, `npm run alcaudon`, `npm run fortaleza` y equivalentes: recorridos funcionales/visuales por sistema.
-- `npm run multi:*`: pruebas de presencia, radio, intercambio, relaciones y colonias del modo compartido.
-- Comandos `*:censo`, `grutas:*`, `horizontes:*`, `relieves:*` y `carga`: censos o pruebas de mayor coste para áreas concretas.
+La verificación actual informa de **146 recursos y 659.528 bytes**, además de contrastar los hashes de los ZIP fuente y de los archivos runtime. La cadena completa de regeneración y la dependencia externa FluidR3 están documentadas en README y [Créditos](AUDIO-CREDITS.md).
 
-Consulta `npm run` para la lista exacta vigente. Algunas pruebas crean capturas en `build/`; no se deben comprometer como documentación vigente. Los datos de visita/partida y referencias de imagen utilizados por los tests residen en `test/fixtures/`.
+## Suites web preparadas para el XDC actual
 
-## Estado comprobado de la migración de audio
+| Comando | Archivo | Alcance |
+|---|---|---|
+| `npm run webview` | `test/webview.py` | Chromium, escritorio/táctil/mando, persistencia y iframe aislado. |
+| `npm run equipo` | `test/equipo_web.py` | Equipo, SIA, encuentros, guardado y entradas; `--base` activa una migración histórica concreta. |
+| `npm run interfaz` | `test/interfaz_web.py` | Menú, HUD, tacto, mando y A/B; `--base` conserva su comparación histórica. |
+| `npm run presentacion` | `test/presentacion_web.py` | Chromium/WebKit, intro con tiempo y Web Audio reales, rutas, móvil y fallback sin audio/almacenamiento. |
 
-En la sexta ronda (`v1.8.0`) se ejecutaron con éxito `scripts/prepare_audio.py --verify` (124 recursos SFX/beds/tones en mono, `2.658.168` bytes, `clip=0`, `0` llamadas `.tone(` sin `cue` de 50 activas), `make.py` (valida también `assets/audio/music-manifest.json`, 12 MIDI, `voyager-gm.sf2`, `spessasynth` y SHA-256), `npm run check`, `npm test`, `test/sonido.js` (`12 ok, 0 fail`), `test/audio_loader.mjs`, `test/midi_music.mjs` y `unzip -t voyager.xdc` (`~10,82 MiB` / `11.084,6 KB`). En la novena ronda (`1.8.1`) se añadieron 22 recursos de jugabilidad/transformación (`146` en total), la pista `combat.mid` (`13` MIDIs) y compresión universal (`voyager-gm.sf3` + MP3 mono con WAV para `uiTick`/`jetOff`): `prepare_audio.py --verify` (`659.528` bytes), `scripts/compress_sf3.py` (`65/65` muestras sin errores), `make.py`, `unzip -t voyager.xdc` (`2,76 MiB`), `npm run check`, `npm test` y `scripts/release.py` pasaron en verde. También se actualizó `test/sonido_bordes.py` para aceptar el clip `robotBeam` además del oscilador `394 Hz`. Pendiente fuera del sandbox: `npm run sonido` (sin Playwright/Chromium), `AudioWorklet` en navegador/Delta Chat móvil y escucha en altavoces físicos.
+Los recorridos principales de estas cuatro suites usan `test/xdc_web.py`:
 
-`test/sonido_web.py` ahora extrae todos los archivos del XDC (no solo `index.html`) y añade una comprobación (`--suite assets`) sobre un origen virtual offline (`stable_origin=True` en `test/astillero_web.py`) para verificar que `fetch` local y `decodeAudioData` decodifican sin fallos; también se actualizaron las rutas a `test/fixtures/` en `test/sonido_web.py`, `test/escucha_web.py`, `test/orbe_materiales_web.py` y `test/visitas_ajuste_web.py`.
+1. Comprueba ZIP, rutas seguras y las entradas obligatorias `index.html`, `icon.png` y `manifest.toml`, **sin exigir que sean las únicas**.
+2. Extrae todo el paquete y añade un `webxdc.js` de prueba cuando corresponde.
+3. Sirve los archivos mediante rutas Playwright en `https://voyager.invalid/`, sin abrir sockets. Fetch, módulos ES y AudioWorklet reciben las URLs relativas reales.
+4. Cuenta como error toda petición HTTP(S) no perteneciente al paquete. `localStorage` sigue siendo el nativo del navegador. Las respuestas autorizan CORS sólo para los archivos extraídos, necesario al modelar un iframe de origen opaco; esto no certifica la política del host real.
 
-La ejecución de `npm run sonido` continúa **pendiente** en este entorno porque no está instalado el módulo Python `playwright`. Por tanto siguen pendientes la verificación en navegador real/Webxdc, la escucha comparativa, el ajuste de niveles y las mediciones en dispositivos móviles modestos. Ninguna de esas pruebas se considera aprobada por las pruebas headless ni por el ZIP.
+El caso aislado de `webview` carga un HTML de prueba sin `webxdc.js` mediante su URL dentro de `sandbox="allow-scripts"`, no mediante `srcdoc` sobre `about:blank`. Comprueba un asset relativo, el bloqueo de `localStorage`, la ausencia de puente/mandos y el acceso a cabina. Las migraciones `--base` conservan sus procedimientos históricos específicos; no deben confundirse con esos recorridos principales.
 
-## Criterios de aceptación antes de una release
+En presentación, las esperas iniciales admiten la carga asíncrona MIDI y el cronómetro de 32 s comienza con la primera pista activa; no mezcla `AudioContext.currentTime` con `performance.now()` ni incluye la preparación previa en esa duración. La navegación de menú respeta la raíz actual y el submenú **Individual** de 1.8.3.
 
-- Build limpio desde fuente y XDC con integridad de ZIP.
-- Todas las rutas del manifiesto de audio existen, tienen licencia/procedencia documentada y están dentro del XDC.
-- Headless test y checks de sintaxis pasan.
-- Recorridos de navegador para menú, partida, guardar/cargar, input, pausa, audio, viaje y cambio de región.
-- Verificación offline: sin dependencia externa para juego, código, fuentes o audio.
-- Comprobación de modos teclado/tacto/mando pertinentes y de tamaños de ventana/móviles modestos.
-- Medir en lugar de inferir rendimiento; registrar hardware/runtime, escenario, tamaño de paquete y limitaciones.
-- Confirmar visualmente que no se redujo contenido, densidad, resolución interna, capas, efectos ni animaciones.
+Otras suites tienen arneses propios. `package.json` centraliza los comandos de recorrido (`carga`, `paisaje`, `astillero`, `fauna`, `multi:*`, etc.) y censos (`*:censo`, `grutas:*`, `horizontes:*`); deben leerse el docstring y los argumentos de cada archivo antes de usarlos como evidencia para 1.8.3. Algunas crean capturas en `build/` —no se incluyen en un commit como documentación— y usan datos o imágenes de `test/fixtures/`.
+
+`sonido_web.py` conserva su extractor propio para efectos/camas/tones y una suite `assets`; no se ha migrado ni ejecutado en esta pasada. Su mapeo no incluye todo el motor/MIDI/SF3, por lo que **no debe reutilizarse como certificación de música** sin una revisión individual de rutas y cobertura.
+
+## Compatibilidad histórica que se conserva
+
+No se han convertido estas pruebas en aserciones genéricas de 1.8.3 porque perderían su propósito:
+
+| Comando / archivo | Requisito histórico |
+|---|---|
+| `npm run pantalla` | Conjunto cerrado de tres archivos y comparación opcional con 0.29.0. |
+| `npm run rotulo` | Golden masters y bases publicadas antiguas; versiones y capturas expresamente enumeradas. |
+| `npm run pre:equipo` (`ajuste_web.py`) | Ediciones pre-1.0/CREW y paquete de tres archivos. |
+| `npm run pre:luces` (`luces_web.py`) | Guardados pre-1.0 y nombres de ediciones antiguas. |
+| `npm run multi:muelle` | Versiones 1.5/1.6 y paquete de tres archivos. |
+| `npm run multi:colonias` | Migración 1.0→1.1 y paquete de tres archivos. |
+| `scripts/verificar_1_*.py` | XDC anteriores identificados por versión/SHA-256. |
+
+También se conservan generadores 0.x con importadores vivos, `scripts/juego_portatil.py`, `probar_xdc.py`, `probar_presentacion.py`, `probar_umbral.py` y los fixtures referenciados. Que una búsqueda estática no encuentre una referencia no demuestra que un script sea huérfano: puede ser entrada manual, módulo importado o usar rutas dinámicas.
+
+## Estado de la última pasada local
+
+Build, `npm run check`, `npm test`, `prepare_audio.py --verify`, compilación Python de los cuatro arneses, prueba de extracción del XDC y `unzip -t` terminaron correctamente. La actualización temporal de metadatos SF3 también pasó sin tocar el manifiesto real.
+
+**No ejecutado:** Chromium, WebKit, AudioWorklet real, Delta Chat, escucha física y rendimiento móvil. Las suites históricas tampoco se han dado por superadas. Véase [Estado](ESTADO-DEL-PROYECTO.md) para el detalle y los límites de validación.
+
+## Integración continua y release
+
+`.github/workflows/ci.yml` ejecuta build, sintaxis, `npm test` y `unzip -t`; no instala Playwright. `.github/workflows/release.yml` repite esas comprobaciones, exige que el tag coincida con `package.json` y adjunta XDC+SHA-256. Un CI verde no certifica navegador ni escucha.
+
+## Criterios antes de una release
+
+- Build limpio, pruebas headless y ZIP íntegro.
+- Todas las rutas de audio existen, están licenciadas, documentadas y dentro del XDC.
+- Recorridos actuales en navegador para menú, partida, guardado/carga, entrada, pausa, audio, viaje y cambio de región.
+- Compatibilidad histórica ejecutada con sus bases específicas cuando se modifican migraciones.
+- Ausencia de dependencias externas en runtime y comprobación de teclado/tacto/mando y tamaños objetivo.
+- Mediciones de rendimiento con hardware/runtime y escenario identificados.
+- Validación auditiva y AudioWorklet en los hosts objetivo; ninguna de ellas se deduce de un mock o de un tag publicado.

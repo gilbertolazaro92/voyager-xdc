@@ -2,98 +2,101 @@
 
 ## 1. Vista general
 
-VOYAGER se ejecuta como una aplicación web embebida en un Webxdc. El runtime no usa un servidor de juego propio: el host proporciona el WebView, el almacenamiento local del adjunto y, para expediciones compartidas, la mensajería/actualizaciones Webxdc. La construcción incluye el código y recursos necesarios; no debe depender de CDNs ni de audio remoto.
+VOYAGER se ejecuta como aplicación web embebida en un Webxdc. No tiene servidor de juego: el host proporciona WebView, almacenamiento del adjunto y, para expediciones compartidas, mensajería Webxdc. El paquete no debe depender de CDN, streaming ni servicios de audio.
 
 ```text
-Entrada del usuario
-  ├─ teclado / gamepad / puntero / táctil
-  └─ Webxdc: almacenamiento local y mensajes de expedición
-             ↓
-src/main.js → Engine → escenas / sistemas de juego
-             ↓
-modelo de mundo con semillas → simulación → dibujo Canvas 2D
-             ↓
-audio bus y canales locales → Web Audio
-             ↓
-make.py → index.html autocontenido + icono + manifest.toml + recursos
-             ↓
-voyager.xdc (ZIP reproducible)
+Teclado / mando / puntero / tacto        APIs del host Webxdc
+                  │                              │
+                  └────────── src/main.js ───────┘
+                               │
+                         Engine y escenas
+                               │
+              modelo determinista → simulación → Canvas 2D
+                               │
+              AudioBus → Web Audio / AudioWorklet local
+                               │
+make.py → index.html + icon.png + manifest.toml + recursos
+                               │
+                            voyager.xdc
 ```
 
 ## 2. Capas y módulos
 
 ### Core (`src/core/`)
 
-- `engine.js`: ciclo principal, registro de escenas y paso de actualización/render.
-- `input.js`: normaliza eventos de teclado, mando y puntero/tacto para la lógica del juego.
-- `renderer.js`, `viewport.js`, `effects.js`: lienzo, coordenadas y efectos gráficos.
-- `foley_bank.js`: definiciones de 100 cues sintetizados, camas continuas y formas de onda PCM de respaldo.
-- `audio.js`: AudioContext, preferencias, buses, prioridades, paneo, reproducción, loops y carga local de audio.
-- `mixer.js`: familias de mezcla y niveles persistidos.
-- `diagnostics.js`: instrumentación optativa de desarrollo.
+- `engine.js`: ciclo principal, escenas, actualización y render.
+- `input.js`, `renderer.js`, `viewport.js`, `effects.js`: entrada, lienzo, encuadre y presentación.
+- `foley_bank.js`: cues sintetizados y formas de onda de respaldo.
+- `audio.js`: `AudioContext`, buses, prioridades, paneo, loops, carga local y degradación a síntesis.
+- `mixer.js`, `diagnostics.js`, `i18n.js`: mezcla, instrumentación opcional e internacionalización.
 
 ### Juego (`src/game/`)
 
-- `scene_game.js`, `world.js`, `environment.js` y módulos de terreno: partida, cuerpo actual, mundo y condiciones ambientales.
-- `soundscape.js`, `sound_events.js`, `biome_music.js`, `intro_score.js`: activación de audio por evento/región, música procedural existente y partitura de presentación.
-- `player.js`, `ship.js`, `flight_model.js`, `flight_scene.js`: EVA, Alondra, vuelo y combate espacial.
-- `inventory.js`, `saves.js`, `save_file.js`: inventario, almacenamiento y transferencia de partidas.
+- `scene_game.js`, `world.js`, `environment.js` y módulos de terreno: partida, cuerpos, mundo y ambiente.
+- `soundscape.js`, `sound_events.js`, `biome_music.js`, `midi_music.js`, `intro_score.js`, `scene_intro.js`: eventos, música, sintetizador MIDI y presentación.
+- `player.js`, `ship.js`, `flight_model.js`, `flight_scene.js`: EVA, Alondra, vuelo y combate.
+- `inventory.js`, `saves.js`, `save_file.js`: inventario, persistencia y transferencia.
 - `atlas_chart.js`, `galaxy.js`, `starsystem.js`: navegación y cartografía.
-- `yard_*`, `fortress.js`, `fort_inside.js`, `habitat.js`: astillero, fortalezas, interiores y hábitats.
-- Los módulos de fauna, agua, hielo, lava, clima, minería, combate, colonia y multijugador componen sistemas específicos; los tests y nombres están indexados en `package.json` y `test/`.
+- `yard_*`, `fortress.js`, `fort_inside.js`, `habitat.js`: astillero, fortalezas e interiores.
+- Los demás módulos de fauna, líquidos, clima, minería, combate, colonias y modo compartido componen sistemas específicos. `make.py SOURCES` es la lista ordenada que determina qué se incluye en el bundle.
 
 ## 3. Ciclo y determinismo
 
-La simulación se actualiza por pasos temporales y el render representa el estado resultante. Los cambios de presentación y los efectos temporales no deben cambiar generación, botín o guardado. Los sistemas que usan aleatoriedad reproducible deben recibir o derivar semillas del dominio correspondiente; añadir llamadas al generador global por audio, partículas o dibujo puede desfasar resultados de juego.
+La simulación avanza por pasos y el render representa el estado resultante. Audio, partículas y dibujo no deben consumir el PRNG de generación o botín. Los sistemas reproducibles derivan sus semillas del dominio correspondiente.
 
-Un contexto construido —interior, astillero o cubierta— no necesariamente contiene un planeta. Antes de consultar relieve, bioma, clima, cuevas o fauna, comprobar región y existencia del cuerpo. El flujo de audio también debe tolerar que `scene.planet` no exista.
+Un interior, astillero o cubierta puede no tener planeta. Antes de consultar relieve, bioma, clima, cuevas o fauna deben comprobarse la región y la existencia del cuerpo; el audio también debe tolerar `scene.planet` ausente.
 
 ## 4. Render y pixel art
 
-- La salida principal es Canvas 2D con una superficie lógica de juego y escala de vista administrada por el renderer.
-- El suavizado de imágenes debe permanecer desactivado cuando se dibujan sprites pixel art.
-- Los presets inferiores no deben eliminar elementos, capas, densidad, animaciones ni efectos sin una decisión explícita; priorizar cachés y optimizaciones internas visualmente equivalentes.
-- «Original» identifica el preset de máxima calidad vigente; no se añade un preset adicional ni se cambia su apariencia.
-- Cachés requieren límite razonable, claves suficientes e invalidación cuando cambian dimensiones, semilla, paleta o configuración. Las mejoras de rendimiento se declaran sólo si se midieron con un procedimiento reproducible.
+- La salida principal es Canvas 2D con superficie lógica y escala administrada por el renderer.
+- El suavizado permanece desactivado para sprites pixel art.
+- Los presets inferiores no eliminan contenido, capas, densidad, animaciones ni efectos sin una decisión explícita.
+- **Original** es el preset de máxima calidad vigente; no se añade otro ni se cambia su apariencia.
+- Las cachés necesitan límites, claves suficientes e invalidación al cambiar dimensiones, semilla, paleta o configuración. Toda mejora de rendimiento debe medirse con un procedimiento reproducible.
 
 ## 5. Audio
 
-### Estado actual
+### Efectos, tonos y camas
 
-`AudioBus` crea y reanuda el `AudioContext` tras interacción del usuario. Separa niveles de master, viento, clima, nave, jet, vida, campo, interfaz y música; aplica panorama cuando hay `StereoPannerNode`. La mezcla de efectos usa un compresor si está disponible. La simulación no espera a un callback de audio.
+`AudioBus` crea/reanuda el `AudioContext` tras interacción y separa master, viento, clima, nave, jet, vida, campo, interfaz y música. La simulación no espera a callbacks de audio. Los eventos se agrupan en `world`/`ui`; pausa, visibilidad, silencio y cambio de escena conservan sus reglas de voces y transiciones. El jet usa fragmentos finitos con fundidos, no un loop infinito.
 
-Los eventos se agrupan por ciclo de vida `world` o `ui`. Pausa, ocultamiento, cambio de escena, silencio y regiones pueden cortar ciertas voces; esos criterios forman parte del comportamiento, no deben modificarse durante la sustitución de fuentes. El jet usa trozos finitos con fundidos para no depender de un loop infinito.
+`assets/audio/manifest.json` mapea **146 IDs**: 120 efectos, 5 camas y 21 tonos. El lote final contiene 144 MP3 mono y dos WAV PCM16 mono (`uiTick` y `jetOff`). En la primera reproducción se puede usar síntesis mientras carga el archivo; después se decodifica con Web Audio y las camas pueden pasar de la versión sintetizada al loop. Un error HTTP, de decodificación o de contexto invalida la carga correspondiente y mantiene el respaldo, sin reintentos infinitos.
 
-### Recursos de muestras
+`provenance.json` registra fuente, licencia, hashes y métricas del archivo final. `make.py` comprueba correspondencia, rutas, licencias y SHA-256 antes de empaquetar.
 
-`assets/audio/manifest.json` determina qué IDs tienen archivo local. En la primera interacción, el cargador intenta obtener los recursos relativos incluidos en el XDC y decodificarlos con Web Audio. Si la muestra aún no está lista o la carga falla, el banco sintetizado original sigue siendo la fuente de respaldo. Los beds pueden cambiar desde la versión sintetizada al loop cuando se decodifica el asset.
+### Música MIDI/SF3
 
-El manifiesto tiene fuentes y licencias en los recursos elegidos; `provenance.json` guarda hashes y procesamiento. `scripts/prepare_audio.py` convierte desde ZIPs preservados. `make.py` empaqueta sólo lo que está mapeado en el manifiesto, más las notas de créditos.
+`src/game/midi_music.js` carga perezosamente el cliente SpessaSynth, el procesador AudioWorklet, `voyager-gm.sf3` y los **13 MIDI** declarados en `music-manifest.json`. Comparte un sintetizador por `AudioBus` e invalida cargas y handles al cambiar de contexto.
 
-### Música futura
+- Biomas y cueva usan loops con transiciones de tres segundos por defecto; combate usa 0,65 s. `step(..., { fade })` puede sustituir ambas duraciones.
+- La intro inicia el MIDI en el desplazamiento y duración solicitados; su posición usa `AudioContext.currentTime`, sin mezclarlo con `performance.now()`.
+- Si falta AudioWorklet o falla una carga/reproducción, `BiomeMusic`/`IntroMusic` usan la síntesis procedural. La intro puede esperar la preparación asíncrona antes de avanzar desde el primer pulso.
+- La integración está implementada y cubierta por mocks headless; **AudioWorklet real, memoria, CPU, escucha y compatibilidad Delta Chat no están certificados**.
 
-La música de bioma y presentación es hoy procedural. El objetivo aprobado es un MIDI por contexto, banco General MIDI SF2 local y síntesis en tiempo real, sin Web MIDI ni servicio de Internet. La integración debe mantener buses, volumen, pausa, loop y fundido actual de tres segundos. El motor de síntesis y el comportamiento de recuperación ante fallo no se deben dar por terminados antes de pruebas Webxdc.
+### Regeneración y procedencia
+
+`scripts/prepare_audio.py` reproduce las 146 muestras desde los 11 ZIP de `assets/audio/source/`; `scripts/generate_midis.mjs` genera las 13 partituras. Para el banco se encadenan `trim_soundfont.mjs` (SF2 PCM16 intermedio) y `compress_sf3.py` (SF3 final y metadatos). `FluidR3_GM.sf3` es una dependencia externa fijada por SHA-256 y `spessasynth_core` se fija en la versión 4.4.16; no se afirma una regeneración totalmente autocontenida.
 
 ## 6. Persistencia y juego compartido
 
-Las partidas individuales se serializan a almacenamiento del host cuando éste lo permite. La transferencia de partidas importadas/exportadas es el mecanismo de interoperabilidad entre adjuntos cuyos almacenamientos están aislados. No debe suponerse que dos copias distintas de un adjunto comparten estado.
+Las partidas individuales usan el almacenamiento del host cuando está disponible. Importar/exportar partida es el mecanismo de interoperabilidad entre adjuntos con almacenamientos aislados; dos copias del adjunto no comparten estado por defecto.
 
-En juego compartido, el host Webxdc sirve de transporte de updates; el proyecto no ejecuta un backend de cuentas. Los mensajes, identidad del piloto, historial y entregas deben continuar respetando el modelo de aislamiento de cada adjunto, las reglas de privacidad mostradas por la interfaz y los límites de sincronización ya implementados.
+En el modo compartido, Webxdc transporta updates. No existe backend de cuentas. Identidad, historial, entregas, privacidad y límites de sincronización deben respetar el contexto de cada adjunto y lo que muestra la interfaz.
 
 ## 7. Recursos y licencias
 
-- `assets/` y `art/` contienen recursos del juego y materiales de construcción.
-- `assets/audio/runtime/` contiene muestras seleccionadas que sí se empaquetan en el XDC.
-- `assets/audio/source/` conserva los ZIP originales para regenerar las transformaciones y auditar los `License.txt`.
-- Las asignaciones de audio se documentan en `docs/AUDIO-CREDITS.md`; no asumir que todo recurso descargado tiene licencia común.
-- La licencia MIT del repositorio y las licencias CC0/CC-BY de recursos se interpretan por separado.
+- `assets/`: imágenes y audio; `art.py`, `font.py` y `font_extra.py`: marca, icono y tipografía de build.
+- `assets/audio/runtime/`: muestras, MIDI, SF3 y licencia FluidR3 que se empaquetan.
+- `assets/audio/vendor/spessasynth/`: cliente, worklet, licencia Apache-2.0 y `NOTICE`.
+- `assets/audio/source/`: 11 ZIP originales para regenerar muestras y auditar licencias.
+- `docs/AUDIO-CREDITS.md` y los manifiestos: créditos, procedencia y transformaciones. La licencia MIT del código no reemplaza las licencias de terceros.
 
 ## 8. Construcción
 
-`make.py` lee `package.json`, compila los módulos registrados en una clausura JavaScript, inyecta arte y el mapa de recursos de audio, verifica sintaxis y crea:
+`make.py` lee `package.json`, compone los módulos de `SOURCES` en una clausura, integra arte y mapas de recursos, verifica sintaxis, manifiestos y hashes, y crea:
 
-1. `index.html` autocontenido para el WebView/pruebas.
+1. `index.html`: código y arte integrados; necesita los recursos relativos para audio completo.
 2. `icon.png` y `manifest.toml`.
-3. `voyager.xdc`, ZIP con contenido webxdc y recursos locales necesarios.
+3. `voyager.xdc`: ZIP con HTML, icono, manifiesto, audio, MIDI, SF3, SpessaSynth, manifiestos, créditos y licencias.
 
-Las salidas se pueden regenerar; no son fuente de edición. No modificar a mano el bundle generado.
+Las salidas son generadas e ignoradas por Git. `src/game/changelog.js` se conserva como historial editable, pero no está en `SOURCES` ni en el menú de 1.8.3.

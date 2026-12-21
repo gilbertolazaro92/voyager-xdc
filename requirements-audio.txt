@@ -1,3 +1,4 @@
-# Rebuild assets/audio/runtime from the archived CC0 originals.
+# Regenera muestras desde los ZIP archivados y comprime el SF2 intermedio a SF3.
+# Las licencias de cada fuente se conservan en sus ZIP y en docs/AUDIO-CREDITS.md.
 numpy>=2.0,<3
 soundfile>=0.13,<1

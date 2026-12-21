@@ -1,4 +1,4 @@
-/** Pruebas headless de Fase C: integridad de los 12 MIDI, SF2 recortado,
+/** Pruebas headless de música: integridad de los 13 MIDI, SF3 recortado,
  * bundle Apache-2.0 de spessasynth y respaldo automático en MidiMusicEngine. */
 import A from "node:assert/strict";
 import crypto from "node:crypto";
@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BIOME_MUSIC } from "../src/game/biome_music.js";
+import { FILM_SECONDS } from "../src/game/intro_score.js";
 import { MidiMusicEngine } from "../src/game/midi_music.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -16,11 +17,13 @@ function sha256(buf) {
 }
 
 function makeGain() {
+  const events = [];
   return {
     gain: {
       value: 0,
-      setValueAtTime(v) { this.value = v; },
-      linearRampToValueAtTime(v) { this.value = v; },
+      events,
+      setValueAtTime(v, t) { this.value = v; events.push(["set", v, t]); },
+      linearRampToValueAtTime(v, t) { this.value = v; events.push(["ramp", v, t]); },
       cancelScheduledValues() {},
       cancelAndHoldAtTime() {},
     },
@@ -39,7 +42,7 @@ function makeCtx({ worklet = true, addModuleImpl = () => Promise.resolve() } = {
 }
 
 async function run() {
-  // 1. Manifiesto, 12 MIDI, SF2 MIT y vendor Apache-2.0 verificados por SHA-256
+  // 1. Manifiesto, 13 MIDI, SF3 MIT y vendor Apache-2.0 verificados por SHA-256
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/audio/music-manifest.json"), "utf8"));
   const expectedIds = [...Object.keys(BIOME_MUSIC), "CAVE", "COMBAT", "INTRO"].sort();
   A.deepEqual(Object.keys(manifest.tracks).sort(), expectedIds);
@@ -53,6 +56,7 @@ async function run() {
     A.ok(info.noteCount > 0 && info.durationSeconds > 10);
     for (const p of info.programs) A.ok(declaredProgs.has(p), `programa no declarado en ${id}: ${p}`);
   }
+  A.equal(manifest.tracks.INTRO.durationSeconds, FILM_SECONDS, "el MIDI y la presentación deben durar lo mismo");
   const sfBuf = fs.readFileSync(path.join(ROOT, manifest.soundfont.path));
   A.equal(sfBuf.subarray(0, 4).toString("ascii"), "RIFF");
   A.equal(sfBuf.subarray(8, 12).toString("ascii"), "sfbk");
@@ -94,7 +98,7 @@ async function run() {
   A.equal(fetches, 0);
   A.equal(noWorklet.state, "failed");
 
-  // 4. addModule rechazado o cabecera SF2 corrupta → respaldo seguro
+  // 4. addModule rechazado o cabecera RIFF/sfbk corrupta → respaldo seguro
   const badWorklet = new MidiMusicEngine(bus, {
     assets: musicAssets,
     importer: async () => ({ WorkletSynthesizer: class {}, Sequencer: class {} }),
@@ -142,6 +146,7 @@ async function run() {
     },
   });
   const ctx1 = makeCtx();
+  bus.context = ctx1;
   A.equal(await eng.ensureReady(ctx1), true);
   A.equal(eng.isReadyFor(ctx1), true);
   A.equal(synthLog.banks, 1);
@@ -156,19 +161,31 @@ async function run() {
   A.equal(eng.hasTrack("DESERT"), false); // permite respaldo procedural
 
   A.ok(await eng.loadMidi("INTRO"));
-  const handle = eng.startIntro(4.5);
+  const startedAt = ctx1.currentTime;
+  const handle = eng.startIntro(4.5, FILM_SECONDS);
   A.equal(handle.engine, "midi");
   A.equal(handle.from, 4.5);
+  A.equal(handle.duration, FILM_SECONDS);
   A.equal(eng.seq.loopCount, 0);
-  eng.seq.currentHighResolutionTime = 6.2;
-  A.equal(handle.position(), 6.2);
+  A.ok(eng.gain.gain.events.some(([kind, value, at]) =>
+    kind === "ramp" && value === 0 && at === startedAt + FILM_SECONDS - 4.5),
+  "el fundido debe terminar exactamente con la presentación");
+  ctx1.currentTime = startedAt + 1.25;
+  eng.seq.currentHighResolutionTime = 999; // un reloj del secuenciador desviado no debe mover la película
+  eng.seq.currentTime = 999;
+  A.equal(handle.position(), 5.75);
+  ctx1.currentTime = startedAt + (FILM_SECONDS - 4.5) + 1;
+  A.equal(handle.position(), FILM_SECONDS);
   handle.stop();
   await new Promise(r => setTimeout(r, 130));
   A.equal(synthLog.paused >= 1, true);
 
-  // Cambio de AudioContext limpia instancia previa y failedTracks
+  // Cambio de AudioContext limpia instancia previa y failedTracks; startIntro
+  // consulta el bus actual en vez de reproducir por el contexto antiguo.
   const ctx2 = makeCtx();
-  eng.syncContext(ctx2);
+  bus.context = ctx2;
+  A.equal(eng.startIntro(0, FILM_SECONDS), null);
+  A.equal(eng.context, ctx2);
   A.equal(eng.state, "idle");
   A.equal(eng.hasTrack("DESERT"), true);
   A.equal(synthLog.destroyed, 1);
