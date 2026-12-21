@@ -291,9 +291,10 @@ export function drawVegetation(ctx, planet, camX, camY, w, time=0, wind=0, roots
 /** ¿Que arbol en pie hay bajo este punto del mundo? Devuelve null si ninguno. */
 export function treeAtPoint(planet, wx, wy) {
   if (!planet.trees) return null;
+  const candidates=visibleSpatialItems(planet,planet.trees,wx,0,100);
   // La última copa pintada es la que está delante en un solapamiento.
-  for (let i=planet.trees.length-1;i>=0;i--) {
-    const t=planet.trees[i],dx=wrapDelta(t.x,wx,planet.width),dy=wy-t.y;
+  for (let i=candidates.length-1;i>=0;i--) {
+    const t=candidates[i],dx=wrapDelta(t.x,wx,planet.width),dy=wy-t.y;
     if (t.talado || Math.abs(dx)>100 || dy< -125 || dy>2) continue;
     if(['roble','abeto','cactus'].includes(t.kind)){
       if(botanicalHit(plantShape(t,planet.biomeAt(t.x)),dx,dy))return t;
@@ -406,8 +407,9 @@ export function drawPlants(ctx, planet, camX, camY, w) {
 /** ¿Que mata recogible hay bajo este punto del mundo? */
 export function plantAtPoint(planet, wx, wy) {
   if (!planet.plants) return null;
-  for (let i=planet.plants.length-1;i>=0;i--){
-    const p=planet.plants[i],dx=wrapDelta(p.x,wx,planet.width),dy=wy-p.y;
+  const candidates=visibleSpatialItems(planet,planet.plants,wx,0,12);
+  for (let i=candidates.length-1;i>=0;i--){
+    const p=candidates[i],dx=wrapDelta(p.x,wx,planet.width),dy=wy-p.y;
     if (p.talado || !p.drop || Math.abs(dx)>12 || dy< -16 || dy>2) continue;
     const sh=herbShape(p);if(sh){if(botanicalHit(sh,dx,dy))return p;continue;}
     const cfg = PLANTAS[p.kind];
@@ -423,8 +425,9 @@ export function plantAtPoint(planet, wx, wy) {
 /** ¿Hay una planta recogible al alcance? Devuelve la mas cercana. */
 export function plantInReach(planet, px, alcance = 20) {
   if (!planet.plants) return null;
+  const candidates=visibleSpatialItems(planet,planet.plants,px,0,alcance);
   let mejor = null, mejorD = alcance;
-  for (const p of planet.plants) {
+  for (const p of candidates) {
     if (p.talado || !p.drop) continue;
     const d = Math.abs(wrapDelta(px, p.x, planet.width));
     if (d <= mejorD) { mejorD = d; mejor = p; }

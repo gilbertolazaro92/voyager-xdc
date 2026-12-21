@@ -13,6 +13,9 @@ module.exports=({m,check})=>{
     const tie=Object.create(Planet.prototype);tie.widthTiles=64;tie.width=1024;
     tie.trees=[{x:100,talado:0,id:'primero'},{x:140,talado:0,id:'segundo'}];tie.rebuildTreeIndex();
     A.equal(tie.treeNear(120,30),tie.trees[0],'un empate debe conservar el primer árbol de la lista');
+    tie.trees=[{x:140,talado:0,id:'primero'},{x:100,talado:0,id:'segundo'}];tie.rebuildTreeIndex();
+    A.equal(tie.treeNear(120,30),tie.trees[0],'el desempate no depende del orden de recorrido de las columnas');
+    tie.trees=[{x:100,talado:0,id:'primero'},{x:140,talado:0,id:'segundo'}];tie.rebuildTreeIndex();
     const column=Math.floor(100/TILE);
     A.deepEqual(tie.treesInColumn(column),[tie.trees[0]]);
     const added={x:120,talado:0,id:'añadido'};tie.trees.push(added);tie.indexTree(added,tie.trees.length-1);
