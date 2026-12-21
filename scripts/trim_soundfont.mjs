@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-/** Recorta FluidR3_GM.sf3 (MIT) a un sub-banco SF2 PCM16 mínimo con únicamente
- * los presets y teclas usados por los 12 archivos MIDI de VOYAGER.
+/** Recorta FluidR3_GM.sf3 (MIT) a un sub-banco SF2 PCM16 INTERMEDIO con únicamente
+ * los presets y teclas usados por los 13 archivos MIDI de VOYAGER. Después debe
+ * ejecutarse scripts/compress_sf3.py para generar y registrar el SF3 empaquetado.
  *
  * Uso:
- *   NODE_PATH=/tmp/spessa_probe/node_modules node scripts/trim_soundfont.mjs /tmp/sf_src/data-main/FluidR3_GM.sf3
- * (También acepta --spessa-core=<ruta> y --python=<ruta>.)
+ *   node scripts/trim_soundfont.mjs /ruta/FluidR3_GM.sf3 \
+ *     --spessa-core=/ruta/spessasynth_core/dist/index.js --python=/ruta/python
+ *   python3 scripts/compress_sf3.py
+ * La fuente FluidR3 y spessasynth_core 4.4.16 son dependencias externas.
  */
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -185,7 +188,8 @@ async function main() {
     bytes: outBytes.length,
     sampleCount: verifyBank.samples.length,
     presets,
-    processing: "Recortado a los 10 presets y teclas usadas por los 12 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano y empaquetadas como SF2 sin compresión.",
+    processing: `Recortado a los ${presets.length} presets y teclas usadas por los ${Object.keys(manifest.tracks).length} MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano en un SF2 intermedio pendiente de compresión SF3.`,
+    format: "sf2",
   };
   manifest.engine = {
     name: "spessasynth_lib",

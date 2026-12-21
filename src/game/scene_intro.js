@@ -107,6 +107,7 @@ export class IntroScene {
     }
   }
   startFilm() {
+    this.music.reset();
     this.phase = "film";
     this.index = 0;
     this.t = 0;

@@ -1,75 +1,96 @@
 # VOYAGER
 
-**Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art, distribuido como **Webxdc** para jugar dentro de Delta Chat y en otros hosts compatibles. El proyecto mantiene generación determinista, partidas locales y modos de expedición compartida; el paquete jugable se construye offline y contiene sus recursos.
+**Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art distribuido como **Webxdc** para Delta Chat y otros hosts compatibles. Funciona offline: el XDC incluye código, arte, audio, partituras, sintetizador y licencias.
 
-> **Estado del repositorio:** versión **1.8.2** (`Voyager: 1.8`). Incluye **146 recursos de audio licenciados en mono** (`120` efectos, `5` camas continuas y `21` clips de tono; 145 CC0 1.0/dominio público + 1 CC-BY 4.0 `windPass` con atribución en `docs/AUDIO-CREDITS.md`), **13 partituras MIDI** (incluida `COMBAT`) y música MIDI/SF3 offline (`spessasynth_lib` + `voyager-gm.sf3` MIT) con respaldo procedural. Comprimido con compatibilidad universal iOS/Android/escritorio (`voyager.xdc` ≈ **`2,76 MiB`**). La validación en navegador real / Delta Chat móvil y escucha en altavoces físicos sigue pendiente; consulta [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
+> **Versión actual:** **1.8.3** (`Voyager: 1.8`). Esta entrega refuerza la carga asíncrona, el cambio de contexto y el reloj de intro/MIDI, actualiza los arneses web y consolida la documentación. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en navegador real, AudioWorklet, Delta Chat móvil y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
 
 ## Qué ofrece
 
-- Exploración de planetas y lunas generados por semilla, diez biomas, clima, ciclo de día/noche, cuevas naturales, agua, hielo, lava, fauna y vestigios.
-- EVA con movimiento, salto, jetpack, minería, equipo y gestión de inventario; Alondra con vuelo, combustible, navegación estelar, aterrizaje y astillero.
+- Exploración de planetas y lunas generados por semilla, biomas, clima, ciclo de día/noche, cuevas, agua, hielo, lava, fauna y vestigios.
+- EVA, jetpack, minería, equipo e inventario; vuelo de Alondra, navegación estelar, aterrizaje y astillero.
 - Interiores, colonias, estaciones, comercio, fortificaciones y combate orbital/terrestre.
-- Partidas individuales guardables e importables/exportables; funciones de expedición compartida que intercambian actualizaciones mediante el host Webxdc.
-- Controles de teclado, puntero/tacto y mando según la escena. El arte conserva pixel art nítido y escalado propio del juego.
-- Audio integrado offline: **146 recursos licenciados en mono** (`120` efectos, `5` camas continuas, `21` clips de tono en MP3 mono —conservando `uiTick.wav` y `jetOff.wav` por tamaño—; 145 CC0 1.0/dominio público + 1 CC-BY 4.0 `windPass`) y **13 piezas MIDI** con `voyager-gm.sf3` (MIT, `1,18 MiB`) y `spessasynth_lib` (Apache-2.0), manteniendo síntesis procedural como respaldo.
+- Partidas locales importables/exportables y funciones de expedición compartida mediante las APIs del host Webxdc.
+- Controles de teclado, puntero/tacto y mando según la escena.
+- Efectos y ambientes locales con respaldo procedural; música MIDI/SF3 offline con respaldo procedural si falla la carga o reproducción.
 
 ## Requisitos
 
-- **Node.js 20 o superior** para las comprobaciones y scripts JavaScript (sin dependencias npm de runtime).
-- **Python 3.10 o superior** y Pillow para construir el HTML/XDC.
-- Para regenerar las muestras de audio desde sus archivos fuente: instalar también `requirements-audio.txt` (NumPy y SoundFile).
-- Para las pruebas de navegador: instalar `requirements-test.txt` y los navegadores de Playwright indicados en [Pruebas](docs/PRUEBAS.md). Las pruebas web son opcionales para el build; no se sustituyen por afirmaciones no verificadas.
+- **Node.js 20 o superior** para build y pruebas JavaScript; no hay dependencias npm de runtime que instalar.
+- **Python 3.10 o superior** y Pillow (`requirements.txt`) para construir.
+- **NumPy y SoundFile** (`requirements-audio.txt`) sólo para regenerar o verificar muestras y comprimir el SoundFont.
+- **Playwright Python y navegadores** (`requirements-test.txt`) sólo para las suites web; no son necesarios para el build.
 
 ## Construir y comprobar
-
-Desde la raíz del proyecto:
 
 ```sh
 python3 -m pip install -r requirements.txt
 npm run build
 npm run check
 npm test
+unzip -t voyager.xdc
 ```
 
-`npm run build` genera `index.html`, `icon.png` y `voyager.xdc`. El HTML suelto es un artefacto de compilación; para jugar/compartir, usa el XDC. El empaquetador verifica manifiesto/licencias de los recursos de audio e incorpora los recursos runtime y los créditos al paquete.
+`npm run build` genera `index.html`, `icon.png` y `voyager.xdc`. El HTML integra código y arte, pero carga audio por URLs relativas: **no es autocontenido**. Para jugar o compartir se usa el XDC, que también contiene manifiestos, créditos, motor MIDI y textos de licencia. No se editan las salidas generadas.
 
-Para generar un único ZIP versionado de fuentes listo para cargar a GitHub:
+Para crear manualmente un ZIP de fuentes fuera del repositorio:
 
 ```sh
 python3 scripts/release.py /ruta/de/salida
 ```
 
-La ruta de salida debe estar fuera del repositorio. El script valida un build local y crea `voyager-1.8.2-github.zip`; excluye `index.html`, `voyager.xdc`, `icon.png` y `build/`, que son artefactos generados, no fuentes editables. El paquete jugable `.xdc` y su `.sha256` se publican desde **GitHub Releases** mediante `.github/workflows/release.yml`.
+El script vuelve a validar el build y crea `voyager-1.8.3-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
+
+## Regenerar audio
+
+Las muestras se regeneran desde los **11 ZIP conservados** en `assets/audio/source/`:
+
+```sh
+python3 -m pip install -r requirements-audio.txt
+node scripts/generate_midis.mjs
+python3 scripts/prepare_audio.py
+python3 scripts/prepare_audio.py --verify
+```
+
+`prepare_audio.py` aplica los parámetros de `assets/audio/manifest.json` y reescribe `provenance.json`; `--verify` sólo comprueba. Los MIDI son deterministas. Los hashes de los archivos codificados pueden cambiar con las versiones de NumPy/SoundFile y de los códecs; deben revisarse los manifiestos después de regenerar.
+
+La cadena del banco musical tiene una **dependencia externa explícita**: `FluidR3_GM.sf3` no está en Git. Su repositorio, nombre y SHA-256 están fijados en `assets/audio/music-manifest.json`. Con esa fuente y `spessasynth_core` **4.4.16** disponibles:
+
+```sh
+node scripts/trim_soundfont.mjs /ruta/FluidR3_GM.sf3 \
+  --spessa-core=/ruta/spessasynth_core/dist/index.js \
+  --python="$(command -v python3)"
+python3 scripts/compress_sf3.py
+```
+
+El primer paso crea un **SF2 PCM16 intermedio no empaquetado**; el segundo genera el SF3 final y actualiza el manifiesto cuando usa las rutas por defecto. Los ZIP de muestras y las licencias sí se conservan en el repositorio.
 
 ## Documentación vigente
 
-- [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md): versión base, estado real, limitaciones y verificaciones.
-- [Roadmap](docs/ROADMAP.md): fases y criterios de finalización.
-- [Arquitectura](docs/ARQUITECTURA.md): módulos, runtime, persistencia y construcción.
-- [Funcionalidades implementadas](docs/IMPLEMENTACION.md): mapa de comportamiento actual por subsistema.
-- [Pruebas](docs/PRUEBAS.md): comandos, cobertura y huecos conocidos.
+- [Estado del proyecto](docs/ESTADO-DEL-PROYECTO.md): estado real, validación y límites.
+- [Roadmap](docs/ROADMAP.md): trabajo pendiente y criterios de cierre.
+- [Arquitectura](docs/ARQUITECTURA.md): módulos, runtime, audio, persistencia y build.
+- [Funcionalidades implementadas](docs/IMPLEMENTACION.md): comportamiento presente por subsistema.
+- [Pruebas](docs/PRUEBAS.md): comandos, suites actuales, compatibilidad histórica y cobertura pendiente.
 - [Contribuir](docs/CONTRIBUTING.md): flujo de cambios y reglas de calidad.
-- [Decisiones de diseño](docs/DECISIONES.md): restricciones funcionales/visuales y criterios vigentes.
-- [Inventario sonoro](docs/INVENTARIO-SONORO-VOYAGER.md): cues, música, reemplazos y estado.
-- [Evaluación MIDI/SF2 y lote actual](docs/EVALUACION-MIDI-SF2.md): auditoría RMS/silencios y comparativa de motores y bancos GM para Fase C.
-- [Créditos de audio](docs/AUDIO-CREDITS.md): procedencia, licencias y modificaciones de los recursos seleccionados.
-- [Licencia](LICENSE): MIT para el código del proyecto; los recursos de terceros conservan sus propias licencias y excepciones.
+- [Decisiones de diseño](docs/DECISIONES.md): restricciones vigentes.
+- [Créditos de audio](docs/AUDIO-CREDITS.md): autores, procedencia, licencias y transformaciones.
+- [Licencia](LICENSE): MIT para el código original; los recursos de terceros conservan sus licencias.
 
 ## Estructura
 
 ```text
 src/                 código del juego (core, escenas y sistemas)
-assets/              recursos visuales y audio local/licenciado
-art/                 arte fuente usado por el empaquetador
-scripts/              build, release y herramientas de proyecto
-test/                 pruebas y fixtures reproducibles
- docs/                documentación vigente del proyecto
-make.py               genera HTML autocontenido y XDC
-package.json          tareas npm; no instala runtime externo
+assets/              imágenes, audio runtime, fuentes ZIP, vendor y manifiestos
+art.py, font*.py     arte de marca, icono y tipografía usados por make.py
+scripts/             build, audio, release y utilidades actuales/históricas
+test/                pruebas headless/web y fixtures todavía referenciados
+docs/                documentación vigente
+make.py              genera HTML, icono y XDC
+package.json         versión y tareas npm
 ```
 
-El historial visible para el jugador se mantiene en `src/game/changelog.js`. Los antiguos documentos de tareas/versiones no son la fuente de verdad: la lista anterior apunta a la documentación consolidada.
+No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.3 queda fuera de `SOURCES` y no aparece en el menú.
 
 ## Licencia
 
-El código original se distribuye bajo MIT. Las muestras de audio de Kenney del lote integrado están bajo CC0 1.0 y se identifican en el manifiesto y en [AUDIO-CREDITS](docs/AUDIO-CREDITS.md). La licencia MIT no sustituye ni amplía las licencias específicas de contenido de terceros.
+El código original se distribuye bajo MIT. Las muestras, bancos y bibliotecas de terceros conservan sus propias licencias y avisos; MIT no sustituye ni amplía esos permisos. La atribución obligatoria de `windPass` viaja dentro del XDC.

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Construye VOYAGER: index.html auto-contenido, icon.png y voyager.xdc (webxdc).
+"""Construye VOYAGER: index.html, icon.png y voyager.xdc (webxdc).
 
-El empaquetado sigue el contrato del Terminator 2D Engine: un unico HTML con
-el arte inyectado como JSON y el codigo empaquetado, mas manifest.toml e icon.
+El HTML integra arte y código; los recursos de audio se cargan por URLs relativas
+y se incluyen junto a manifest.toml, icon.png, manifiestos y licencias en el XDC.
+El HTML suelto no es un paquete autocontenido: para distribuir el juego se usa el XDC.
 """
 import hashlib
 import io

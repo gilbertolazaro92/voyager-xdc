@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Comprime un SoundFont SF2 PCM16 a SF3 (Ogg Vorbis) sin dependencias externas.
+"""Comprime un SoundFont SF2 PCM16 intermedio a SF3 (Ogg Vorbis) con NumPy/SoundFile.
 
 Preserva íntegramente INFO, pdta (presets, instrumentos, moduladores, zonas),
 puntos de loop relativos a la muestra y enlaces estéreo; solo codifica cada
 muestra de `smpl` a Ogg Vorbis mono y marca `sampleType |= 0x10` con `ifil = 3.0`.
+Con las rutas por defecto también actualiza assets/audio/music-manifest.json para
+que apunte al SF3 final; las rutas personalizadas no modifican ese manifiesto.
+
+Uso: python3 scripts/compress_sf3.py [entrada.sf2] [salida.sf3] [calidad]
 """
 import hashlib
+import json
 import os
 import pathlib
 import struct
@@ -14,6 +19,11 @@ import tempfile
 
 import numpy as np
 import soundfile as sf
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DEFAULT_SF2 = ROOT / "assets/audio/runtime/music/voyager-gm.sf2"
+DEFAULT_SF3 = ROOT / "assets/audio/runtime/music/voyager-gm.sf3"
+MANIFEST_PATH = ROOT / "assets/audio/music-manifest.json"
 
 
 def parse_chunks(buf: bytes, start: int, end: int):
@@ -116,8 +126,63 @@ def compress_sf2_to_sf3(sf2_path: pathlib.Path, sf3_path: pathlib.Path, quality:
     )
 
 
+def update_music_manifest(sf2_path: pathlib.Path, sf3_path: pathlib.Path, quality: float) -> None:
+    """Registra el SF3 final y conserva el SF2 sólo como intermedio auditable."""
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    previous = manifest.get("soundfont") or {}
+    tracks = manifest.get("tracks") or {}
+    if not previous.get("presets") or not tracks:
+        raise ValueError("El manifiesto debe contener presets y pistas antes de comprimir")
+    soundfont = {
+        key: value
+        for key, value in previous.items()
+        if key not in {
+            "path", "outputSha256", "bytes", "processing", "format", "compression",
+            "intermediate", "sf2Path", "sf2OutputSha256",
+        }
+    }
+    sf2_bytes = sf2_path.read_bytes()
+    sf3_bytes = sf3_path.read_bytes()
+    soundfont.update({
+        "path": sf3_path.relative_to(ROOT).as_posix(),
+        "outputSha256": hashlib.sha256(sf3_bytes).hexdigest(),
+        "bytes": len(sf3_bytes),
+        "processing": (
+            f"Recortado a los {len(previous['presets'])} presets y teclas usadas por los "
+            f"{len(tracks)} MIDIs; muestras Ogg Vorbis decodificadas a PCM16 en un SF2 "
+            "intermedio y recomprimidas como SF3 Ogg Vorbis."
+        ),
+        "format": "sf3",
+        "compression": {
+            "script": "scripts/compress_sf3.py",
+            "algorithm": "Ogg Vorbis",
+            "quality": quality,
+        },
+        "intermediate": {
+            "path": sf2_path.relative_to(ROOT).as_posix(),
+            "format": "sf2-pcm16",
+            "sha256": hashlib.sha256(sf2_bytes).hexdigest(),
+            "bytes": len(sf2_bytes),
+            "packaged": False,
+        },
+    })
+    # Mantener las claves descriptivas al principio facilita revisar el diff.
+    ordered = {"path": soundfont.pop("path")}
+    for key in ("licensePath", "license", "creator", "sourceRepo", "sourceFile", "sourceSha256"):
+        if key in soundfont:
+            ordered[key] = soundfont.pop(key)
+    ordered.update(soundfont)
+    manifest["soundfont"] = ordered
+    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Manifiesto actualizado: {MANIFEST_PATH.relative_to(ROOT)} → SF3")
+
+
 if __name__ == "__main__":
     src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "assets/audio/runtime/music/voyager-gm.sf2")
     dst = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "assets/audio/runtime/music/voyager-gm.sf3")
     q = float(sys.argv[3]) if len(sys.argv) > 3 else 0.45
     compress_sf2_to_sf3(src, dst, q)
+    if src.resolve() == DEFAULT_SF2 and dst.resolve() == DEFAULT_SF3:
+        update_music_manifest(src.resolve(), dst.resolve(), q)
+    else:
+        print("Rutas personalizadas: assets/audio/music-manifest.json no se ha modificado")

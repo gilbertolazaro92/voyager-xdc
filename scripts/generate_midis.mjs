@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/** Genera los 12 archivos Standard MIDI (SMF formato 1) de VOYAGER de forma
+/** Genera los 13 archivos Standard MIDI (SMF formato 1) de VOYAGER de forma
  * determinista a partir de src/game/biome_music.js y src/game/intro_score.js.
  *
- * Sin dependencias externas. Salida:
- * - assets/audio/runtime/music/<id>.mid (10 biomas, cave, intro)
- * - assets/audio/music-manifest.json (mapa GM, duraciones y hashes SHA-256)
+ * Sin dependencias npm externas. Salida:
+ * - assets/audio/runtime/music/<id>.mid (10 biomas, cave, combat, intro)
+ * - assets/audio/music-manifest.json (mapa GM, duraciones y hashes SHA-256;
+ *   conserva los metadatos existentes del motor y del SoundFont)
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -26,7 +27,7 @@ const BIOME_BEATS = BIOME_BARS * 8;
 const SCALE = [0, 2, 3, 5, 7, 10, 12, 14, 15, 17, 19];
 const CAVE_SCALE = [0, 1, 3, 5, 6, 8, 10, 12, 13, 15, 17];
 
-/** Programas GM (base 0, banco 0) usados por las 12 piezas. */
+/** Programas GM (base 0, banco 0) usados por las 13 piezas. */
 export const GM_ROLES = Object.freeze({
   glass:      { program: 9,  name: "Glockenspiel",      vol: 94,  pan: 64, reverb: 68 },
   marimba:    { program: 12, name: "Marimba",           vol: 96,  pan: 74, reverb: 42 },
@@ -213,7 +214,7 @@ function generateBiomeMidi(themeKey, profile) {
 
 function generateCombatMidi() {
   // Tema de combate Alcaudón: 150 BPM, 16 compases × 4 tiempos = 64 tiempos (25.6 s loop),
-  // Frigio / Menor Armónica de Re (D, Eb, F, G, A, Bb, C#), reutilizando sólo los GM ya en voyager-gm.sf2.
+  // Frigio / Menor Armónica de Re (D, Eb, F, G, A, Bb, C#), reutilizando sólo los GM ya en voyager-gm.sf3.
   const roles = ["percussion", "keel", "strings", "pad", "veil", "crystal", "glass"];
   const chByRole = new Map();
   const tracksByRole = new Map();

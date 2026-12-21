@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Prueba el XDC real sin red. Entradas de navegador; únicamente la semilla, los sitios de ensayo y el reloj se fijan como fixture."""
-import argparse, base64, io, tempfile, tomllib
+import argparse, base64, io, tempfile
 from pathlib import Path
 from zipfile import ZipFile
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+from xdc_web import OfflineSite, extract_xdc
 
 ROOT=Path(__file__).resolve().parents[1]
 CLOCK="""(()=>{let q=[],t=1000;window.requestAnimationFrame=f=>(q.push(f),q.length);window.steps=n=>{while(n-->0){t+=1000/60+.000001;let a=q;q=[];a.forEach(f=>f(t));}};let z=3709;Math.random=()=>{z=(Math.imul(z,1664525)+1013904223)>>>0;return z/4294967296;}})()"""
@@ -86,12 +87,10 @@ def main():
     a=argparse.ArgumentParser();a.add_argument('--xdc',type=Path,default=ROOT/'voyager.xdc');a.add_argument('--referencia',type=Path);a.add_argument('--base',type=Path);a.add_argument('--shots',type=Path);a=a.parse_args()
     if a.shots:a.shots.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
-        root=Path(d)
-        with ZipFile(a.xdc) as z:
-            assert z.testzip() is None and set(z.namelist())=={'index.html','icon.png','manifest.toml'};vers=tomllib.loads(z.read('manifest.toml').decode())['version'];(root/'index.html').write_bytes(z.read('index.html'))
-        (root/'webxdc.js').write_text('/* sin puente */');b=pw.chromium.launch();net=[];errors=[]
+        root=Path(d);vers=extract_xdc(a.xdc,root,'/* sin puente */')['version']
+        b=pw.chromium.launch();net=[];errors=[]
         def page(w,h,touch=False):
-            ctx=b.new_context(offline=True,viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=1);ctx.add_init_script(CLOCK);ctx.on('request',lambda req:net.append(req.url) if req.url.startswith(('http:','https:')) else None);p=ctx.new_page();p.on('pageerror',lambda err:errors.append(str(err)));p.goto((root/'index.html').as_uri());p.evaluate(INIT);assert p.evaluate('g.version')==vers;return ctx,p
+            ctx=b.new_context(offline=True,viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,device_scale_factor=1);ctx.add_init_script(CLOCK);site=OfflineSite(ctx,root);ctx.on('request',lambda req:net.append(req.url) if site.is_external(req.url) else None);p=ctx.new_page();p.on('pageerror',lambda err:errors.append(str(err)));p.goto(site.url);p.evaluate(INIT);assert p.evaluate('g.version')==vers;return ctx,p
         c,p=page(1440,810);art(p,a.referencia);thermal(p,a.shots);encounters(p,a.shots);controller(p);c.close()
         for w,h in [(844,390),(480,255)]:
             c,p=page(w,h,True);mobile(p,c,a.shots if w==844 else None);c.close()

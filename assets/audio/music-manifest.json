@@ -63,10 +63,20 @@
         "name": "Taiko Drum"
       }
     ],
-    "processing": "Recortado a los 10 presets y teclas usadas por los 12 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 plano y empaquetadas como SF2 sin compresión.",
-    "sf2Path": "assets/audio/runtime/music/voyager-gm.sf2",
-    "sf2OutputSha256": "d352e6f18ea63216629ee13597c7c600e7e010e96d61bd983c2828ab740d293b",
-    "format": "sf3"
+    "processing": "Recortado a los 10 presets y teclas usadas por los 13 MIDIs; muestras Ogg Vorbis decodificadas a PCM16 en un SF2 intermedio y recomprimidas como SF3 Ogg Vorbis.",
+    "format": "sf3",
+    "compression": {
+      "script": "scripts/compress_sf3.py",
+      "algorithm": "Ogg Vorbis",
+      "quality": 0.45
+    },
+    "intermediate": {
+      "path": "assets/audio/runtime/music/voyager-gm.sf2",
+      "format": "sf2-pcm16",
+      "sha256": "d352e6f18ea63216629ee13597c7c600e7e010e96d61bd983c2828ab740d293b",
+      "bytes": 8340746,
+      "packaged": false
+    }
   },
   "engine": {
     "name": "spessasynth_lib",
