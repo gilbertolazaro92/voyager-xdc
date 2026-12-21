@@ -278,7 +278,7 @@ export class Planet {
 
     // 5. vegetacion: va despues del aterrizaje para poder dejarle el sitio
     // despejado, que la nave no aterrice dentro de un bosque
-    if (this.sterile) { this.trees=[]; this.plants=[]; this.rebuildTreeIndex(); return; }
+    if (this.sterile) { this.trees=[]; this.plants=[]; this.rebuildTreeIndex(); this.rebuildPlantIndex(); return; }
     this.growTrees();
     this.growPlants();
   }
@@ -390,6 +390,38 @@ export class Planet {
     }
   }
 
+  /** Índice de plantas por columna; como en los árboles, sus x son estables. */
+  rebuildPlantIndex() {
+    const index=new Map(),plants=this.plants||[];
+    for(const plant of plants){
+      const x=Math.floor(plant.x/TILE);
+      let bucket=index.get(x);
+      if(!bucket)index.set(x,bucket=[]);
+      bucket.push(plant);
+    }
+    this.plantIndex=index;this.plantIndexRef=plants;this.plantIndexLength=plants.length;
+  }
+
+  ensurePlantIndex() {
+    if(this.plantIndexRef!==this.plants||this.plantIndexLength!==this.plants?.length)this.rebuildPlantIndex();
+  }
+
+  indexPlant(plant,index=this.plants.length-1) {
+    if(this.plantIndexRef!==this.plants||this.plantIndexLength!==index){this.rebuildPlantIndex();return;}
+    const x=Math.floor(plant.x/TILE);
+    let bucket=this.plantIndex.get(x);
+    if(!bucket)this.plantIndex.set(x,bucket=[]);
+    bucket.push(plant);this.plantIndexLength=this.plants.length;
+  }
+
+  /** Plantas en pie de una columna, en su orden original de dibujo y botín. */
+  plantsInColumn(tx) {
+    if (!this.plants) return [];
+    this.ensurePlantIndex();
+    const bucket=this.plantIndex.get(wrap(tx,this.widthTiles));
+    return bucket?bucket.filter(plant=>!plant.talado):[];
+  }
+
   /**
    * Vegetacion baja por bioma: hierba, matorrales, liquenes... Se coloca en
    * la superficie, sin estorbar al andar y evitando el sitio de aterrizaje.
@@ -421,6 +453,7 @@ export class Planet {
       ultimo = x;
     }
     this.plants = lista;
+    this.rebuildPlantIndex();
   }
 
   /**
@@ -480,13 +513,15 @@ export class Planet {
       const center=Math.floor(wrap(px,this.width)/TILE),radius=Math.ceil(alcance/TILE)+1,columns=new Set();
       for(let dx=-radius;dx<=radius;dx++)columns.add(wrap(center+dx,this.widthTiles));
       for(const column of columns){const bucket=this.treeIndex.get(column);if(bucket)for(const entry of bucket)candidates.push(entry);}
-      candidates.sort((a,b)=>a.index-b.index);
     }
-    let mejor = null, mejorD = alcance;
-    for (const {tree:t} of candidates) {
+    let mejor = null, mejorD = alcance, mejorIndex = Infinity;
+    for (const {tree:t,index} of candidates) {
       if (t.talado) continue;
       const d = Math.abs(wrapDelta(px, t.x, this.width));
-      if (d < mejorD) { mejorD = d; mejor = t; }
+      // Sin ordenar: a igualdad de distancia gana el índice original menor.
+      if (d < mejorD || (mejor !== null && d === mejorD && index < mejorIndex)) {
+        mejorD = d; mejor = t; mejorIndex = index;
+      }
     }
     if(diagnostics.enabled){diagnostics.add("vegetation.treeNear.total",this.trees.length);diagnostics.add("vegetation.treeNear.candidates",candidates.length);}
     queryEnd?.();
@@ -682,12 +717,18 @@ export class Planet {
       const b = this.biomeMap[c];
       pesos.set(b, (pesos.get(b) || 0) + (1 - d / R));
     }
-    const orden = [...pesos.entries()].sort((p1, p2) => p2[1] - p1[1]);
-    const a = orden[0] ? orden[0][0] : this.biomeMap[0];
-    const b = orden[1] ? orden[1][0] : a;
+    // Sort estable y selección de dos máximos equivalen si los empates conservan
+    // la primera inserción. Así evitamos el array completo y la ordenación.
+    let first = null, second = null;
+    for (const entry of pesos) {
+      if (first === null || entry[1] > first[1]) { second = first; first = entry; }
+      else if (second === null || entry[1] > second[1]) second = entry;
+    }
+    const a = first ? first[0] : this.biomeMap[0];
+    const b = second ? second[0] : a;
     // en el mismo sitio de la frontera los dos pesan lo mismo (t = 0.5), asi
     // que da igual cual vaya primero: el color no salta al cruzar
-    const t = orden[1] ? clamp(orden[1][1] / (orden[0][1] + orden[1][1]), 0, 0.5) : 0;
+    const t = second ? clamp(second[1] / (first[1] + second[1]), 0, 0.5) : 0;
     return { a, b, t };
   }
 

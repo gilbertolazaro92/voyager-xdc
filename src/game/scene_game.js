@@ -110,16 +110,15 @@ const GOLD = "#ffcf6b";
 const CYAN = "#7ee7ef";
 
 /** Flora que perdería su apoyo al excavar una celda y botín que soltaría. */
-function floraPlan(scene, tx, ty) {
+export function floraPlan(scene, tx, ty) {
   const p = scene.planet;
   const trees = (p.treesInColumn(tx) || []).filter(
     (t) => Math.floor(t.y / TILE) === ty,
   );
   const column = wrap(tx, p.widthTiles);
-  const plants = (p.plants || []).filter(
-    (q) => !q.talado && Math.floor(q.x / TILE) === column &&
-      Math.floor(q.y / TILE) === ty,
-  );
+  const inColumn = p.plantsInColumn ? p.plantsInColumn(tx) :
+    (p.plants || []).filter((q) => !q.talado && Math.floor(q.x / TILE) === column);
+  const plants = inColumn.filter((q) => Math.floor(q.y / TILE) === ty);
   return {
     tx, ty, trees, plants,
     drops: [
