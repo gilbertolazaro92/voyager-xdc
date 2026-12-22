@@ -1,6 +1,6 @@
 # Roadmap VOYAGER
 
-La versión de la fuente es **1.8.3** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
+La versión de la fuente es **1.8.4** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
 
 ## Objetivo vigente
 
@@ -8,12 +8,12 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 ## A · Documentación y estructura del proyecto
 
-**Estado:** documentación consolidada en 1.8.3.
+**Estado:** documentación consolidada en 1.8.4.
 
 - README y documentos vigentes describen SF3/MP3, 146 recursos y 13 MIDI, sin enlaces a informes eliminados.
 - Se conservan licencias, créditos, procedencia, fixtures vivos y verificadores de compatibilidad.
 - Se eliminaron sólo `EVALUACION-MIDI-SF2.md`, `INVENTARIO-SONORO-VOYAGER.md` y las nueve utilidades/pruebas 0.x aprobadas expresamente; su trazabilidad permanece en Git.
-- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.3.
+- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.4.
 
 ## B · Efectos, tonos y camas
 
@@ -48,7 +48,7 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 ## D · Integración, compatibilidad y publicación
 
-**Estado:** proceso de release disponible para 1.8.3.
+**Estado:** 1.8.4 en preparación; proceso de release disponible, sin tag ni publicación todavía.
 
 - CI ejecuta build, sintaxis, pruebas headless e integridad ZIP; no ejecuta Playwright.
 - El workflow de release exige tag=versión de `package.json` y publica XDC+SHA-256 en GitHub Releases.
@@ -66,7 +66,7 @@ Una revisión documental no autoriza por sí misma:
 
 - Cambiar resolución, densidad, objetos, efectos, capas, animaciones, presets o la apariencia de **Original**.
 - Alterar gameplay, semillas, guardados, input o generación.
-- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.3.
+- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.4.
 - Añadir dependencias online en runtime.
 - Crear commit, tag o publicación.
 

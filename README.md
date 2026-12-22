@@ -2,7 +2,7 @@
 
 **Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art distribuido como **Webxdc** para Delta Chat y otros hosts compatibles. Funciona offline: el XDC incluye código, arte, audio, partituras, sintetizador y licencias.
 
-> **Versión actual:** **1.8.3** (`Voyager: 1.8`). Esta entrega refuerza la carga asíncrona, el cambio de contexto y el reloj de intro/MIDI, actualiza los arneses web y consolida la documentación. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en navegador real, AudioWorklet, Delta Chat móvil y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
+> **Versión actual:** **1.8.4** (`Voyager: 1.8`). Esta entrega optimiza el dibujo de texto bitmap, la mezcla de biomas y las consultas espaciales y de flora, con recorridos de fallback y pruebas de equivalencia y coste. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en navegador real, AudioWorklet, Delta Chat móvil y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
 
 ## Qué ofrece
 
@@ -38,7 +38,7 @@ Para crear manualmente un ZIP de fuentes fuera del repositorio:
 python3 scripts/release.py /ruta/de/salida
 ```
 
-El script vuelve a validar el build y crea `voyager-1.8.3-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
+El script vuelve a validar el build y crea `voyager-1.8.4-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
 
 ## Regenerar audio
 
@@ -89,7 +89,7 @@ make.py              genera HTML, icono y XDC
 package.json         versión y tareas npm
 ```
 
-No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.3 queda fuera de `SOURCES` y no aparece en el menú.
+No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.4 queda fuera de `SOURCES` y no aparece en el menú.
 
 ## Licencia
 

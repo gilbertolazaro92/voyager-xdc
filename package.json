@@ -1,6 +1,6 @@
 {
   "name": "voyager",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "private": true,
   "description": "VOYAGER - exploracion espacial en pixel art para Webxdc (Delta Chat), sobre Terminator 2D Engine",
   "scripts": {
