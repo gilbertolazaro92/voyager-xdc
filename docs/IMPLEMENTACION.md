@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Documento funcional de VOYAGER **1.8.3**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
+Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
 
 ## Exploración
 

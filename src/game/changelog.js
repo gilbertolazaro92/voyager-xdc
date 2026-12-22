@@ -1,10 +1,27 @@
 /**
  * Historial editable de versiones de VOYAGER, conservado como referencia y para
- * pruebas de compatibilidad. En 1.8.3 no se incluye en make.py SOURCES ni se
+ * pruebas de compatibilidad. En 1.8.4 no se incluye en make.py SOURCES ni se
  * muestra en el menú; las entradas históricas no describen el paquete actual.
  */
 
 export const CHANGELOG = [
+  {
+    version: "1.8.4",
+    name: { es: "Optimización de texto, biomas y consultas de flora", en: "Text, Biome & Flora Query Optimization" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "El texto bitmap cachea glifos normalizados y agrupa trazos horizontales en contextos seguros, conservando acentos, alfa, transformaciones y el recorrido píxel a píxel como fallback.",
+        "La mezcla de biomas y las consultas espaciales y de flora reducen trabajo repetido, con pruebas de equivalencia, selección, orden y estado.",
+        "Se añaden regresiones específicas y un banco A/B de coste; la documentación y la versión se sincronizan para esta entrega.",
+      ],
+      en: [
+        "Bitmap text caches normalized glyphs and merges horizontal runs in safe contexts, preserving accents, alpha, transforms, and the pixel-by-pixel fallback path.",
+        "Biome blending and spatial/flora queries reduce repeated work, with equivalence, selection, ordering, and state regression tests.",
+        "Specific regressions and an A/B cost benchmark are added; documentation and the version are synchronized for this release.",
+      ],
+    },
+  },
   {
     version: "1.8.3",
     name: { es: "Robustez MIDI, pruebas web y documentación", en: "MIDI Robustness, Web Tests & Documentation" },

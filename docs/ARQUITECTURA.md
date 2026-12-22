@@ -99,4 +99,4 @@ En el modo compartido, Webxdc transporta updates. No existe backend de cuentas. 
 2. `icon.png` y `manifest.toml`.
 3. `voyager.xdc`: ZIP con HTML, icono, manifiesto, audio, MIDI, SF3, SpessaSynth, manifiestos, créditos y licencias.
 
-Las salidas son generadas e ignoradas por Git. `src/game/changelog.js` se conserva como historial editable, pero no está en `SOURCES` ni en el menú de 1.8.3.
+Las salidas son generadas e ignoradas por Git. `src/game/changelog.js` se conserva como historial editable, pero no está en `SOURCES` ni en el menú de 1.8.4.
