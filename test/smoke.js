@@ -192,7 +192,7 @@ check("banco secreto: cinco clics rápidos en la nave, sólo en la portada", () 
 check("banco oculto: no ofrece picado ×1,5 y puede iniciar una partida de prueba F0", () => {
   const title = game.title, mouse = game.mouse;
   title.mode = "root";
-  if (global.VOYAGER_VERSION !== "1.8.4") throw new Error("versión del bundle desactualizada");
+  if (global.VOYAGER_VERSION !== "1.8.5") throw new Error("versión del bundle desactualizada");
   game.input.pressed.clear();
   game.touch.buttonEdges.clear();
   game.touch.buttons.B.down = false;
@@ -3194,6 +3194,8 @@ check("Nueva F0: partida fresca entra caminando en D0 con EVA y Alcaudón al má
   if(!s.alcaudon.installed||s.alcaudon.laser<=0||s.alcaudon.missiles<=0||s.yard.ship.fuel<100)throw new Error("Alcaudón o combustible no quedaron listos");
   if(!Object.values(s.workshop.env).every(Boolean)||s.sia.cap<14)throw new Error("faltan filtros o cargador al máximo");
 });
+
+require("./pseudo3d.js")({m:builtModules,game,check,frames});
 
 console.log("\ndrawImage=" + calls.drawImage + "  fillRect=" + calls.fillRect);
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS PASARON" : "\n" + failures + " PRUEBAS FALLARON");

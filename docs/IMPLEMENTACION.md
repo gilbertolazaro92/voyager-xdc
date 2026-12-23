@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
+Documento funcional de VOYAGER **1.8.5** (pre-release de prueba). Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
 
 ## Exploración
 
@@ -40,6 +40,7 @@ Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proy
 ## Gráficos y audio
 
 - Canvas 2D, pixel art con suavizado controlado, ajustes gráficos y cachés de renderer.
+- Selector global **2D actual / 3D prototipo** en Ajustes → Gráficos. El pseudo-3D es sólo presentación en superficie; conserva 2D en órbita, interiores, astilleros, transiciones y miniaturas, y recuerda la preferencia sin alterar guardados.
 - El preset superior de máxima calidad se denomina **Original**; conserva sus parámetros visuales.
 - Efectos, tonos y camas usan muestras locales mono incluidas en el XDC —146 recursos: 144 MP3 y 2 WAV— con respaldo procedural durante la carga o ante fallos. Autores, licencias y transformaciones están en [Créditos de audio](AUDIO-CREDITS.md).
 - Biomas, cueva, combate y presentación tienen 13 partituras MIDI reproducidas offline mediante SpessaSynth y `voyager-gm.sf3`; existe respaldo procedural. La integración está implementada, pero AudioWorklet real, escucha y compatibilidad en Delta Chat siguen pendientes de validación.

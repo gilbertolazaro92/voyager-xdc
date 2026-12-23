@@ -59,15 +59,15 @@ Los recorridos principales de estas cuatro suites usan `test/xdc_web.py`:
 
 El caso aislado de `webview` carga un HTML de prueba sin `webxdc.js` mediante su URL dentro de `sandbox="allow-scripts"`, no mediante `srcdoc` sobre `about:blank`. Comprueba un asset relativo, el bloqueo de `localStorage`, la ausencia de puente/mandos y el acceso a cabina. Las migraciones `--base` conservan sus procedimientos históricos específicos; no deben confundirse con esos recorridos principales.
 
-En presentación, las esperas iniciales admiten la carga asíncrona MIDI y el cronómetro de 32 s comienza con la primera pista activa; no mezcla `AudioContext.currentTime` con `performance.now()` ni incluye la preparación previa en esa duración. La navegación de menú respeta la raíz actual y el submenú **Individual** de 1.8.4.
+En presentación, las esperas iniciales admiten la carga asíncrona MIDI y el cronómetro de 32 s comienza con la primera pista activa; no mezcla `AudioContext.currentTime` con `performance.now()` ni incluye la preparación previa en esa duración. La navegación de menú respeta la raíz actual y el submenú **Individual** de 1.8.5.
 
-Otras suites tienen arneses propios. `package.json` centraliza los comandos de recorrido (`carga`, `paisaje`, `astillero`, `fauna`, `multi:*`, etc.) y censos (`*:censo`, `grutas:*`, `horizontes:*`); deben leerse el docstring y los argumentos de cada archivo antes de usarlos como evidencia para 1.8.4. Algunas crean capturas en `build/` —no se incluyen en un commit como documentación— y usan datos o imágenes de `test/fixtures/`.
+Otras suites tienen arneses propios. `package.json` centraliza los comandos de recorrido (`carga`, `paisaje`, `astillero`, `fauna`, `multi:*`, etc.) y censos (`*:censo`, `grutas:*`, `horizontes:*`); deben leerse el docstring y los argumentos de cada archivo antes de usarlos como evidencia para 1.8.5. Algunas crean capturas en `build/` —no se incluyen en un commit como documentación— y usan datos o imágenes de `test/fixtures/`.
 
 `sonido_web.py` conserva su extractor propio para efectos/camas/tones y una suite `assets`; no se ha migrado ni ejecutado en esta pasada. Su mapeo no incluye todo el motor/MIDI/SF3, por lo que **no debe reutilizarse como certificación de música** sin una revisión individual de rutas y cobertura.
 
 ## Compatibilidad histórica que se conserva
 
-No se han convertido estas pruebas en aserciones genéricas de 1.8.4 porque perderían su propósito:
+No se han convertido estas pruebas en aserciones genéricas de 1.8.5 porque perderían su propósito:
 
 | Comando / archivo | Requisito histórico |
 |---|---|
@@ -81,9 +81,15 @@ No se han convertido estas pruebas en aserciones genéricas de 1.8.4 porque perd
 
 También se conservan generadores 0.x con importadores vivos, `scripts/juego_portatil.py`, `probar_xdc.py`, `probar_presentacion.py`, `probar_umbral.py` y los fixtures referenciados. Que una búsqueda estática no encuentre una referencia no demuestra que un script sea huérfano: puede ser entrada manual, módulo importado o usar rutas dinámicas.
 
-## Estado de la preparación 1.8.4
+## Estado de la pre-release 1.8.5
 
-Build, `npm run check`, `npm test`, `unzip -t` y `git diff --check` terminaron correctamente. El bundle y las pruebas de guardados están sincronizados con 1.8.4; el XDC generado conserva sus recursos y manifiestos.
+Build, `npm run check`, `npm test`, `unzip -t` y `git diff --check` terminaron correctamente. `test/pseudo3d.js` cubre proyección e inversa, preferencia, elegibilidad, fallback, estado serializado y capturas `worldOnly`; `test/preferencia_portal.js` cubre el valor 2D predeterminado, persistencia 3D y entradas malformadas. Una sonda Chromium sobre el bundle comprobó selector, recarga, zoom, ramas de puntería/disparo y fallback idéntico al 2D.
+
+**No ejecutado:** las cuatro suites web completas, WebKit, Delta Chat/Android, WebView y controles físicos, AudioWorklet real, escucha y rendimiento móvil. La sonda Chromium no certifica esos recorridos.
+
+## Estado histórico de la preparación 1.8.4
+
+Build, `npm run check`, `npm test`, `unzip -t` y `git diff --check` terminaron correctamente. El bundle y las pruebas de guardados estaban sincronizados con 1.8.4; el XDC generado conservaba sus recursos y manifiestos.
 
 **No ejecutado en esta preparación:** las cuatro suites web completas, WebKit, AudioWorklet real, Delta Chat, escucha física y rendimiento móvil. Chromium headless está disponible para sondas, pero no se presenta como certificación de esos recorridos. Las suites históricas tampoco se han dado por superadas. Véase [Estado](ESTADO-DEL-PROYECTO.md) para el detalle y los límites de validación.
 

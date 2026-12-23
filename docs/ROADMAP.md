@@ -1,6 +1,6 @@
 # Roadmap VOYAGER
 
-La versión de la fuente es **1.8.4** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
+La versión de la fuente es **1.8.5** (`Voyager: 1.8`), pre-release de prueba del prototipo pseudo-3D. Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
 
 ## Objetivo vigente
 
@@ -8,12 +8,12 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 ## A · Documentación y estructura del proyecto
 
-**Estado:** documentación consolidada en 1.8.4.
+**Estado:** documentación consolidada en 1.8.5, incluida la guía de la pre-release pseudo-3D.
 
 - README y documentos vigentes describen SF3/MP3, 146 recursos y 13 MIDI, sin enlaces a informes eliminados.
 - Se conservan licencias, créditos, procedencia, fixtures vivos y verificadores de compatibilidad.
 - Se eliminaron sólo `EVALUACION-MIDI-SF2.md`, `INVENTARIO-SONORO-VOYAGER.md` y las nueve utilidades/pruebas 0.x aprobadas expresamente; su trazabilidad permanece en Git.
-- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.4.
+- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.5.
 
 ## B · Efectos, tonos y camas
 
@@ -48,7 +48,7 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 ## D · Integración, compatibilidad y publicación
 
-**Estado:** 1.8.4 en preparación; proceso de release disponible, sin tag ni publicación todavía.
+**Estado:** 1.8.5 preparada como pre-release de prueba del selector pseudo-3D; 1.8.4 permanece como release estable anterior.
 
 - CI ejecuta build, sintaxis, pruebas headless e integridad ZIP; no ejecuta Playwright.
 - El workflow de release exige tag=versión de `package.json` y publica XDC+SHA-256 en GitHub Releases.
@@ -56,9 +56,10 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 **Pendiente:**
 
-1. Ejecutar las cuatro suites actuales modernizadas y las pruebas históricas con sus bases concretas cuando sean pertinentes.
-2. Reprobar nueva partida, semillas, guardar/cargar, importar/exportar, modo compartido, entradas, audio, pausa y pantallas pequeñas en dispositivos objetivo.
-3. Conservar la correspondencia entre versión, tag y artefacto en futuras entregas; toda publicación requiere una petición expresa.
+1. Probar la pre-release pseudo-3D en Delta Chat/Android, WebView y dispositivos físicos: selector, persistencia, HUD, ratón/táctil/mando, órbita, interiores, astilleros y miniaturas.
+2. Ejecutar las cuatro suites actuales modernizadas y las pruebas históricas con sus bases concretas cuando sean pertinentes.
+3. Reprobar nueva partida, semillas, guardar/cargar, importar/exportar, modo compartido, entradas, audio, pausa y pantallas pequeñas en dispositivos objetivo.
+4. Conservar la correspondencia entre versión, tag y artefacto en futuras entregas; toda publicación requiere una petición expresa.
 
 ## Límites de cambios no autorizados
 
@@ -66,7 +67,7 @@ Una revisión documental no autoriza por sí misma:
 
 - Cambiar resolución, densidad, objetos, efectos, capas, animaciones, presets o la apariencia de **Original**.
 - Alterar gameplay, semillas, guardados, input o generación.
-- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.4.
+- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.5.
 - Añadir dependencias online en runtime.
 - Crear commit, tag o publicación.
 
