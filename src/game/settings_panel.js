@@ -68,7 +68,7 @@ export class SettingsPanel {
       const cards=el("div","set-cards");
       for(const [id,title,detail,symbol,idx] of [
         ['audio','Audio',T('Volumen, viento y efectos','Volume, wind and effects'),'▥','01'],
-        ['graphics',T('Gráficos','Graphics'),T('Calidad, zoom y vista 2D/3D','Quality, zoom and 2D/3D view'),'▦','02'],
+        ['graphics',T('Gráficos','Graphics'),T('Calidad y zoom de la vista','Quality and world zoom'),'▦','02'],
       ]) {
         const b=this.button(null,()=>this.show(id),'set-card');b.dataset.go=id;
         const code=el('span','set-card-code',idx+'  /  VT–02');
@@ -94,17 +94,7 @@ export class SettingsPanel {
         this.notice.textContent=T('Niveles de fábrica: viento al 25 %.','Default levels: wind at 25%.');
       },'set-link');reset.dataset.reset='';body.append(reset);this.focus(this.mute);
     } else {
-      const gfx=this.g.graphics;
-      const viewLabel=T('Vista del mundo','World view'), viewChoices=el('div','set-presets');
-      viewChoices.setAttribute('role','group');viewChoices.setAttribute('aria-label',viewLabel);
-      this.viewButtons={};
-      for(const [key,name] of [['2d',T('2D actual','Current 2D')],['3d',T('3D · prototipo','3D · prototype')]]){
-        const b=this.button(name,()=>{gfx.setViewMode(key);this.syncView();},'set-button');
-        b.dataset.viewMode=key;viewChoices.append(b);this.viewButtons[key]=b;
-      }
-      this.viewNote=el('p','set-spec');
-      body.append(el('h3','set-cap',viewLabel),viewChoices,this.viewNote);
-      const grid=el('div','set-presets'), cap=el('h3','set-cap',T('Calidad gráfica','Graphics quality'));
+      const gfx=this.g.graphics, grid=el('div','set-presets'), cap=el('h3','set-cap',T('Calidad gráfica','Graphics quality'));
       grid.setAttribute('role','group');grid.setAttribute('aria-label',cap.textContent);body.append(cap,grid);
       for(const id of GRAPHICS_PRESET_IDS){
         const b=this.button(this.g.i18n.t('q_'+id),()=>{gfx.setPreset(id);this.syncGraphics();});b.dataset.preset=id;
@@ -152,16 +142,8 @@ export class SettingsPanel {
         choices.append(b);this.motionButtons[key]=b;
       }
       body.append(el('h3','set-cap',label),choices,this.motionNote);
-      this.syncView();this.syncMotion();this.syncGraphics();this.focus(this.presets[gfx.options.preset]);
+      this.syncMotion();this.syncGraphics();this.focus(this.presets[gfx.options.preset]);
     }
-  }
-  syncView() {
-    if(!this.viewButtons)return;
-    const mode=this.g.graphics.options.viewMode,T=(a,b)=>this.text(a,b);
-    for(const [id,b] of Object.entries(this.viewButtons))b.setAttribute('aria-pressed',String(id===mode));
-    this.viewNote.textContent=mode==='3d'
-      ? T('Prototipo pseudo-3D en superficie planetaria. Órbita, interiores y astilleros conservan el 2D; la simulación y los guardados no cambian.','Pseudo-3D prototype on planetary surfaces. Orbit, interiors and shipyards keep 2D; simulation and saves do not change.')
-      : T('Vista 2D actual. Puedes activar el prototipo 3D cuando quieras; la preferencia se recuerda en este dispositivo.','Current 2D view. You can enable the 3D prototype at any time; the preference is remembered on this device.');
   }
   syncMotion() {
     const mode=this.g.graphics.options.portalMotion, p=this.g.portal, T=(a,b)=>this.text(a,b);
