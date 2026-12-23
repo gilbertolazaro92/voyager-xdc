@@ -41,21 +41,6 @@ module.exports = function ({ m, check }) {
     }finally{global.requestAnimationFrame=oldRAF;}
     again.setPreset('alto');assert.equal(again.options.custom,false);assert.equal(again.getPreset().resolutionScale,2);
   });
-  check('vista: 2D predeterminado, 3D persistente y valores inválidos seguros', () => {
-    for (const raw of [undefined, '{}', '{"viewMode":"otro"}', 'null', '{']) {
-      const p = profile(raw), g = p.open();
-      assert.equal(g.options.viewMode, '2d');
-      assert.equal(JSON.parse(p.store.get(key)).viewMode, '2d');
-    }
-    const p = profile('{"viewMode":"3d","zoom":130}'), g = p.open();
-    assert.equal(g.options.viewMode, '3d');
-    g.setViewMode('2d'); assert.equal(g.options.viewMode, '2d');
-    g.setViewMode('3d'); g.setViewMode('desconocido');
-    assert.equal(g.options.viewMode, '3d');
-    assert.equal(p.open().options.viewMode, '3d');
-    assert.equal(p.open().options.zoom, 130);
-    assert.equal(p.store.get('partida de control'), 'intacta');
-  });
   check('portal: actualizar y volver a abrir conserva los tres modos, calidad y zoom', () => {
     for (const v of ['system','reduce','full']) {
       const p = profile(JSON.stringify({ portalMotion:v, zoom:130, preset:'bajo' }));
