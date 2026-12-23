@@ -473,8 +473,10 @@ export function aimFire(s, c, view=null) {
     u.padAim = null;
     const a = c.aim();
     if (a) {
-      const x = (a.x * r.worldW) / r.width,
-        y = (a.y * r.worldH) / r.height;
+      const point = typeof s.pointerForWorld === "function"
+        ? s.pointerForWorld(a)
+        : { x: (a.x * r.worldW) / r.width, y: (a.y * r.worldH) / r.height };
+      const x = point.x, y = point.y;
       dx = x - e.screenX(s.cam.x);
       if (Math.abs(dx) > 0.8) e.facing = Math.sign(dx);
       g = grip();

@@ -49,12 +49,13 @@ function adaptQuality(base, level) {
 export class GraphicsSettings {
   constructor(stage, canvas, storage = globalThis.localStorage, key = "voyager.graphics", renderer = null) {
     this.stage = stage; this.canvas = canvas; this.storage = storage; this.key = key; this.renderer = renderer;
-    this.options = { preset:DEFAULT_GRAPHICS_PRESET, custom:false, customGraphics:null, zoom:100, portalMotion:"full", adaptive:false, adaptiveTarget:60, fpsCap:0 };
+    this.options = { preset:DEFAULT_GRAPHICS_PRESET, custom:false, customGraphics:null, zoom:100, portalMotion:"full", viewMode:"2d", adaptive:false, adaptiveTarget:60, fpsCap:0 };
     try {
       const saved = JSON.parse(storage?.getItem(key) || "{}");
       if (GRAPHICS_PRESET_IDS.includes(saved.preset)) this.options.preset = saved.preset;
       if (saved.custom === true) { this.options.custom = true; this.options.customGraphics = cleanCustom(saved.customGraphics, GRAPHICS_PRESETS[this.options.preset]); }
       if (["system","full","reduce"].includes(saved.portalMotion)) this.options.portalMotion = saved.portalMotion;
+      if (["2d","3d"].includes(saved.viewMode)) this.options.viewMode = saved.viewMode;
       if (Number.isFinite(saved.zoom)) this.options.zoom = clamp(Math.round(saved.zoom),75,180);
       this.options.adaptive = saved.adaptive === true;
       if ([30,45,60].includes(saved.adaptiveTarget)) this.options.adaptiveTarget = saved.adaptiveTarget;
@@ -89,6 +90,7 @@ export class GraphicsSettings {
   setAdaptiveTarget(fps) { if (![30,45,60].includes(fps)) return; this.options.adaptiveTarget=fps; this.lowWindows=this.highWindows=0; this.save(); }
   setFpsCap(fps) { if (![0,30,45,60].includes(fps)) return; this.options.fpsCap=fps; this.lastPresented=0; this.lastRenderCheck=0; this.renderElapsed=0; this.save(); }
   setPortalMotion(id) { if (!["system","full","reduce"].includes(id) || this.options.portalMotion===id) return; this.options.portalMotion=id; this.save(); }
+  setViewMode(id) { if (!["2d","3d"].includes(id) || this.options.viewMode===id) return; this.options.viewMode=id; this.save(); }
   rememberZoom(value) { const n=clamp(Math.round(value*100),75,180); if (Number.isFinite(n) && this.options.zoom!==n) { this.options.zoom=n; this.save(); } }
   save() { try { this.storage?.setItem(this.key,JSON.stringify(this.options)); } catch {} }
   resize(logicalWidth, logicalHeight) { this.renderer?.resize(logicalWidth,logicalHeight,this.getPreset().resolutionScale); }

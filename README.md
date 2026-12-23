@@ -2,7 +2,7 @@
 
 **Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art distribuido como **Webxdc** para Delta Chat y otros hosts compatibles. Funciona offline: el XDC incluye código, arte, audio, partituras, sintetizador y licencias.
 
-> **Versión actual:** **1.8.4** (`Voyager: 1.8`). Esta entrega optimiza el dibujo de texto bitmap, la mezcla de biomas y las consultas espaciales y de flora, con recorridos de fallback y pruebas de equivalencia y coste. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en navegador real, AudioWorklet, Delta Chat móvil y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
+> **Versión actual:** **1.8.5** (`Voyager: 1.8`), como **pre-release de prueba**. Añade un prototipo visual pseudo-3D en superficie planetaria y un selector global **2D actual / 3D prototipo** en Ajustes → Gráficos; 2D sigue siendo el predeterminado y el fallback. La base 1.8.4 conserva sus optimizaciones de texto, biomas y flora. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en Delta Chat, dispositivos reales, AudioWorklet y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
 
 ## Qué ofrece
 
@@ -11,7 +11,14 @@
 - Interiores, colonias, estaciones, comercio, fortificaciones y combate orbital/terrestre.
 - Partidas locales importables/exportables y funciones de expedición compartida mediante las APIs del host Webxdc.
 - Controles de teclado, puntero/tacto y mando según la escena.
+- Prototipo pseudo-3D conmutable en superficie, sin cambiar física, colisiones, progreso ni guardados.
 - Efectos y ambientes locales con respaldo procedural; música MIDI/SF3 offline con respaldo procedural si falla la carga o reproducción.
+
+## Prototipo pseudo-3D (1.8.5)
+
+Instala el XDC de la pre-release en un host Webxdc compatible, abre **Ajustes → Gráficos → Vista del mundo** y selecciona **3D · prototipo**. Puedes volver a **2D actual** en cualquier momento; la elección se recuerda en ese dispositivo.
+
+El efecto es una proyección Canvas 2D por franjas, no un motor 3D nuevo. Se limita a la superficie planetaria: órbita, interiores, astilleros, transiciones y miniaturas usan el render 2D. La puntería se convierte de vuelta al espacio del mundo para conservar la correspondencia visual. Esta pre-release está destinada a pruebas; Delta Chat/Android, WebView y controles físicos siguen pendientes de validación.
 
 ## Requisitos
 
@@ -38,7 +45,7 @@ Para crear manualmente un ZIP de fuentes fuera del repositorio:
 python3 scripts/release.py /ruta/de/salida
 ```
 
-El script vuelve a validar el build y crea `voyager-1.8.4-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
+El script vuelve a validar el build y crea `voyager-1.8.5-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
 
 ## Regenerar audio
 
@@ -89,7 +96,7 @@ make.py              genera HTML, icono y XDC
 package.json         versión y tareas npm
 ```
 
-No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.4 queda fuera de `SOURCES` y no aparece en el menú.
+No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.5 queda fuera de `SOURCES` y no aparece en el menú.
 
 ## Licencia
 

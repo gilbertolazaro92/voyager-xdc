@@ -33,6 +33,7 @@ make.py → index.html + icon.png + manifest.toml + recursos
 ### Juego (`src/game/`)
 
 - `scene_game.js`, `world.js`, `environment.js` y módulos de terreno: partida, cuerpos, mundo y ambiente.
+- `pseudo3d.js`: prototipo visual Canvas 2D por franjas, proyección/inversa de puntería, elegibilidad de superficie y fallback 2D; no forma parte de la simulación.
 - `soundscape.js`, `sound_events.js`, `biome_music.js`, `midi_music.js`, `intro_score.js`, `scene_intro.js`: eventos, música, sintetizador MIDI y presentación.
 - `player.js`, `ship.js`, `flight_model.js`, `flight_scene.js`: EVA, Alondra, vuelo y combate.
 - `inventory.js`, `saves.js`, `save_file.js`: inventario, persistencia y transferencia.
@@ -49,6 +50,7 @@ Un interior, astillero o cubierta puede no tener planeta. Antes de consultar rel
 ## 4. Render y pixel art
 
 - La salida principal es Canvas 2D con superficie lógica y escala administrada por el renderer.
+- En la pre-release 1.8.5, `pseudo3d.js` puede proyectar la hoja de superficie por franjas; el HUD, la simulación y las capturas auxiliares permanecen fuera de esa transformación. Si falta el canvas auxiliar, se usa el recorrido 2D original.
 - El suavizado permanece desactivado para sprites pixel art.
 - Los presets inferiores no eliminan contenido, capas, densidad, animaciones ni efectos sin una decisión explícita.
 - **Original** es el preset de máxima calidad vigente; no se añade otro ni se cambia su apariencia.

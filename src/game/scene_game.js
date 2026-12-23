@@ -43,6 +43,7 @@ import { stepSupply, supplyPanel, cabinHUD } from './supply_ui.js';
 import { focusBody, pinAt } from './pilot_radar.js';
 import { Planet, TILE, BIOMES, THERMOXITE } from "./world.js";
 import { PlanetRenderer } from "./render.js";
+import { Pseudo3DPresenter, pseudo3DEligible, pointerToWorldScreen } from "./pseudo3d.js";
 import { Player } from "./player.js";
 import { Ship } from "./ship.js";
 import { YardVisit } from "./yard_visit.js";
@@ -143,6 +144,7 @@ function applyFloraPlan(scene, plan) {
 export class GameScene {
   constructor(game) {
     this.game = game;
+    this.pseudo3d = new Pseudo3DPresenter();
     this.ear = new Soundscape(this);
     this.radar = new LandingRadar();
     this.hud = new Hud(game.renderer.width, game.renderer.height);
@@ -1270,14 +1272,18 @@ export class GameScene {
     return '';
   }
   updateTool(c,dt,player) {
-    const p=this.planet, held=c.aimHeld(), mira=this.padToolPoint(c,dt,player)||c.aim();
+    const p=this.planet, held=c.aimHeld(), padMira=this.padToolPoint(c,dt,player), mira=padMira||c.aim();
     if (!held) {this.clearDrill();this.forcing=null;}
     const available=(tx,ty,item)=>!fixedFoot(this,tx,ty) && !buriedFoot(this,tx,ty) && player.inventory?.room(item)>=this.drillYield(item);
     const aim={x:wrap(player.x+player.facing*1.25*TILE,p.width),y:player.y-TILE*.5};
     let goal=null;
     if (mira) {
       const r=this.game.renderer;
-      aim.x=wrap(this.cam.x+mira.x*r.worldW/r.width,p.width);aim.y=this.cam.y+mira.y*r.worldH/r.height;
+      // padToolPoint parte de un blanco del mundo y sólo lo escala al lienzo:
+      // el mando deshace ese zoom. Ratón y dedo nacen en la imagen visible y,
+      // además, necesitan deshacer la proyección antes de buscar el bloque.
+      const point=padMira ? {x:mira.x*r.worldW/r.width,y:mira.y*r.worldH/r.height} : this.pointerForWorld(mira);
+      aim.x=wrap(this.cam.x+point.x,p.width);aim.y=this.cam.y+point.y;
     }
     // 1.5.5 · Mano sobre un cofre de una base enemiga: no se pica, se fuerza.
     // Va antes que el picado para que el mismo gesto (mantener pulsado) sirva.
@@ -2087,6 +2093,31 @@ export class GameScene {
     return Number.isFinite(z) ? z : 1;
   }
 
+  /** La preferencia es global; el prototipo sólo se aplica a superficie natural. */
+  pseudo3DActive(worldOnly = false) {
+    return pseudo3DEligible(this, worldOnly);
+  }
+
+  /** Dibuja la escena original o su proyección visual, sin cambiar el estado del juego. */
+  renderWorld(ctx, w, h, worldOnly = false) {
+    // Portal y miniaturas son capturas 2D auxiliares: no deben alterar los
+    // datos de proyección que el puntero está usando en la pantalla principal.
+    if (worldOnly) return this.renderScene(ctx, w, h);
+    this.pseudo3d.lastProjection = null;
+    this.pseudo3d.lastStrips = 0;
+    return this.pseudo3DActive(false)
+      ? this.pseudo3d.render(
+          this, ctx, w, h,
+          (source, view, sw, sh) => this.renderWorldLighting(source, view, sw, sh, sw, sh, this.ship, this.player),
+          this.game.renderer.resolutionScale)
+      : this.renderScene(ctx, w, h);
+  }
+
+  /** Convierte ratón/dedo visible a coordenadas de la hoja 2D para apuntar. */
+  pointerForWorld(point) {
+    return pointerToWorldScreen(this, point);
+  }
+
   /**
    * Dibuja el escenario: cielo, sierras, terreno, arboles y personajes.
    * Nada de interfaz. Lo usan tanto la pantalla como la miniatura de la
@@ -2206,6 +2237,35 @@ export class GameScene {
     if(this.lampOn && ['surfaceNight','lowLightSurface'].includes(lampArea(this)))caveLight(ctx,this,view.x,view.y);
   }
 
+  /** Iluminación del mundo; en 3D se ejecuta antes de proyectar la hoja. */
+  renderWorldLighting(ctx, view, w, h, worldW, worldH, ship = this.ship, player = this.player) {
+    const ciclo = cicloDia(this.hora);
+    if (view && this.view && ship.spaceBlend < 1 && !ship.inOrbit) {
+      applySolarLight(ctx, w, h, this.view.daylight, ciclo.luz,
+        this.view.star?.tint || "#ffdb8f", 1 - ship.spaceBlend);
+    }
+    if (ciclo.alpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = ciclo.alpha;
+      ctx.fillStyle = ciclo.tinte;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+    if(view && (nightSurface(this.hora) || lowLuminosity(this)) && !ship.inOrbit){
+      ctx.save();ctx.scale(w/worldW,h/worldH);this.surfaceBeams(ctx,view,worldW,worldH);ctx.restore();
+    }
+    if(ship.spaceBlend<1 && this.planet.lava?.cells.size && ciclo.luz<.44){
+      ctx.save();ctx.scale(w/worldW,h/worldH);
+      glowLava(ctx,this.planet.lava,this.cam.x,this.cam.y,worldW,worldH,ciclo.luz,1-ship.spaceBlend);
+      ctx.restore();
+    }
+    if(this.site?.online && ciclo.alpha>.08){
+      ctx.save();ctx.scale(w/worldW,h/worldH);
+      drawSiteLight(ctx,this.site,this.cam.x,this.cam.y,worldW,worldH,this.time,ciclo.alpha,ship,player);
+      ctx.restore();
+    }
+  }
+
   render(renderer, alpha = 0, worldOnly = false) {
     const ctx = renderer.ctx;
     const w = renderer.width, h = renderer.height;
@@ -2226,7 +2286,9 @@ export class GameScene {
     if (this.clima) this.clima.resize(worldW, worldH);
     if(diagnostics.enabled){diagnostics.gauge("scene.worldWidth",worldW);diagnostics.gauge("scene.worldHeight",worldH);}
     const sceneEnd=diagnostics.start("scene.renderScene");
-    const view = this.renderScene(ctxMundo, worldW, worldH);
+    const view = this.renderWorld(ctxMundo, worldW, worldH, worldOnly);
+    // Sólo se omite la pasada 2D si la proyección realmente se pudo crear.
+    const projected = !worldOnly && this.pseudo3d.lastProjection !== null;
     sceneEnd?.();
     renderer.endWorld();
     if(this.returning && !worldOnly){disconnectHUD(ctx,w,h,this);return;}
@@ -2254,36 +2316,8 @@ export class GameScene {
       }
       this.renderPanels(ctx,w,h);return;
     }
-    // el tinte de la hora cae sobre todo lo dibujado (terreno y personajes),
-    // pero no sobre la interfaz: por eso va aqui y no dentro de renderScene
-    const ciclo = cicloDia(this.hora);
-    if (view && this.view && ship.spaceBlend < 1 && !ship.inOrbit) {
-      applySolarLight(ctx, w, h, this.view.daylight, ciclo.luz,
-        this.view.star?.tint || "#ffdb8f", 1 - ship.spaceBlend);
-    }
-    if (ciclo.alpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = ciclo.alpha;
-      ctx.fillStyle = ciclo.tinte;
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
-    }
-
-    // Luz del mundo: tras el tinte nocturno, antes de cualquier HUD. No en
-    // interiores ni órbita: estar sentado en Alondra no quita sus faros exteriores.
-    if(view && (nightSurface(this.hora) || lowLuminosity(this)) && !ship.inOrbit){
-      ctx.save();ctx.scale(w/worldW,h/worldH);this.surfaceBeams(ctx,view,worldW,worldH);ctx.restore();
-    }
-    if(ship.spaceBlend<1 && this.planet.lava?.cells.size && ciclo.luz<.44){
-      ctx.save();ctx.scale(w/worldW,h/worldH);
-      glowLava(ctx,this.planet.lava,this.cam.x,this.cam.y,worldW,worldH,ciclo.luz,1-ship.spaceBlend);
-      ctx.restore();
-    }
-    if(this.site?.online && ciclo.alpha>.08){
-      ctx.save();ctx.scale(w/worldW,h/worldH);
-      drawSiteLight(ctx,this.site,this.cam.x,this.cam.y,worldW,worldH,this.time,ciclo.alpha,ship,player);
-      ctx.restore();
-    }
+    // En 2D se conserva el orden histórico; en 3D ya viajó dentro de la hoja.
+    if (!projected) this.renderWorldLighting(ctx, view, w, h, worldW, worldH, ship, player);
     if(worldOnly)return; // el portal muestra la escena iluminada, sin pausa, ranuras ni HUD
     const biome = this.planet.biomeAt(ship.aboard ? ship.x : player.x);
     const state = {

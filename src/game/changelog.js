@@ -1,10 +1,27 @@
 /**
  * Historial editable de versiones de VOYAGER, conservado como referencia y para
- * pruebas de compatibilidad. En 1.8.4 no se incluye en make.py SOURCES ni se
+ * pruebas de compatibilidad. En 1.8.5 no se incluye en make.py SOURCES ni se
  * muestra en el menú; las entradas históricas no describen el paquete actual.
  */
 
 export const CHANGELOG = [
+  {
+    version: "1.8.5",
+    name: { es: "Prototipo pseudo-3D con selector 2D/3D", en: "Pseudo-3D prototype with 2D/3D selector" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "Se añade un prototipo visual pseudo-3D en superficie planetaria, con proyección Canvas 2D por franjas y conversión inversa de la puntería.",
+        "Ajustes → Gráficos permite alternar 2D actual y 3D prototipo; la preferencia global se recuerda y 2D sigue siendo el predeterminado.",
+        "Órbita, interiores, astilleros, transiciones y miniaturas conservan el 2D; la simulación, los guardados y el fallback no cambian. Release de prueba pendiente de validación en Delta Chat y dispositivos reales.",
+      ],
+      en: [
+        "Adds a visual pseudo-3D prototype on planetary surfaces, using Canvas 2D strip projection and inverse pointer conversion.",
+        "Settings → Graphics switches between current 2D and 3D prototype; the global preference is remembered and 2D remains the default.",
+        "Orbit, interiors, shipyards, transitions and thumbnails keep 2D; simulation, saves and fallback are unchanged. Test release pending Delta Chat and real-device validation.",
+      ],
+    },
+  },
   {
     version: "1.8.4",
     name: { es: "Optimización de texto, biomas y consultas de flora", en: "Text, Biome & Flora Query Optimization" },

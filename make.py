@@ -102,6 +102,7 @@ SOURCES = [
     "src/game/harvest_fx.js",
     "src/game/land_horizon.js",
     "src/game/render.js",
+    "src/game/pseudo3d.js",
     "src/game/weather.js",
     "src/game/reentry.js",
     "src/game/land_flora.js",
