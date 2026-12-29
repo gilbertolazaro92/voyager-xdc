@@ -1,19 +1,19 @@
 # Roadmap VOYAGER
 
-La versión de la fuente es **1.8.4** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
+La versión de la fuente es **1.8.5 pre-release** (`Voyager: 1.8`). Este roadmap sólo mantiene objetivos actuales y criterios de cierre; el detalle de lotes y microversiones queda en el historial Git y en `src/game/changelog.js`.
 
 ## Objetivo vigente
 
-Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, persistencia, gameplay y presentación, y validar el audio integrado en navegadores y hosts objetivo antes de declarar compatibilidad o retirar respaldos.
+Mantener VOYAGER jugable offline en Webxdc y como web estática individual, conservar generación, controles, persistencia, gameplay y presentación, y validar el audio integrado en navegadores y hosts objetivo antes de declarar compatibilidad o retirar respaldos.
 
 ## A · Documentación y estructura del proyecto
 
-**Estado:** documentación consolidada en 1.8.4.
+**Estado:** documentación consolidada en 1.8.5, incluida la guía de la edición web.
 
 - README y documentos vigentes describen SF3/MP3, 146 recursos y 13 MIDI, sin enlaces a informes eliminados.
 - Se conservan licencias, créditos, procedencia, fixtures vivos y verificadores de compatibilidad.
 - Se eliminaron sólo `EVALUACION-MIDI-SF2.md`, `INVENTARIO-SONORO-VOYAGER.md` y las nueve utilidades/pruebas 0.x aprobadas expresamente; su trazabilidad permanece en Git.
-- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal de 1.8.4.
+- Los scripts históricos restantes se identifican en [Pruebas](PRUEBAS.md); no se presenta `package.json` como suite universal ni como certificación de navegador.
 
 ## B · Efectos, tonos y camas
 
@@ -48,17 +48,19 @@ Mantener VOYAGER jugable offline en Webxdc, conservar generación, controles, pe
 
 ## D · Integración, compatibilidad y publicación
 
-**Estado:** 1.8.4 en preparación; proceso de release disponible, sin tag ni publicación todavía.
+**Estado:** 1.8.5 con XDC y web estática; validación física pendiente. El estado de publicación se consulta en GitHub Releases.
 
-- CI ejecuta build, sintaxis, pruebas headless e integridad ZIP; no ejecuta Playwright.
-- El workflow de release exige tag=versión de `package.json` y publica XDC+SHA-256 en GitHub Releases.
+- CI ejecuta build, sintaxis, pruebas headless e integridad de ambos ZIP; no ejecuta Playwright.
+- El workflow de release exige tag=versión de `package.json` y publica XDC, ZIP web y sus SHA-256 en GitHub Releases.
+- El ZIP web incluye servidor loopback e instrucciones para Void; la edición web es individual y sin service worker.
 - Un build local, una CI verde o un tag no certifican navegador, escucha ni comportamiento en dispositivos.
 
 **Pendiente:**
 
 1. Ejecutar las cuatro suites actuales modernizadas y las pruebas históricas con sus bases concretas cuando sean pertinentes.
-2. Reprobar nueva partida, semillas, guardar/cargar, importar/exportar, modo compartido, entradas, audio, pausa y pantallas pequeñas en dispositivos objetivo.
-3. Conservar la correspondencia entre versión, tag y artefacto en futuras entregas; toda publicación requiere una petición expresa.
+2. Probar el ZIP web en navegador y Void i686 reales; comprobar nueva partida, semillas, guardar/cargar, importar/exportar, entradas, audio, pausa, AudioWorklet y pantallas pequeñas.
+3. Reprobar el XDC y el modo compartido en Delta Chat/Webxdc objetivo; medir memoria/CPU y escuchar el audio en hardware modesto.
+4. Conservar la correspondencia entre versión, tag y artefacto en futuras entregas; toda publicación requiere una petición expresa.
 
 ## Límites de cambios no autorizados
 
@@ -66,7 +68,7 @@ Una revisión documental no autoriza por sí misma:
 
 - Cambiar resolución, densidad, objetos, efectos, capas, animaciones, presets o la apariencia de **Original**.
 - Alterar gameplay, semillas, guardados, input o generación.
-- Convertir golden masters o migraciones históricas en pruebas genéricas de 1.8.4.
+- Convertir golden masters o migraciones históricas en pruebas genéricas de la versión actual.
 - Añadir dependencias online en runtime.
 - Crear commit, tag o publicación.
 

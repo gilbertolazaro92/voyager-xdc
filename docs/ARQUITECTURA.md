@@ -98,5 +98,6 @@ En el modo compartido, Webxdc transporta updates. No existe backend de cuentas. 
 1. `index.html`: código y arte integrados; necesita los recursos relativos para audio completo.
 2. `icon.png` y `manifest.toml`.
 3. `voyager.xdc`: ZIP con HTML, icono, manifiesto, audio, MIDI, SF3, SpessaSynth, manifiestos, créditos y licencias.
+4. `build/voyager-web.zip`: los mismos recursos bajo `web/`, más `serve.py` (sólo `127.0.0.1`), `LEEME.md` y un `webxdc.js` vacío. Es una edición individual para navegador o hosting estático, no una PWA ni un sustituto de la multijugador Webxdc.
 
-Las salidas son generadas e ignoradas por Git. `src/game/changelog.js` se conserva como historial editable, pero no está en `SOURCES` ni en el menú de 1.8.4.
+Las salidas son generadas e ignoradas por Git. `src/game/changelog.js` se conserva como historial editable, pero no está en `SOURCES` ni en el menú de 1.8.5. Las instrucciones de uso están en [WEB](WEB.md).

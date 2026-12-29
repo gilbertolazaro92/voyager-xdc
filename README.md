@@ -1,8 +1,8 @@
 # VOYAGER
 
-**Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art distribuido como **Webxdc** para Delta Chat y otros hosts compatibles. Funciona offline: el XDC incluye código, arte, audio, partituras, sintetizador y licencias.
+**Descubre el universo.** VOYAGER es un juego de exploración espacial en pixel art distribuido como **Webxdc** para Delta Chat y como **web estática** para navegador. El XDC y la edición servida localmente funcionan offline: ambos paquetes incluyen código, arte, audio, partituras, sintetizador y licencias.
 
-> **Versión actual:** **1.8.4** (`Voyager: 1.8`). Esta entrega optimiza el dibujo de texto bitmap, la mezcla de biomas y las consultas espaciales y de flora, con recorridos de fallback y pruebas de equivalencia y coste. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en navegador real, AudioWorklet, Delta Chat móvil y escucha física sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md) y [Pruebas](docs/PRUEBAS.md).
+> **Versión actual:** **1.8.5 pre-release** (`Voyager: 1.8`). Añade una edición web estática individual con servidor local para `127.0.0.1`, conservando la optimización de texto, biomas y flora de 1.8.4 y el mismo estilo Canvas 2D. Incluye **146 recursos de audio mono** —120 efectos, 5 camas y 21 tonos; 144 MP3 y 2 WAV— y **13 partituras MIDI** con `voyager-gm.sf3` y SpessaSynth. De esos 146, hay 145 recursos CC0 1.0/dominio público y uno CC-BY 4.0 (`windPass`), atribuido en [Créditos de audio](docs/AUDIO-CREDITS.md). El XDC ocupa aproximadamente **2,76 MiB**. La validación en Void i686, navegador físico, AudioWorklet, Delta Chat móvil y escucha real sigue pendiente; véanse [Estado](docs/ESTADO-DEL-PROYECTO.md), [Pruebas](docs/PRUEBAS.md) y [Edición web](docs/WEB.md).
 
 ## Qué ofrece
 
@@ -10,11 +10,13 @@
 - EVA, jetpack, minería, equipo e inventario; vuelo de Alondra, navegación estelar, aterrizaje y astillero.
 - Interiores, colonias, estaciones, comercio, fortificaciones y combate orbital/terrestre.
 - Partidas locales importables/exportables y funciones de expedición compartida mediante las APIs del host Webxdc.
+- Edición web estática **individual** con los mismos recursos y guardado en el navegador; la multijugador Webxdc no está incluida en ese formato.
 - Controles de teclado, puntero/tacto y mando según la escena.
 - Efectos y ambientes locales con respaldo procedural; música MIDI/SF3 offline con respaldo procedural si falla la carga o reproducción.
 
 ## Requisitos
 
+- **Para jugar la edición web:** Python 3 y un navegador compatible; no hace falta Node.js ni compilar. El servidor incluido escucha sólo en `127.0.0.1`.
 - **Node.js 20 o superior** para build y pruebas JavaScript; no hay dependencias npm de runtime que instalar.
 - **Python 3.10 o superior** y Pillow (`requirements.txt`) para construir.
 - **NumPy y SoundFile** (`requirements-audio.txt`) sólo para regenerar o verificar muestras y comprimir el SoundFont.
@@ -28,9 +30,10 @@ npm run build
 npm run check
 npm test
 unzip -t voyager.xdc
+unzip -t build/voyager-web.zip
 ```
 
-`npm run build` genera `index.html`, `icon.png` y `voyager.xdc`. El HTML integra código y arte, pero carga audio por URLs relativas: **no es autocontenido**. Para jugar o compartir se usa el XDC, que también contiene manifiestos, créditos, motor MIDI y textos de licencia. No se editan las salidas generadas.
+`npm run build` genera `index.html`, `icon.png`, `voyager.xdc` y `build/voyager-web.zip`. El HTML integra código y arte, pero carga audio por URLs relativas: **no es autocontenido**. El XDC sirve para Delta Chat; el ZIP web contiene ese mismo runtime bajo `web/`, un `webxdc.js` vacío, `serve.py` y `LEEME.md`. Para probarlo, extrae el ZIP, entra en `voyager-1.8.5-web` y ejecuta `python3 serve.py`; después abre **http://localhost:8080/**. No se editan las salidas generadas.
 
 Para crear manualmente un ZIP de fuentes fuera del repositorio:
 
@@ -38,7 +41,7 @@ Para crear manualmente un ZIP de fuentes fuera del repositorio:
 python3 scripts/release.py /ruta/de/salida
 ```
 
-El script vuelve a validar el build y crea `voyager-1.8.4-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC y su SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
+El script vuelve a validar el build y crea `voyager-1.8.5-github.zip`; excluye `index.html`, `icon.png`, `voyager.xdc` y `build/`. La publicación del XDC, el ZIP web y sus SHA-256 se realiza desde GitHub Releases mediante `.github/workflows/release.yml`.
 
 ## Regenerar audio
 
@@ -71,6 +74,7 @@ El primer paso crea un **SF2 PCM16 intermedio no empaquetado**; el segundo gener
 - [Arquitectura](docs/ARQUITECTURA.md): módulos, runtime, audio, persistencia y build.
 - [Funcionalidades implementadas](docs/IMPLEMENTACION.md): comportamiento presente por subsistema.
 - [Pruebas](docs/PRUEBAS.md): comandos, suites actuales, compatibilidad histórica y cobertura pendiente.
+- [Edición web](docs/WEB.md): ejecución local, hosting estático, límites y validación en Void.
 - [Contribuir](docs/CONTRIBUTING.md): flujo de cambios y reglas de calidad.
 - [Decisiones de diseño](docs/DECISIONES.md): restricciones vigentes.
 - [Créditos de audio](docs/AUDIO-CREDITS.md): autores, procedencia, licencias y transformaciones.
@@ -85,11 +89,11 @@ art.py, font*.py     arte de marca, icono y tipografía usados por make.py
 scripts/             build, audio, release y utilidades actuales/históricas
 test/                pruebas headless/web y fixtures todavía referenciados
 docs/                documentación vigente
-make.py              genera HTML, icono y XDC
+make.py              genera HTML, icono, XDC y paquete web estático
 package.json         versión y tareas npm
 ```
 
-No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.4 queda fuera de `SOURCES` y no aparece en el menú.
+No todo script histórico acepta el XDC actual: [Pruebas](docs/PRUEBAS.md) identifica las suites de compatibilidad que deben conservarse con sus versiones y fixtures. `src/game/changelog.js` se conserva como historial editable, pero en 1.8.5 queda fuera de `SOURCES` y no aparece en el menú.
 
 ## Licencia
 
