@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Construye VOYAGER: index.html, icon.png y voyager.xdc (webxdc).
+"""Construye VOYAGER: HTML, icono, XDC y paquete web estático.
 
 El HTML integra arte y código; los recursos de audio se cargan por URLs relativas
-y se incluyen junto a manifest.toml, icon.png, manifiestos y licencias en el XDC.
-El HTML suelto no es un paquete autocontenido: para distribuir el juego se usa el XDC.
+y se incluyen junto a manifiestos y licencias tanto en el XDC como en el ZIP web.
+El HTML suelto no es autocontenido: debe distribuirse con sus recursos relativos.
 """
 import hashlib
 import io
@@ -572,6 +572,41 @@ def build_xdc():
     return out
 
 
+def build_web():
+    """Empaqueta el mismo runtime del XDC para servirlo como web estática."""
+    out = os.path.join(HERE, "build", "voyager-web.zip")
+    root = f"voyager-{VERSION}-web"
+    timestamp = (2026, 11, 18, 0, 0, 0)
+
+    def write(target, name, data):
+        info = zipfile.ZipInfo(name, timestamp)
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        target.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+
+    with open(os.path.join(HERE, "docs", "WEB.md"), encoding="utf-8") as f:
+        instructions = f.read().replace("__VERSION__", VERSION).encode("utf-8")
+    with open(os.path.join(HERE, "scripts", "serve_web.py"), "rb") as f:
+        server = f.read()
+
+    with zipfile.ZipFile(os.path.join(HERE, "voyager.xdc")) as source, \
+            zipfile.ZipFile(out, "w") as target:
+        for item in source.infolist():
+            if item.is_dir() or item.filename == "webxdc.js":
+                continue
+            write(target, f"{root}/web/{item.filename}", source.read(item.filename))
+        write(target, f"{root}/web/webxdc.js",
+              b"/* Edicion web estatica: no hay puente Webxdc. */\n")
+        write(target, f"{root}/serve.py", server)
+        write(target, f"{root}/LEEME.md", instructions)
+
+    with zipfile.ZipFile(out) as package:
+        if package.testzip() is not None:
+            raise SystemExit("error de integridad en el paquete web")
+    print("web: %.1f KB %s" % (os.path.getsize(out) / 1024, out))
+    return out
+
+
 def main():
     errs = art.validate()
     if errs:
@@ -582,7 +617,8 @@ def main():
     build_html()
     build_icon()
     build_xdc()
-    print("VOYAGER %s listo" % VERSION)
+    build_web()
+    print("VOYAGER %s listo (XDC + web estático)" % VERSION)
 
 
 if __name__ == "__main__":

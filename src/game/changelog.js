@@ -1,10 +1,27 @@
 /**
  * Historial editable de versiones de VOYAGER, conservado como referencia y para
- * pruebas de compatibilidad. En 1.8.4 no se incluye en make.py SOURCES ni se
+ * pruebas de compatibilidad. En 1.8.5 no se incluye en make.py SOURCES ni se
  * muestra en el menú; las entradas históricas no describen el paquete actual.
  */
 
 export const CHANGELOG = [
+  {
+    version: "1.8.5",
+    name: { es: "Edición web estática para navegador", en: "Static Web Edition for Browsers" },
+    date: "16 Dec 2026",
+    changes: {
+      es: [
+        "make.py genera además build/voyager-web.zip con el mismo HTML, arte, audio, MIDI/SF3 y licencias que el XDC, más serve.py y instrucciones LEEME.md.",
+        "serve.py limita la escucha a 127.0.0.1 y no requiere dependencias; un webxdc.js vacío evita errores de carga. La edición web es individual y conserva guardados locales e importación/exportación JSON.",
+        "CI y release verifican ambos contenedores y preparan XDC, ZIP web y SHA-256. Void i686, navegador físico, AudioWorklet, escucha y rendimiento real siguen pendientes de validación.",
+      ],
+      en: [
+        "make.py now also builds build/voyager-web.zip with the same HTML, art, audio, MIDI/SF3 and licenses as the XDC, plus serve.py and LEEME.md instructions.",
+        "serve.py listens only on 127.0.0.1 and needs no dependencies; an empty webxdc.js prevents loading errors. The web edition is single-player and keeps local saves plus JSON import/export.",
+        "CI and release verify both containers and prepare XDC, web ZIP and SHA-256 assets. Void i686, physical browsers, AudioWorklet, listening and real performance remain unvalidated.",
+      ],
+    },
+  },
   {
     version: "1.8.4",
     name: { es: "Optimización de texto, biomas y consultas de flora", en: "Text, Biome & Flora Query Optimization" },

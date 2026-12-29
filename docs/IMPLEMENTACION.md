@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
+Documento funcional de VOYAGER **1.8.5**. Describe sistemas presentes en el proyecto sin enumerar la secuencia de tareas antiguas. Para conocer qué está pendiente y qué se ha probado, consulta [Estado](ESTADO-DEL-PROYECTO.md), [Pruebas](PRUEBAS.md) y [Roadmap](ROADMAP.md).
 
 ## Exploración
 
@@ -44,6 +44,14 @@ Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proy
 - Efectos, tonos y camas usan muestras locales mono incluidas en el XDC —146 recursos: 144 MP3 y 2 WAV— con respaldo procedural durante la carga o ante fallos. Autores, licencias y transformaciones están en [Créditos de audio](AUDIO-CREDITS.md).
 - Biomas, cueva, combate y presentación tienen 13 partituras MIDI reproducidas offline mediante SpessaSynth y `voyager-gm.sf3`; existe respaldo procedural. La integración está implementada, pero AudioWorklet real, escucha y compatibilidad en Delta Chat siguen pendientes de validación.
 
+## Edición web estática
+
+- `make.py` reutiliza las entradas del XDC para crear `build/voyager-web.zip`; no hay un segundo motor gráfico ni cambios de apariencia.
+- El paquete coloca el runtime bajo `web/`, añade un `webxdc.js` vacío y evita así errores de carga fuera de Delta Chat.
+- `serve.py` usa solamente la biblioteca estándar de Python y escucha en `127.0.0.1`; el contenido de `web/` también puede servirse desde cualquier hosting estático HTTPS.
+- La edición es individual: no incluye las funciones multijugador que dependen de Webxdc ni service worker. Las partidas usan el `localStorage` del origen y pueden trasladarse mediante exportar/importar JSON.
+- Las instrucciones y límites para Void Linux están en [WEB](WEB.md).
+
 ## Puntos de entrada técnicos
 
 | Sistema | Módulos principales |
@@ -54,3 +62,4 @@ Documento funcional de VOYAGER **1.8.4**. Describe sistemas presentes en el proy
 | Inventario/guardados | `src/game/inventory.js`, `saves.js`, `save_file.js`, `return_ledger.js` |
 | Audio | `src/core/audio.js`, `foley_bank.js`, `mixer.js`, `src/game/soundscape.js`, `sound_events.js`, `biome_music.js`, `midi_music.js`, `intro_score.js`, `scene_intro.js` |
 | Webxdc/arranque | `src/main.js`, `template.html`, `make.py` |
+| Web estática | `make.py`, `scripts/serve_web.py`, `docs/WEB.md`, `test/web_static.py` |
